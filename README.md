@@ -1,0 +1,31 @@
+<h1 align="center">FarmVet - Sistema de Gerenciamento Farmacêutico Veterinário</h1>
+
+A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêuticos e hospitalares necessários para as atividades clínicas e acadêmicas do Hospital Veterinário, Fazenda Escola e laboratórios da Faculdade de Medicina Veterinária e Zootecnia da UFMS. Essa gestão inclui as atividades de: planejamento e previsão de consumo, solicitações de compra, pareceres técnicos, recebimento, armazenamento, controle de estoque, distribuição e dispensação.
+
+## Estrutura do Documento
+
+- [Instalação](#instalação--implantação)
+- [Autores](#autores)
+
+## Instalação / Implantação
+
+Faça os comando nessa sequência em um terminal na raiz do repositório.
+
+```
+npm i
+npm run dev
+```
+
+O sistema estará funcionando na url http://localhost:3000/.
+
+## Autores
+
+Esse sistema foi desenvolvido pela seguinte equipe:
+
+- [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) (alice.s@ufms.br)
+- [Enzo Haruo França Okita](https://github.com/enzookita) (enzo.okita@ufms.br)
+- [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) (felipe_rocha@ufms.br)
+- [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) (freitas.costa@ufms.br)
+- [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) (kelvisck.cabral@ufms.br)
+
+Orientado pela professora Maria Istela Cagnin Machado e proposto por Elza Domingues e Mayara Rodrigues.
