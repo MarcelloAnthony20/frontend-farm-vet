@@ -7,13 +7,9 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    CadastarItem: typeof import('./src/components/CadastarItem.vue')['default']
-    CadastrarItem: typeof import('./src/components/CadastrarItem.vue')['default']
-    CancelButton: typeof import('./src/components/buttons/CancelButton.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
-    SaveButton: typeof import('./src/components/buttons/SaveButton.vue')['default']
   }
 }

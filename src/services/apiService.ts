@@ -3,15 +3,15 @@ import axios, { AxiosResponse } from 'axios';
 const API_URL = 'https://api.exemplo.com';
 
 interface ItemData {
-  name: string;
-  unit: string;
-  catmat: string;
-  chosenGroup: string;
-  isControlled: boolean;
-  completeDesc?: string;
   additionalDesc?: string;
+  catmat?: string;
+  chosenGroup: string;
+  completeDesc?: string;
+  isControlled: boolean;
   legislation?: string;
+  name: string;
   note?: string;
+  unit: string;
 }
 
 interface ApiResponse {
