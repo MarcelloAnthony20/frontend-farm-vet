@@ -1,6 +1,7 @@
 <template>
   <v-app>
     <v-main>
+     <!--<Header></Header>--> 
       <LeftBar />
       <router-view />
     </v-main>
