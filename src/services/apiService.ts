@@ -1,29 +1,30 @@
 import axios, { AxiosResponse } from 'axios';
 
-const API_URL = 'https://api.exemplo.com';
+const API_URL = 'http://localhost:8000';
 
 interface ItemData {
-  additionalDesc?: string;
-  catmat?: string;
-  chosenGroup: string;
-  completeDesc?: string;
-  isControlled: boolean;
-  legislation?: string;
-  name: string;
-  note?: string;
-  unit: string;
+  codigo_catmat: number;
+  descricao_complementar?: string;
+  descricao_completa?: string;
+  estoque_minimo: number;
+  is_ativo: boolean;
+  is_controlado: boolean;
+  legislacao_especifica?: string;
+  nome: string;
+  observacao?: string;
+  unidade: string;
+  tipo_item: string;
 }
 
 interface ApiResponse {
-  success: boolean;
-  data: any;
+  status: string;
   message?: string;
 }
 
 export default {
   async addItem(data: ItemData): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item`, data);
+      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/add`, data);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao adicionar item: ' + error.message);

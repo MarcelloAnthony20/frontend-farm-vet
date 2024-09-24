@@ -4,6 +4,13 @@
     <p class="mt-2">Preencha todos os campos abaixo conforme necessário para adicionar um item ao inventário</p>
 
     <ItemForm @submitForm="handleSubmit" />
+
+    <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
+      {{ snackMessage }}
+    </v-snackbar>
+    <v-snackbar v-model="snackbarError" :timeout="2000" color="red">
+      {{ snackMessage }}
+    </v-snackbar>
   </div>
 </template>
 
@@ -15,15 +22,26 @@ export default {
   components: {
     ItemForm
   },
+  data() {
+    return {
+      snackbarError: false,
+      snackbarSuccess: false,
+      snackMessage: ''
+    }
+  },
   methods: {
     async handleSubmit(itemData) {
-      try {
-        await apiService.addItem(itemData);
-        this.$router.push('/item');
-        alert('Item adicionado com sucesso!');
-      } catch (err) {
-        alert('Erro ao adicionar o item.');
-      }
+      apiService.addItem(itemData)
+        .then(res => {
+          if (res.status == 'error') {
+            this.snackMessage = res.message;
+            this.snackbarError = true;
+          }
+          else {
+            this.snackMessage = 'Item adicionado com sucesso!';
+            this.snackbarSuccess = true;
+          }
+        });
     }
   }
 }
