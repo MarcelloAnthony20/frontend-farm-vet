@@ -1,45 +1,60 @@
 <template>
   <v-app>
-    <v-navigation-drawer app permanent>
-      <v-list>
+    <v-app-bar app color="#0088B7">
+      <v-app-bar-nav-icon @click="drawer = !drawer" />
+      <v-toolbar-title>Sistema FarmVet</v-toolbar-title>
+      <v-spacer></v-spacer>
+      <v-btn icon>
+        <v-icon>mdi-help-circle</v-icon>
+      </v-btn>
+      <v-btn icon>
+        <v-icon>mdi-account</v-icon>
+      </v-btn>
+    </v-app-bar>
 
-        <v-list-item-group>
-          <v-list-item v-for="(item, index) in items" :key="index" @click="">
-            <v-row align="center" no-gutters>
-              <!-- Ícone à esquerda -->
-              <v-col cols="auto">
-                <svg-icon type="mdi" :path="item.icon" class="mr-2" />
-              </v-col>
-              <!-- Texto à direita -->
-              <v-col>
-                <v-list-item-title>{{ item.title }}</v-list-item-title>
-              </v-col>
-            </v-row>
-          </v-list-item>
-        </v-list-item-group>
+    <!--Menu Lateral-->>
+    <v-navigation-drawer v-model="drawer" app>
 
+      <v-list class="d-flex flex-column h-100">
+        <div class="ma-2 pa-2">
 
-        <v-divider class="my-4"></v-divider>
+          <v-list-item-group>
+            <v-list-item v-for="(item, index) in items" :key="index" @click="">
+              <v-row align="center" no-gutters>
+                <!-- Ícone à esquerda -->
+                <v-col cols="auto">
+                  <svg-icon type="mdi" :path="item.icon" class="mr-2" />
+                </v-col>
+                <!-- Texto à direita -->
+                <v-col>
+                  <v-list-item-title>{{ item.title }}</v-list-item-title>
+                </v-col>
+              </v-row>
+            </v-list-item>
+          </v-list-item-group>
 
+        </div>
 
-
-        <v-row justify="center" class="mt-auto">
-          <v-col cols="center">
-            <v-img src="@/assets/logo-agetic.png" alt="Logo 1" max-width="150" />
-
-          </v-col>
-          <v-col cols="center">
-            <v-img src="@/assets/logo-ufms.png" alt="Logo 2" max-width="30" />
-          </v-col>
-        </v-row>
-
-
-
-
+        <div class="ma-2 pa-2 mt-auto">
+          <v-divider class="my-4"></v-divider>
+          <v-row justify="center" class="">
+            <v-col cols="8">
+              <v-img src="@/assets/logo-agetic.png" alt="Logo 1" max-width="150"   />
+            </v-col>
+            <v-col align-self="center" cols="4">
+              <v-img src="@/assets/logo-ufms.png" alt="Logo 2" max-width="30"  />
+            </v-col>
+          </v-row>
+        </div>
 
 
       </v-list>
     </v-navigation-drawer>
+
+
+
+
+
   </v-app>
 </template>
 
@@ -58,6 +73,7 @@ export default {
 
   data() {
     return {
+      drawer: true,
       // Itens do menu
       items: [
         { title: "Dashboard", route: "/dashboard", icon: mdiViewDashboard },
@@ -70,11 +86,6 @@ export default {
     };
   },
 
-  methods: {
-    logout() {
-      console.log("Logout clicked");
-    },
-  }
 
 
 };
@@ -87,4 +98,4 @@ export default {
   background-image: linear-gradient(to bottom, #0083B0 60%, #003C51 100%);
 
 }
-</style> 
+</style>
