@@ -35,11 +35,11 @@
         </thead>
         <tbody>
             <tr v-for="item in itens" :key="item.id" class="text-center">
-            <td>{{ item.cod }}</td>
-            <td>{{ item.produto }}</td>
-            <td>{{ item.codCATMAT }}</td>
+            <td>{{ item.id }}</td>
+            <td>{{ item.nome }}</td>
+            <td>{{ item.codigo_catmat }}</td>
             <td>{{ item.unidade }}</td>
-            <td>{{ item.grupo }}</td>
+            <td>{{ item.tipo_item }}</td>
             <td>
                 <div class="d-flex justify-center">
                 <v-btn icon="mdi-eye" variant="text"></v-btn>
