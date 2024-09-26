@@ -1,5 +1,5 @@
 <template>
-  <v-app>
+  <div>
     <v-app-bar app color="#0088B7">
       <v-app-bar-nav-icon @click="drawer = !drawer" />
       <v-toolbar-title>Sistema FarmVet</v-toolbar-title>
@@ -53,9 +53,7 @@
 
 
 
-
-
-  </v-app>
+  </div>
 </template>
 
 <script>
