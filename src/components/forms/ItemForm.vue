@@ -1,18 +1,18 @@
 <template>
   <v-form ref="form" @submit.prevent="submitForm">
-    <v-text-field class="mb-2 mt-8" v-model="name" :rules="requiredRule" label="Nome do item"
+    <v-text-field class="mb-2 mt-8" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
       variant="outlined"></v-text-field>
-    <v-text-field class="mb-2" v-model="minimumStock" :rules="[...numberRule, ...requiredRule]"
+    <v-text-field class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
       label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
-    <v-text-field class="mb-2" v-model="unit" :rules="requiredRule" label="Unidade" variant="outlined"></v-text-field>
-    <v-text-field class="mb-2" v-model="catmat" :rules="[...numberRule, ...requiredRule]" label="Código CATMAT"
+    <v-text-field class="mb-2" v-model="unit" :rules="[...requiredRule, ...maxLengthRule]" label="Unidade" variant="outlined"></v-text-field>
+    <v-text-field class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT"
       variant="outlined" required></v-text-field>
     <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
     <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
-    <v-textarea v-model="completeDesc" label="Descrição Completa" variant="outlined"></v-textarea>
-    <v-textarea v-model="additionalDesc" label="Descrição Complementar" variant="outlined"></v-textarea>
-    <v-textarea v-model="legislation" label="Legislação/Regulamentação" variant="outlined"></v-textarea>
-    <v-textarea v-model="note" label="Observação" variant="outlined"></v-textarea>
+    <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined"></v-textarea>
+    <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar" variant="outlined"></v-textarea>
+    <v-textarea class="mb-2" v-model="legislation" :rules="maxLengthRule" label="Legislação/Regulamentação" variant="outlined"></v-textarea>
+    <v-textarea class="mb-2" v-model="note" :rules="maxLengthRule" label="Observação" variant="outlined"></v-textarea>
 
     <v-row justify="space-between">
       <v-col cols="12" md="2" sm="3">
@@ -21,7 +21,7 @@
         </v-btn>
       </v-col>
       <v-col cols="12" md="2" sm="3">
-        <v-btn color="primary" type="submit" block>
+        <v-btn color="primary" type="submit" :loading="loading" block>
           Salvar
         </v-btn>
       </v-col>
@@ -46,17 +46,22 @@ export default {
         note: '',
         unit: ''
       })
-    }
+    },
+    loading: false,
   },
   data() {
     return {
       ...this.initialData,
       group: ['Equipamento médico', 'Medicamento humano', 'Medicamento veterinário'],
       numberRule: [
-        value => /^\d+$/.test(value) || 'Este campo deve conter apenas dígitos'
+        v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
+        v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
       ],
       requiredRule: [
-        value => !!value || 'Este campo é obrigatório'
+        v => !!v || 'Este campo é obrigatório',
+      ],
+      maxLengthRule: [
+        v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
       ]
     };
   },
