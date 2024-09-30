@@ -24,8 +24,8 @@ describe('Testes de Formulário', () => {
   
       cy.get('button').contains('Salvar').click()
 
-    
-      cy.get('v-dialog').should('not.exist')
-      
+  
+      cy.contains('Fornecedor adicionado com sucesso!').should('not.exist');
+  
     });
   });
