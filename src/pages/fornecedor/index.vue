@@ -12,7 +12,8 @@
       </v-row>
     </v-container>
 
-    <SupplierForm v-model="dialog" :newSupplier="newSupplier" :value="true" @submitForm="addSupplier" />
+    <SupplierForm v-model="dialog" :loading="loading" :newSupplier="newSupplier" :value="true"
+      @submitForm="addSupplier" />
 
     <v-table>
       <thead>
@@ -71,6 +72,7 @@ export default {
   data() {
     return {
       dialog: false,
+      loading: false,
       newSupplier: {
         name: '',
         phone: '',
@@ -107,20 +109,32 @@ export default {
       this.dialog = true;
     },
     async addSupplier(supplier) {
+      this.loading = true;
       apiSupplier.add(supplier)
         .then(res => {
           if (res && res.success == true) {
+            this.dialog = false;
+            this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
             this.snackMessage = 'Fornecedor adicionado com sucesso!';
             this.snackbarSuccess = true;
           }
           else {
-            this.snackMessage = res.message || 'Erro ao adicionar o fornecedor.';
+            this.snackMessage = '';
+            for (const field in res.errors) {
+              if (res.errors.hasOwnProperty(field)) {
+                const fieldErrors = res.errors[field];
+                for (const errorKey in fieldErrors) {
+                  if (fieldErrors.hasOwnProperty(errorKey)) {
+                    this.snackMessage = fieldErrors[errorKey];
+                  }
+                }
+              }
+            }
+            this.snackMessage ? null : this.snackMessage = 'Erro ao adicionar o fornecedor.';
             this.snackbarError = true;
           }
+          this.loading = false;
         });
-
-      this.dialog = false;
-      this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
     },
   },
 }

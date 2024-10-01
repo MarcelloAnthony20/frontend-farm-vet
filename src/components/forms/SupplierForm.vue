@@ -19,7 +19,7 @@
               <v-btn color="grey" text="Cancelar" variant="flat" @click="closeDialog" block></v-btn>
             </v-col>
             <v-col cols="12" sm="3">
-              <v-btn color="primary" type="submit" text="Salvar" variant="flat" block></v-btn>
+              <v-btn color="primary" type="submit" text="Salvar" variant="flat" :loading="loading" block></v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -31,6 +31,7 @@
 <script>
 export default {
   props: {
+    loading: false,
     value: {
       type: Boolean,
       required: true,

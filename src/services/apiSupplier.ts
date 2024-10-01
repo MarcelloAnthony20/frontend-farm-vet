@@ -20,8 +20,7 @@ export default {
       const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/fornecedores/add`, data);
       return response.data;
     } catch (error: any) {
-      return error.message;
-      // throw new Error('Erro ao adicionar item: ' + error.message);
+      return error.response.data;
     }
   }
 };
