@@ -7,8 +7,8 @@
 
 
     <v-row>
-      <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="dueDate" :rules="[...requiredRule, ...maxLengthRule]"
+      <v-col cols="12" md="6" style="">
+        <v-text-field class="mb-2" v-model="dueDate" :rules="[...requiredRule, ...futureDateRule]"
           label="Data de Vencimento" variant="outlined" type="date"></v-text-field>
       </v-col>
 
@@ -20,25 +20,25 @@
 
     <v-row>
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...maxLengthRule]"
-          label="Quantidade" variant="outlined"></v-text-field>
+        <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...numberRule]" label="Quantidade"
+          variant="outlined"></v-text-field>
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="totalValue" :rules="[...requiredRule, ...maxLengthRule]"
-          label="Valor Total" variant="outlined"></v-text-field>
+        <v-text-field class="mb-2" v-model="totalValue" :rules="[...requiredRule, ...numberRule]" label="Valor Total"
+          variant="outlined" prefix="R$" ></v-text-field>
       </v-col>
     </v-row>
 
     <v-row>
       <v-col cols="12" md="6">
         <v-text-field disabled class="mb-2" v-model="unitValue" :rules="[...requiredRule, ...maxLengthRule]"
-          label="Valor Unitário" variant="outlined"></v-text-field>
+          label="Valor Unitário" variant="outlined" prefix="R$"  ></v-text-field>
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="supplier" :rules="[...requiredRule, ...maxLengthRule]"
-          label="Fornecedor" variant="outlined"></v-text-field>
+        <v-text-field class="mb-2" v-model="supplier" :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor"
+          variant="outlined"></v-text-field>
       </v-col>
     </v-row>
 
@@ -71,7 +71,6 @@ export default {
       type: Object,
       default: () => ({
         dueDate: '',
-        isControlled: false,
         receiptDate: '',
         lotNumber: '',
         name: '',
@@ -81,12 +80,11 @@ export default {
         unitValue: ''
       })
     },
-    loading: false,
+    
   },
   data() {
     return {
       ...this.initialData,
-      group: ['Equipamento médico', 'Medicamento humano', 'Medicamento veterinário'],
       numberRule: [
         v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
@@ -96,53 +94,68 @@ export default {
       ],
       maxLengthRule: [
         v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
-      ]
+      ],
+      futureDateRule: [
+        v => new Date(v) > new Date() || 'A data deve ser futura',
+      ],
+      loading: false
     };
   },
+
+
+  watch: {
+    quantity(val) {
+      this.calculateUnitValue();
+    },
+    totalValue(val) {
+      this.calculateUnitValue();
+    }
+  },
+
   methods: {
+
+
+
+    calculateUnitValue() {
+      if (this.quantity && this.totalValue) {
+        const quantity = parseFloat(this.quantity);
+        const totalValue = parseFloat(this.totalValue);
+
+
+        if (!isNaN(quantity) && !isNaN(totalValue) && quantity > 0) {
+          this.unitValue = (totalValue / quantity).toFixed(2);
+        } else {
+          this.unitValue = '';
+        }
+      }
+    },
+
+
     cancel() {
-      this.$router.push('/item')
+      this.$router.push('/movimentacao')
     },
     async submitForm() {
       const { valid } = await this.$refs.form.validate();
 
       if (valid) {
-        let itemType = '';
-        switch (this.chosenGroup) {
-          case 'Equipamento médico':
-            itemType = 'material';
-            break;
-          case 'Medicamento humano':
-            itemType = 'farmacologico';
-            break;
-          case 'Medicamento veterinário':
-            itemType = 'medicamento_vet';
-            break;
-        }
+        this.loading = true;
 
-        const baseData = {
-          codigo_catmat: this.catmat,
-          descricao_complementar: this.additionalDesc,
-          descricao_completa: this.completeDesc,
-          estoque_minimo: this.minimumStock,
-          is_ativo: true,
-          is_controlado: this.isControlled,
-          legislacao_especifica: this.legislation,
-          nome: this.name,
-          observacao: this.note,
-          unidade: this.unit,
-          tipo_item: itemType,
-        }
 
-        this.$emit('submitForm', Object.entries(baseData)
-          .reduce((acc, [key, value]) => {
-            if (value || key === 'is_controlado') acc[key] = value;
-            return acc;
-          }, {}));
+        setTimeout(() => {
+          this.loading = false;
+          alert('Formulário enviado com sucesso!');
+        }, 1000);
+
+
+
       } else {
-        console.log('Erro na validação do formulário.');
+        alert('Por favor, preencha todos os campos corretamente.');
       }
+
+
     }
+
+
   }
 }
 </script>
