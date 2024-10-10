@@ -13,5 +13,6 @@ declare module 'vue' {
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SupplierForm: typeof import('./src/components/forms/SupplierForm.vue')['default']
   }
 }
