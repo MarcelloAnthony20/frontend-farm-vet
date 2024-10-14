@@ -1,6 +1,6 @@
 <template>
     <v-dialog v-model="dialog" max-width="80%">
-        <v-card>
+        <!--<v-card>
             <v-card-text>
                 <v-stepper>
                     <v-stepper-header>
@@ -14,7 +14,7 @@
                     </v-stepper-header>
                 </v-stepper>
             </v-card-text>
-        </v-card>
+        </v-card> -->
      
         <v-card>
         <v-card-title class="headline">
