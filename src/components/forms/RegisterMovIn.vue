@@ -144,7 +144,10 @@ export default {
         setTimeout(() => {
           this.loading = false;
           alert('Formulário enviado com sucesso!');
+          this.$router.go(0);
         }, 1000);
+
+         
 
 
 
