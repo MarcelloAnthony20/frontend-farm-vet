@@ -10,6 +10,7 @@ declare module 'vue' {
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
     RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
+    RegisterMovOut: typeof import('./src/components/forms/RegisterMovOut.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
