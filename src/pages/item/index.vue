@@ -34,8 +34,8 @@
 </template>
 
 <script>
-import ItemService from '@/services/apiService'; // Ajuste conforme necessário
-import ItemViewer from '@/components/forms/ItemViewer.vue'; // Importe o componente
+import ItemService from '@/services/apiService';
+import ItemViewer from '@/components/forms/ItemViewer.vue';
 
 export default {
   components: {
@@ -55,20 +55,20 @@ export default {
         { text: 'Grupo', value: 'tipo_item' },   // Campo tipo_item
         { text: 'Ações', value: 'actions', sortable: false }  // Ações personalizadas
       ],
-      page: 1,  // Página inicial para buscar da API
-      itemsPerPage: 10,  // Número de itens por página no front-end
-      apiPage: 1  // Página para controle da API (para a cada 6 páginas no front fazer nova requisição)
+      page: 1,  
+      itemsPerPage: 10,  
+      apiPage: 1  
     };
   },
   methods: {
     irParaAdicionarItem() {
-      this.$router.push('/item/adicionar'); // Redireciona para a página "Adicionar Item"
+      this.$router.push('/item/adicionar'); 
     },
     async loadItems() {
       try {
-        const items = await ItemService.getItems(this.apiPage); // Assume que getItems() já está implementado e funciona com paginação de API
+        const items = await ItemService.getItems(this.apiPage);
         if (Array.isArray(items)) {
-          this.itens.push(...items); // Adiciona os novos itens ao array existente
+          this.itens.push(...items); 
         } else {
           console.error('Formato inesperado de resposta', items);
         }
@@ -77,20 +77,20 @@ export default {
       }
     },
     visualizarItem(item) {
-      this.selectedItem = item; // Define o item a ser visualizado
-      this.dialog = true; // Abre o popup
+      this.selectedItem = item; 
+      this.dialog = true; 
     },
     onPagination(page) {
-      const maxItemsLoaded = this.page * this.itemsPerPage; // Verifica o total de itens mostrados até o momento
+      const maxItemsLoaded = this.page * this.itemsPerPage;
       if (maxItemsLoaded >= this.itens.length) {
         this.apiPage += 1; // Incrementa a página para a API
-        this.loadItems();  // Carrega mais itens da API
+        this.loadItems(); 
       }
-      this.page = page; // Atualiza a página do front-end
+      this.page = page; 
     }
   },
   created() {
-    this.loadItems(); // Carrega os itens ao criar o componente
+    this.loadItems();
   },
 };
 </script>
