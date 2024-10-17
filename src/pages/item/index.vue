@@ -10,7 +10,8 @@
         </v-col>
       </v-row>
     </v-container>
-    
+
+    <!-- Tabela de Dados -->
     <v-data-table
       :headers="headers"
       :items="itens"
@@ -18,21 +19,12 @@
       :items-per-page="10"
       class="elevation-1"
       :footer-props="{ 'items-per-page-options': [10, 25, 50] }"
+      @update:page="onPagination" 
     >
-      <template v-slot:item="{ item }">
-        <tr class="text-center">
-          <td>{{ item.id }}</td>
-          <td>{{ item.nome }}</td>
-          <td>{{ item.codigo_catmat }}</td>
-          <td>{{ item.unidade }}</td>
-          <td>{{ item.tipo_item }}</td>
-          <td>
-            <div class="d-flex justify-center">
-              <v-btn icon="mdi-eye" variant="text" @click="visualizarItem(item)"></v-btn>
-              <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
-            </div>
-          </td>
-        </tr>
+      <!-- Template de Ações -->
+      <template v-slot:item.actions="{ item }">
+        <v-btn icon="mdi-eye" variant="text" @click="visualizarItem(item)"></v-btn>
+        <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
       </template>
     </v-data-table>
 
@@ -56,13 +48,16 @@ export default {
       selectedItem: {},
       dialog: false, // Controle de exibição do popup
       headers: [
-        { text: 'Cod', value: 'id' },
-        { text: 'Produto', value: 'nome' },
-        { text: 'CodCATMAT', value: 'codigo_catmat' },
-        { text: 'Unidade', value: 'unidade' },
-        { text: 'Grupo', value: 'tipo_item' },
-        { text: 'Ações', value: 'actions', sortable: false }
+        { text: 'Cod', value: 'id' },           // Campo id
+        { text: 'Produto', value: 'nome' },      // Campo nome
+        { text: 'CodCATMAT', value: 'codigo_catmat' }, // Campo codigo_catmat
+        { text: 'Unidade', value: 'unidade' },   // Campo unidade
+        { text: 'Grupo', value: 'tipo_item' },   // Campo tipo_item
+        { text: 'Ações', value: 'actions', sortable: false }  // Ações personalizadas
       ],
+      page: 1,  // Página inicial para buscar da API
+      itemsPerPage: 10,  // Número de itens por página no front-end
+      apiPage: 1  // Página para controle da API (para a cada 6 páginas no front fazer nova requisição)
     };
   },
   methods: {
@@ -71,7 +66,12 @@ export default {
     },
     async loadItems() {
       try {
-        this.itens = await ItemService.getItems(); // Assume que este método já está implementado
+        const items = await ItemService.getItems(this.apiPage); // Assume que getItems() já está implementado e funciona com paginação de API
+        if (Array.isArray(items)) {
+          this.itens.push(...items); // Adiciona os novos itens ao array existente
+        } else {
+          console.error('Formato inesperado de resposta', items);
+        }
       } catch (error) {
         alert('Erro ao buscar itens: ' + error.message);
       }
@@ -79,6 +79,14 @@ export default {
     visualizarItem(item) {
       this.selectedItem = item; // Define o item a ser visualizado
       this.dialog = true; // Abre o popup
+    },
+    onPagination(page) {
+      const maxItemsLoaded = this.page * this.itemsPerPage; // Verifica o total de itens mostrados até o momento
+      if (maxItemsLoaded >= this.itens.length) {
+        this.apiPage += 1; // Incrementa a página para a API
+        this.loadItems();  // Carrega mais itens da API
+      }
+      this.page = page; // Atualiza a página do front-end
     }
   },
   created() {
@@ -92,6 +100,8 @@ export default {
   color: #000;
 }
 </style>
+
+
 
   
   

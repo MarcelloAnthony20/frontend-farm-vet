@@ -24,8 +24,8 @@
   
         <v-divider></v-divider>
   
-        <v-card-text style="border: none;">
-          <v-stepper v-model="activeStep" style="border: none;">  
+        <v-card-text style="">
+          <v-stepper v-model="activeStep" style="padding: 2%;">  
             <v-stepper-items>
               <v-stepper-content step="1">
                 <v-row>
