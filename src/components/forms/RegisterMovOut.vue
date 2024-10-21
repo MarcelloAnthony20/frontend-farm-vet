@@ -1,6 +1,7 @@
 <template>
   <v-form ref="form" @submit.prevent="submitForm">
     <div v-for="(item, index) in items" :key="index">
+      <div v-if="index > 0" class="ma-12"></div>
       <v-autocomplete class="mb-2" v-model="item.name" :items="itemNames" label="Nome do Item" variant="outlined"
         :no-data-text="'Nenhum item encontrado'"
         @update:search="item.itemId = this.itemList.find(i => i.name === item.name).id"
@@ -24,24 +25,24 @@
             :rules="requiredRule"></v-text-field>
         </v-col>
       </v-row>
-      <v-row class="mb-2 mt-0">
-        <v-col class="py-0" cols="12" md="6">
+      <v-row class="mb-0 mt-0">
+        <v-col class="mb-2 py-0" cols="12" md="6">
           <v-autocomplete v-model="item.sector" :items="sectorNames" label="Setor" variant="outlined"
             :no-data-text="'Nenhum setor encontrado'"
             @update:search="item.sectorId = this.sectorList.find(s => s.name === item.sector).id"
             :rules="requiredRule"></v-autocomplete>
         </v-col>
-        <v-col class="py-0" cols="12" md="6">
+        <v-col class="mb-2 py-0" cols="12" md="6">
           <v-text-field v-model="item.request" label="Requerimento" variant="outlined"
             :rules="requiredRule"></v-text-field>
         </v-col>
       </v-row>
-      <v-row class="mb-1 mt-0">
-        <v-col class="py-0" cols="12" md="6">
+      <v-row class="mb-0 mt-0">
+        <v-col class="mb-1 py-0" cols="12" md="6">
           <v-text-field class="mb-1" v-model="item.record" label="Ficha Clínica" variant="outlined"
             :rules="requiredRule"></v-text-field>
         </v-col>
-        <v-col class="py-0" cols="12" md="6">
+        <v-col class="mb-1 py-0" cols="12" md="6">
           <v-text-field class="mb-1" v-model="item.requester" label="Pessoa Requerente" variant="outlined"
             :rules="requiredRule"></v-text-field>
         </v-col>
@@ -52,7 +53,7 @@
 
     <v-row justify="space-between">
       <v-col cols="12" md="3" sm="4">
-        <v-btn @click="" color="grey" block>
+        <v-btn @click="this.$router.push('/movimentacao')" color="grey" block>
           Cancelar
         </v-btn>
       </v-col>
@@ -62,7 +63,7 @@
           Adicionar
         </v-btn></v-col>
       <v-col cols="12" md="3" sm="4">
-        <v-btn class="pa-2" @click="" color="blue" block>
+        <v-btn class="pa-2" color="blue" type="submit" :loading="loading" block>
           Salvar
         </v-btn>
       </v-col>
@@ -75,6 +76,9 @@ import apiItem from '@/services/apiItem';
 import apiSector from '@/services/apiSector';
 
 export default {
+  props: {
+    loading: false
+  },
   data() {
     return {
       animalName: '',
@@ -133,9 +137,30 @@ export default {
         this.sectorNames = res.map(sector => sector.nome);
       });
     },
-    submitForm() {
-      console.log("Submit done.");
-    },
+    async submitForm() {
+      const { valid } = await this.$refs.form.validate();
+      if (valid) {
+        for (let i = 0; i < this.items.length; i++) {
+          const movement = this.items[i];
+          const baseData = {
+            data: movement.outDate,
+            ficha_clinica: movement.record,
+            item_id: movement.itemId,
+            nome_animal: movement.animalName,
+            pessoa_requerente: movement.requester,
+            quantidade: movement.quantity,
+            requerimento: movement.request,
+            setor_id: movement.sectorId,
+            tipo_movimentacao: 'saida',
+            // tipo_saida: '???'
+          };
+          if (movement.note) baseData.observacao = movement.note;
+          console.log(baseData);
+
+          this.$emit('submitForm', baseData);
+        }
+      }
+    }
   },
   mounted() {
     this.addItem();
