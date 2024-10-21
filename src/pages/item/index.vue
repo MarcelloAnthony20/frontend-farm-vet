@@ -48,12 +48,12 @@ export default {
       selectedItem: {},
       dialog: false, // Controle de exibição do popup
       headers: [
-        { text: 'Cod', value: 'id' },           // Campo id
-        { text: 'Produto', value: 'nome' },      // Campo nome
-        { text: 'CodCATMAT', value: 'codigo_catmat' }, // Campo codigo_catmat
-        { text: 'Unidade', value: 'unidade' },   // Campo unidade
-        { text: 'Grupo', value: 'tipo_item' },   // Campo tipo_item
-        { text: 'Ações', value: 'actions', sortable: false }  // Ações personalizadas
+        { text: 'Cod', value: 'id' },          
+        { text: 'Produto', value: 'nome' },     
+        { text: 'CodCATMAT', value: 'codigo_catmat' },
+        { text: 'Unidade', value: 'unidade' },  
+        { text: 'Grupo', value: 'tipo_item' }, 
+        { text: 'Ações', value: 'actions', sortable: false }
       ],
       page: 1,  
       itemsPerPage: 10,  
@@ -81,13 +81,24 @@ export default {
       this.dialog = true; 
     },
     onPagination(page) {
-      const maxItemsLoaded = this.page * this.itemsPerPage;
-      if (maxItemsLoaded >= this.itens.length) {
-        this.apiPage += 1; // Incrementa a página para a API
-        this.loadItems(); 
-      }
-      this.page = page; 
-    }
+  const maxItemsLoaded = this.itens.length; 
+
+  
+  if (maxItemsLoaded <= page * this.itemsPerPage) {
+    this.apiPage += 1;
+    this.loadItems()
+      .then(() => {
+        this.page = page; 
+      })
+      .catch(error => {
+        console.error('Erro ao carregar novos itens:', error);
+      });
+  } else {
+    this.page = page; 
+  }
+}
+
+
   },
   created() {
     this.loadItems();
