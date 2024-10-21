@@ -1,10 +1,14 @@
 <template>
   <v-form ref="form" @submit.prevent="submitForm">
+    
+    <v-select class="mb-2 mt-8" v-model="typeInput" :items="typeInputOptions"
+      :rules="[...requiredRule]" label="Tipo de Entrada" variant="outlined">
+    </v-select>
 
     <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
       :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-      :no-data-text="'Nenhum item encontrado'" 
-      @change="updateItemId"></v-autocomplete>
+      :no-data-text="'Nenhum item encontrado'" @change="updateItemId"
+      @update:search="item.itemId = this.itemList.find(i => i.name === item.name).id"></v-autocomplete>
 
 
     <v-text-field class="mb-2" v-model="lotNumber" :rules="[...requiredRule, ...numberRule]" label="Número do Lote"
@@ -16,7 +20,7 @@
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="receiptDate" :rules="[...requiredRule, ...maxLengthRule]"
+        <v-text-field class="mb-2" v-model="receiptDate" :rules="[...requiredRule, ...receiptDateRule]"
           label="Data de Recebimento" variant="outlined" type="date"></v-text-field>
       </v-col>
     </v-row>
@@ -40,10 +44,22 @@
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-autocomplete class="mb-2" v-model="supplier" :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor"
-          variant="outlined" 
+        <v-autocomplete class="mb-2" v-model="supplier.name" :items="supplierNames"
+          :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor" variant="outlined"
           :no-data-text="'Nenhum item encontrado'"
-          @change="updateFornecedorId"></v-autocomplete>
+          @update:search="supplier.supplierId = this.supplierList.find(a => a.name === supplier.name).id"></v-autocomplete>
+      </v-col>
+    </v-row>
+
+    <v-row>
+      <v-col cols="12" md="6">
+        <v-text-field class="mb-2" v-model="purchase" :rules="[...requiredRule, ...numberRule]" label="Via de Compra"
+          variant="outlined"></v-text-field>
+      </v-col>
+
+      <v-col cols="12" md="6">
+        <v-text-field class="mb-2" v-model="documentOrigin" :rules="[...requiredRule, ...numberRule]"
+          label="Documento de Origem" variant="outlined"></v-text-field>
       </v-col>
     </v-row>
 
@@ -81,7 +97,9 @@ export default {
         lotNumber: '',
         quantity: '',
         totalValue: '',
-        unitValue: ''
+        unitValue: '',
+        purchase: '',
+        documentOrigin: '',
       })
     },
 
@@ -89,18 +107,27 @@ export default {
   data() {
     return {
 
-      supplier:{
+      typeInput: '', 
+      typeInputOptions: ['Concessão', 'Empréstimo', 'Devolução'],
+      typeInputMap: {
+        'Concessão': 'Entrada',
+        'Empréstimo': 'Emprestimo',
+        'Devolução': 'Devolucao',
+      },
+
+
+      supplier: {
         name: '',
-        supplierId: null
+        supplierId: 0
       },
       supplierNames: [],
       supplierList: [],
 
       item: {
         name: '',
-        itemId: null // Vai armazenar o ID do item selecionado
+        itemId: null 
       },
-      itemNames: [],  // Nomes dos itens para o autocomplete
+      itemNames: [],  
       itemList: [],
 
 
@@ -117,6 +144,9 @@ export default {
       ],
       futureDateRule: [
         v => new Date(v) > new Date() || 'A data deve ser futura',
+      ],
+      receiptDateRule: [
+        v => new Date(v) < new Date(this.dueDate) || 'A data de recebimento deve ser anterior à data de vencimento',
       ],
       loading: false
     };
@@ -142,14 +172,16 @@ export default {
         }));
         this.itemNames = res.map(item => item.nome);
       });
+
       apiSupplier.getSupplier().then(res => {
-        this.fornecedoresList = res.map(supplier =>({
+        this.supplierList = res.map(supplier => ({
           id: supplier.fornecedor_id,
           name: supplier.nome,
         }));
         this.supplierNames = res.map(supplier => supplier.nome);
 
-        
+
+
       });
     },
 
@@ -163,9 +195,9 @@ export default {
 
     updateFornecedorId(selectedSupplierName) {
       // Encontra o ID do item correspondente ao nome selecionado
-      const selectedSupplier = this.supplierList.find(i => i.name === selectedSupplierName);
+      const selectedSupplier = this.supplierList.find(s => s.name === selectedSupplierName);
       if (selectedSupplier) {
-        this.supplier.fornecedor_id = selectedSupplier.id;
+        this.supplier.supplierId = selectedSupplier.id;
       }
     },
 
@@ -188,6 +220,7 @@ export default {
       this.$router.push('/movimentacao')
     },
     async submitForm() {
+      const backendTypeInput = this.typeInputMap[this.typeInput];
       const { valid } = await this.$refs.form.validate();
 
       if (valid) {
@@ -195,15 +228,19 @@ export default {
         const baseData = {
 
           numero_lote: this.lotNumber,
-          nome: this.itemNames,
+          item_id: this.item.itemId,
           quantidade: this.quantity,
           valor_unitario: this.unitValue,
           valor_total: this.totalValue,
           data_vencimento: this.dueDate,
           data_de_recebimento: this.receiptDate,
-          fornecedor_id: this.supplier,
-
+          fornecedor_id: this.supplier.supplierId,
+          via_compra: this.purchase,
+          documento_de_origem: this.documentOrigin,
+          tipo_entrada: backendTypeInput,
         }
+
+        console.log(baseData);
 
         this.$emit('submitForm', Object.entries(baseData)
           .reduce((acc, [key, value]) => {
@@ -213,6 +250,9 @@ export default {
       } else {
         console.log('Erro na validação do formulário.');
       }
+
+      this.loading = false;
+
 
 
     }

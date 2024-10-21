@@ -62,7 +62,7 @@ export default {
   methods: {
     async handleSubmit(LoteData) {
       this.loading = true;
-      console.log(LoteData)
+      //console.log(LoteData)
       apiLote.addLote(LoteData)
         .then(res => {
           if (res.status == 'error') {
