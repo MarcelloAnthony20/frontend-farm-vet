@@ -1,15 +1,17 @@
 <template>
-  <v-row justify="center">
-    <v-col cols="12" sm="10">
-      <h1>Registrar Movimentação</h1>
-      <h4>Preencha todos os campos abaixo conforme necessário para registrar uma movimentação no sistema.</h4>
+  <v-row class="ma-0" justify="center">
+    <v-col class="ma-3 pa-0" cols="12" sm="10">
+
 
       <v-container>
+        <div class="text-h5">Registrar Movimentação</div>
+        <div class="mb-2">Preencha todos os campos abaixo conforme necessário para registrar uma movimentação no
+          sistema.</div>
         <v-select v-model="tipoMovimentacao" :items="tiposMovimentacao" label="Selecione o tipo de movimentação"
           outlined></v-select>
-
+          
         <div v-if="tipoMovimentacao === 'Entrada'">
-          <RegisterMovIn @submitForm="handleSubmit" :loading="loading" />
+          <RegisterMovIn />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
           <!-- <FormVencimento /> -->
@@ -18,7 +20,7 @@
           <!-- <FormPerda /> -->
         </div>
         <div v-else-if="tipoMovimentacao === 'Saída'">
-          <RegisterMovOut />
+          <RegisterMovOut @submitForm="handleSubmit" :loading="loading" />
         </div>
       </v-container>
     </v-col>
@@ -54,16 +56,15 @@ export default {
   },
   methods: {
     async handleSubmit(movementData) {
-      console.log(movementData);
       this.loading = true;
       apiMovement.addMovement(movementData)
         .then(res => {
           if (res.status == 'error') {
-            this.snackMessage = res.message;
+            this.snackMessage = res.message || 'Um erro aconteceu.';
             this.snackbarError = true;
           }
           else {
-            this.snackMessage = 'Item adicionado com sucesso!';
+            this.snackMessage = 'Movimentação adicionada com sucesso!';
             this.snackbarSuccess = true;
           }
           this.loading = false;

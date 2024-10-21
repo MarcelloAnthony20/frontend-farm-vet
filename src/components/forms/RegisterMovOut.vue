@@ -6,6 +6,8 @@
         :no-data-text="'Nenhum item encontrado'"
         @update:search="item.itemId = this.itemList.find(i => i.name === item.name).id"
         :rules="requiredRule"></v-autocomplete>
+      <v-autocomplete class="mb-2" v-model="item.type" :items="['Consumo FAMEZ', 'Empréstimo']" label="Tipo de saída"
+        variant="outlined" :rules="requiredRule"></v-autocomplete>
       <v-row class="mb-2">
         <v-col class="pb-0" cols="12" md="6">
           <v-text-field class="" v-model="item.outDate" label="Data de Saída" variant="outlined" type="date"
@@ -115,7 +117,8 @@ export default {
         record: '',
         requester: firstItem.requester || '',
         sector: firstItem.sector || '',
-        sectorId: firstItem.sectorId || ''
+        sectorId: firstItem.sectorId || '',
+        type: firstItem.type || 'Consumo FAMEZ'
       };
       this.items.push(newItem);
     },
@@ -127,6 +130,7 @@ export default {
         }));
         this.itemNames = res.map(item => item.nome);
       });
+      // TODO: exibir o n° do lote.
     },
     fetchSectors() {
       apiSector.getSectors().then(res => {
@@ -152,12 +156,23 @@ export default {
             requerimento: movement.request,
             setor_id: movement.sectorId,
             tipo_movimentacao: 'saida',
-            // tipo_saida: '???'
+            tipo_saida: movement.type
           };
           if (movement.note) baseData.observacao = movement.note;
-          console.log(baseData);
+          switch (movement.type) {
+            case 'Consumo FAMEZ':
+              baseData.tipo_saida = 'consumo famez';
+              break;
+            case 'Empréstimo':
+              baseData.tipo_saida = 'emprestimo';
+              break;
+          }
 
-          this.$emit('submitForm', baseData);
+          this.$emit('submitForm', Object.entries(baseData)
+            .reduce((acc, [key, value]) => {
+              if (value) acc[key] = value;
+              return acc;
+            }, {}));
         }
       }
     }
