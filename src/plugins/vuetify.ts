@@ -15,5 +15,14 @@ import { createVuetify } from 'vuetify'
 export default createVuetify({
   theme: {
     defaultTheme: 'light',
+    themes: {
+      light: {
+        dark: false,
+        colors: {
+          blue: '#0088B7',
+          green: '#1B9E8F',
+        },
+      },
+    },
   },
 })

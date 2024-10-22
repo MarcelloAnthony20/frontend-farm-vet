@@ -12,5 +12,6 @@ declare module 'vue' {
     ItemViewer: typeof import('./src/components/forms/ItemViewer.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SupplierForm: typeof import('./src/components/forms/SupplierForm.vue')['default']
   }
 }
