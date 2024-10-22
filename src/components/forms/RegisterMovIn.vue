@@ -53,12 +53,12 @@
 
     <v-row>
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="purchase" :rules="[...requiredRule, ...numberRule]" label="Via de Compra"
+        <v-text-field class="mb-2" v-model="purchase" :rules="[...requiredRule, ...maxLengthRule]" label="Via de Compra"
           variant="outlined"></v-text-field>
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="documentOrigin" :rules="[...requiredRule, ...numberRule]"
+        <v-text-field class="mb-2" v-model="documentOrigin" :rules="[...requiredRule, ...maxLengthRule]"
           label="Documento de Origem" variant="outlined"></v-text-field>
       </v-col>
     </v-row>
