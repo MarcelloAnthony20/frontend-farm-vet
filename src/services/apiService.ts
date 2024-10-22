@@ -23,14 +23,19 @@ interface ApiResponse {
 
 class ItemService {
   // Método para buscar itens
-  async getItems(): Promise<ItemData[]> {
+  async getItems(page: number): Promise<ItemData[]> {
     try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/listagem`);
-      return response.data;  // Supondo que a resposta da API seja um array de itens
+      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/listagem`, {
+        params: { page }
+      });
+      console.log('Dados recebidos para a página', page, response.data); // Log para verificar a resposta
+      return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
     }
   }
+  
+  
 
   // Método para adicionar item
   async addItem(data: ItemData): Promise<ApiResponse> {
