@@ -18,7 +18,7 @@
           <FormVencimento />
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <FormPerda />
+          <RegisterMovLoss />
         </div>
         <div v-else-if="tipoMovimentacao === 'Saida'">
           <FormSaida />
@@ -39,6 +39,7 @@
 
 <script>
 import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
+import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
 

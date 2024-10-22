@@ -1,0 +1,175 @@
+<template>
+    <v-form ref="form" @submit.prevent="submitForm">
+
+        <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
+            :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
+            :no-data-text="'Nenhum item encontrado'"
+            @update:search="updateItemId">
+        </v-autocomplete>
+
+
+
+        <v-row>
+            <v-col cols="12" md="6" style="">
+                <v-text-field class="mb-2" v-model="lossDate" :rules="[...requiredRule]" label="Data de Saída"
+                    variant="outlined" type="date"></v-text-field>
+            </v-col>
+
+            <v-col cols="12" md="6" style="">
+                <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbers" :rules="[...requiredRule]"
+                    label="Número de Lote" variant="outlined" :no-data-text="'Nenhum lote encontrado'">
+                </v-autocomplete>
+            </v-col>
+
+        </v-row>
+
+        <v-row>
+            <v-col cols="12" md="6">
+                <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...numberRule]"
+                    label="Quantidade" variant="outlined"></v-text-field>
+            </v-col>
+
+        </v-row>
+
+        <v-textarea class="mb-2" v-model="observation" label="Observação" variant="outlined"></v-textarea>
+
+
+        <v-row justify="space-between">
+            <v-col cols="12" md="2" sm="3">
+                <v-btn color="grey" @click="cancel" block>
+                    Cancelar
+                </v-btn>
+            </v-col>
+            <v-col cols="12" md="2" sm="3">
+                <v-btn color="primary" type="submit" :loading="loading" block>
+                    Salvar
+                </v-btn>
+            </v-col>
+        </v-row>
+    </v-form>
+
+</template>
+
+<script>
+
+import apiItem from '@/services/apiItem';
+import apiLote from '@/services/apiLote';
+
+
+export default {
+    props: {
+        initialData: {
+            type: Object,
+            default: () => ({
+                lossDate: '',
+                quantity: '',
+                observation: ''
+            })
+        },
+
+    },
+    data() {
+        return {
+
+            item: {
+                name: '',
+                itemId: null
+            },
+            itemNames: [],
+            itemList: [],
+            loteNumbers: [], // Lista de números de lotes filtrados
+            numeroLote: '', // Número do lote selecionado
+
+
+            ...this.initialData,
+            numberRule: [
+                v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
+                v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
+            ],
+            requiredRule: [
+                v => !!v || 'Este campo é obrigatório',
+            ],
+            maxLengthRule: [
+                v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
+            ],
+
+            loading: false
+        };
+    },
+
+
+    methods: {
+
+        fetchItems() {
+            apiItem.getItems().then(res => {
+                this.itemList = res.map(item => ({
+                    id: item.id,
+                    name: item.nome,
+                }));
+                this.itemNames = res.map(item => item.nome);
+            });
+
+        },
+
+        fetchLots(itemId) {
+            apiLote.getLotesByItemId(itemId).then(res => {
+                this.loteNumbers = res.map(lote => lote.numero_lote);
+            });
+        },
+
+        updateItemId(selectedItemName) { console.log('miau')
+            // Quando um item é selecionado, busca o ID e atualiza os lotes
+            const selectedItem = this.itemList.find(i => i.name === selectedItemName);
+            if (selectedItem) {
+                this.item.itemId = selectedItem.id;
+                this.fetchLots(this.item.itemId); // Chama a busca de lotes ao selecionar o item
+            }
+        },
+
+       
+
+
+
+        cancel() {
+            this.$router.push('/movimentacao')
+        },
+        async submitForm() {
+
+            const { valid } = await this.$refs.form.validate();
+
+            if (valid) {
+                this.loading = true;
+                const baseData = {
+
+                    numero_lote: this.numeroLote,
+                    item_id: this.item.itemId,
+                    quantidade: this.quantity,
+                    data_saida: this.lossDate,
+                    observacao: this.observation
+                }
+
+                console.log(baseData);
+
+                this.$emit('submitForm', Object.entries(baseData)
+                    .reduce((acc, [key, value]) => {
+                        if (value) acc[key] = value;
+                        return acc;
+                    }, {}));
+            } else {
+                console.log('Erro na validação do formulário.');
+            }
+
+            this.loading = false;
+
+
+
+        }
+    },
+
+    mounted() {
+        this.fetchItems();
+        //this.fetchLots(this.item.itemId);
+    }
+
+}
+</script>
