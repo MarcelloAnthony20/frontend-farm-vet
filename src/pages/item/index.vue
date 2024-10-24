@@ -17,16 +17,30 @@
       :items="itens"
       :search="search"
       :items-per-page="10"
-      class="elevation-1"
-      :footer-props="{ 'items-per-page-options': [10, 25, 50] }"
+      class="elevation-2"
       @update:page="onPagination" 
     >
       <!-- Template de Ações -->
       <template v-slot:item.actions="{ item }">
         <v-btn icon="mdi-eye" variant="text" @click="visualizarItem(item)"></v-btn>
-        <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
+        <v-btn icon="mdi-pencil-box" variant="text" @click="editarItem(item.id)"></v-btn>
       </template>
+
+       <!-- Slot do rodapé personalizado -->
+  <template v-slot:footer>
+    <v-row>
+      <v-col>
+        <v-pagination
+          :length="pageCount"
+          v-model="page"
+          :total-visible="7"
+        ></v-pagination>
+      </v-col>
+    </v-row>
+  </template>
     </v-data-table>
+
+    
 
     <!-- Componente de visualização do item -->
     <ItemViewer :item="selectedItem" v-model="dialog" />
@@ -62,7 +76,7 @@ export default {
   },
   methods: {
     irParaAdicionarItem() {
-      this.$router.push('/item/adicionar'); 
+      this.$router.push('../inventario/adicionar'); 
     },
     async loadItems() {
       try {
@@ -76,6 +90,10 @@ export default {
         alert('Erro ao buscar itens: ' + error.message);
       }
     },
+    editarItem(itemId) {
+      // Redireciona para a rota de edição do item, passando o ID
+      this.$router.push(`../inventario/editar/${itemId}`);
+    },
     visualizarItem(item) {
       this.selectedItem = item; 
       this.dialog = true; 
@@ -85,18 +103,18 @@ export default {
 
   
   if (maxItemsLoaded <= page * this.itemsPerPage) {
-    this.apiPage += 1;
-    this.loadItems()
-      .then(() => {
-        this.page = page; 
-      })
-      .catch(error => {
-        console.error('Erro ao carregar novos itens:', error);
-      });
-  } else {
-    this.page = page; 
+      this.apiPage += 1;
+      this.loadItems()
+        .then(() => {
+          this.page = page; 
+        })
+        .catch(error => {
+          console.error('Erro ao carregar novos itens:', error);
+        });
+    } else {
+      this.page = page; 
+    }
   }
-}
 
 
   },
