@@ -3,8 +3,7 @@
 
         <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
             :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-            :no-data-text="'Nenhum item encontrado'"
-            @update:search="updateItemId">
+            :no-data-text="'Nenhum item encontrado'" @update:search="updateItemId">
         </v-autocomplete>
 
 
@@ -54,6 +53,7 @@
 
 import apiItem from '@/services/apiItem';
 import apiLote from '@/services/apiLote';
+import apiMov from '@/services/apiMov';
 
 
 export default {
@@ -113,11 +113,19 @@ export default {
 
         fetchLots(itemId) {
             apiLote.getLotesByItemId(itemId).then(res => {
-                this.loteNumbers = res.map(lote => lote.numero_lote);
+                if (res.success && Array.isArray(res.data)) {
+                    this.loteNumbers = res.data.map(lote => lote.numero_lote);
+                } else {
+                    console.error('Erro ao obter lotes:', res);
+                }
+            }).catch(error => {
+                console.error('Erro ao buscar lotes:', error);
+
             });
         },
 
-        updateItemId(selectedItemName) { console.log('miau')
+        updateItemId(selectedItemName) {
+            console.log('miau')
             // Quando um item é selecionado, busca o ID e atualiza os lotes
             const selectedItem = this.itemList.find(i => i.name === selectedItemName);
             if (selectedItem) {
@@ -126,7 +134,7 @@ export default {
             }
         },
 
-       
+
 
 
 
@@ -144,8 +152,9 @@ export default {
                     numero_lote: this.numeroLote,
                     item_id: this.item.itemId,
                     quantidade: this.quantity,
-                    data_saida: this.lossDate,
-                    observacao: this.observation
+                    data: this.lossDate,
+                    observacao: this.observation,
+                    tipo_movimentacao: "perda"
                 }
 
                 console.log(baseData);
@@ -160,7 +169,7 @@ export default {
             }
 
             this.loading = false;
-
+            this.$router
 
 
         }
@@ -168,7 +177,7 @@ export default {
 
     mounted() {
         this.fetchItems();
-        //this.fetchLots(this.item.itemId);
+
     }
 
 }

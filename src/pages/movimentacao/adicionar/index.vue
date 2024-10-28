@@ -18,7 +18,7 @@
           <FormVencimento />
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <RegisterMovLoss />
+          <RegisterMovLoss @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Saida'">
           <FormSaida />
@@ -42,6 +42,7 @@ import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
 import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
+import apiMov from "@/services/apiMov";
 
 
 export default {
@@ -63,7 +64,6 @@ export default {
   methods: {
     async handleSubmit(LoteData) {
       this.loading = true;
-      //console.log(LoteData)
       apiLote.addLote(LoteData)
         .then(res => {
           if (res.status == 'error') {
@@ -72,6 +72,22 @@ export default {
           }
           else {
             this.snackMessage = 'Lote adicionado com sucesso!';
+            this.snackbarSuccess = true;
+          }
+          this.loading = false;
+        });
+
+    },
+    async handleSubmit(PerdaData) {
+      this.loading = true;
+      apiMov.addPerda(PerdaData)
+        .then(res => {
+          if (res.status == 'error') {
+            this.snackMessage = res.message;
+            this.snackbarError = true;
+          }
+          else {
+            this.snackMessage = 'Perda adicionado com sucesso!';
             this.snackbarSuccess = true;
           }
           this.loading = false;

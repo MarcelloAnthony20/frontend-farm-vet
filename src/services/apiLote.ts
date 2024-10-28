@@ -49,14 +49,15 @@ export default {
 
   async getLotesByItemId(item_id: number): Promise<LoteData[]> {
     try {
-      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/listagem`, {
-        params: { item_id }  // Filtra pelo item_id
-      });
+      
+      const response: AxiosResponse<LoteData[] > = await axios.get(`${API_URL}/lote/item/${item_id}`);
+      
       return response.data;
+      
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
     }
-  },
+  }
 
 
 };
