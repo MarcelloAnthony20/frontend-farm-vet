@@ -12,7 +12,7 @@
 
         <!-- Renderiza o formulário correto com base na seleção -->
         <div v-if="tipoMovimentacao === 'Entrada'">
-          <RegisterMovIn @submitForm="handleSubmit"/>
+          <RegisterMovIn @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
           <FormVencimento />
@@ -33,7 +33,7 @@
       </v-snackbar>
 
     </v-col>
-    
+
   </v-row>
 </template>
 
@@ -89,6 +89,10 @@ export default {
           else {
             this.snackMessage = 'Perda adicionado com sucesso!';
             this.snackbarSuccess = true;
+            setTimeout(() => {
+              this.$router.go();
+            }, 2000); 
+            
           }
           this.loading = false;
         });
