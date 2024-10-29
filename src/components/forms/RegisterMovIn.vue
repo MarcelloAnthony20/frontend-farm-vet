@@ -7,9 +7,8 @@
 
     <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
       :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-      :no-data-text="'Nenhum item encontrado'" @change="updateItemId"
-      @update:search="item.itemId = this.itemList.find(i => i.name === item.name).id"></v-autocomplete>
-
+      :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
+    </v-autocomplete>  
 
     <v-text-field class="mb-2" v-model="lotNumber" :rules="[...requiredRule, ...numberRule]" label="Número do Lote"
       variant="outlined"></v-text-field>
@@ -164,13 +163,17 @@ export default {
 
   methods: {
 
-    fetchItems() {
-      apiItem.getItems().then(res => {
+    fetchItems(query) {
+      apiItem.getSearchItems(query).then(res => {
+        console.log(res);
         this.itemList = res.map(item => ({
           id: item.id,
           name: item.nome,
         }));
         this.itemNames = res.map(item => item.nome);
+        
+        this.item.name = query;
+        this.item.itemId = this.itemList.find(i => i.name === query).id;
       });
 
       apiSupplier.getSupplier().then(res => {
@@ -179,18 +182,7 @@ export default {
           name: supplier.nome,
         }));
         this.supplierNames = res.map(supplier => supplier.nome);
-
-
-
       });
-    },
-
-    updateItemId(selectedItemName) {
-      // Encontra o ID do item correspondente ao nome selecionado
-      const selectedItem = this.itemList.find(i => i.name === selectedItemName);
-      if (selectedItem) {
-        this.item.itemId = selectedItem.id;
-      }
     },
 
     updateFornecedorId(selectedSupplierName) {

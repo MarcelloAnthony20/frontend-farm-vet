@@ -72,6 +72,10 @@ export default {
           else {
             this.snackMessage = 'Lote adicionado com sucesso!';
             this.snackbarSuccess = true;
+           setTimeout(() => {
+             this.$router.go();
+            }, 2000); 
+            
           }
           this.loading = false;
         });
