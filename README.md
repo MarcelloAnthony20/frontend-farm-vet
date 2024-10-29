@@ -4,8 +4,25 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 
 ## Estrutura do Documento
 
+- [Funcionalidades](#funcionalidades)
+- [Requisitos](#requisitos)
 - [Instalação](#instalação--implantação)
 - [Autores](#autores)
+
+## Funcionalidades
+
+As seguintes funcionalodades estão implementadas no sistema. As marcadas foram implementadas na última versão (e.g. branch `release/1.0.0`).
+
+- [x] Cadastro de item de inventário
+- [x] Cadastro de fornecedor
+- [x] Menu lateral
+- [x] Listagem de itens
+
+## Requisitos
+
+Esse sistema foi desenvolvido e amplamente testado am ambiente Windows. É necessário que o seguinte programa esteja instalado para o sistema funcionar.
+
+* [Node.js](https://nodejs.org/pt) (versão 20.17 ou superior)
 
 ## Instalação / Implantação
 
@@ -28,4 +45,4 @@ Esse sistema foi desenvolvido pela seguinte equipe:
 - [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) (freitas.costa@ufms.br)
 - [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) (kelvisck.cabral@ufms.br)
 
-Orientado pela professora Maria Istela Cagnin Machado e proposto por Elza Domingues e Mayara Rodrigues.
+Orientado pela professora [Maria Istela Cagnin Machado](https://github.com/istela) e proposto por Elza Domingues e Mayara Rodrigues.

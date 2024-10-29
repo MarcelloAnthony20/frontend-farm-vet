@@ -18,7 +18,7 @@ interface SupplierData {
 
 
 export default {
-  async addSupplier(data: SupplierData): Promise<ApiResponse> {
+  async add(data: SupplierData): Promise<ApiResponse> {
     try {
       const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/fornecedores/add`, data);
       return response.data;
