@@ -3,7 +3,7 @@
 
         <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
             :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-            :no-data-text="'Nenhum item encontrado'" @update:search="updateItemId">
+            :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
         </v-autocomplete>
 
 
@@ -16,7 +16,8 @@
 
             <v-col cols="12" md="6" style="">
                 <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbers" :rules="[...requiredRule]"
-                    label="Número de Lote" variant="outlined" :no-data-text="'Nenhum lote encontrado'">
+                    label="Número de Lote" variant="outlined" :no-data-text="'Nenhum lote encontrado'"
+                    @change="fetchLots">
                 </v-autocomplete>
             </v-col>
 
@@ -100,13 +101,20 @@ export default {
 
     methods: {
 
-        fetchItems() {
-            apiItem.getItems().then(res => {
+        fetchItems(query) {
+            apiItem.getSearchItems(query).then(res => {
                 this.itemList = res.map(item => ({
                     id: item.id,
                     name: item.nome,
                 }));
                 this.itemNames = res.map(item => item.nome);
+
+                const selectedItem = this.itemList.find(i => i.name === query);
+                if (selectedItem) {
+                    this.item.name = selectedItem.name;
+                    this.item.itemId = selectedItem.id;
+                    this.fetchLots(this.item.itemId); // Busca lotes após selecionar o item
+                }
             });
 
         },
@@ -169,7 +177,7 @@ export default {
             }
 
             this.loading = false;
-          
+
         }
     },
 
