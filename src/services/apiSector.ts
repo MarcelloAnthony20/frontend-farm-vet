@@ -16,7 +16,7 @@ export default {
     try {
       const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(`${API_URL}/setor/listagem`);
       return response.data.data;
-    } catch (error: any)   {
+    } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
     }
   }
