@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-app-bar app color="#0088B7">
+    <v-app-bar app color="blue">
       <v-app-bar-nav-icon @click="drawer = !drawer" />
       <v-toolbar-title>Sistema FarmVet</v-toolbar-title>
       <v-spacer></v-spacer>
@@ -15,8 +15,8 @@
     <!--Menu Lateral-->
     <v-navigation-drawer v-model="drawer" app>
       <v-list class="d-flex flex-column h-100">
-        <div class="ma-2 pa-2">
-          <v-list-item v-for="(item, index) in items" :key="index" @click="">
+        <div class="ma-2 pa-2 text-white">
+          <v-list-item v-for="(item, index) in items" :key="index" @click="this.$router.push(item.route)">
             <v-row align="center" no-gutters>
               <!-- Ícone à esquerda -->
               <v-col cols="auto">
@@ -60,7 +60,7 @@ export default {
       drawer: true,
       // Itens do menu
       items: [
-        { title: "Dashboard", route: "/dashboard", icon: mdiViewDashboard },
+        { title: "Dashboard", route: "/", icon: mdiViewDashboard },
         { title: "Movimentação", route: "/movimentacao", icon: mdiArchiveArrowDown },
         { title: "Inventário", route: "/inventario", icon: mdiBookOpenVariant },
         { title: "Fornecedores", route: "/fornecedores", icon: mdiAccountGroup },
