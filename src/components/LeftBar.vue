@@ -12,9 +12,8 @@
       </v-btn>
     </v-app-bar>
 
-    <!--Menu Lateral-->>
+    <!--Menu Lateral-->
     <v-navigation-drawer v-model="drawer" app>
-
       <v-list class="d-flex flex-column h-100">
         <div class="ma-2 pa-2 text-white">
           <v-list-item v-for="(item, index) in items" :key="index" @click="this.$router.push(item.route)">
@@ -53,11 +52,9 @@ import { mdiViewDashboard, mdiArchiveArrowDown, mdiBookOpenVariant, mdiAccountGr
 import { components } from 'vuetify/dist/vuetify-labs.js';
 
 export default {
-
   components: {
     SvgIcon,
   },
-
   data() {
     return {
       drawer: true,

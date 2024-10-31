@@ -1,8 +1,12 @@
-import axios, { AxiosResponse } from 'axios';
+import axios, { AxiosResponse } from "axios";
 
 const API_URL = 'http://localhost:8000';
 
-
+interface ApiResponse {
+  status: boolean;
+  message?: string;
+  data?: any;
+}
 
 interface LoteData {
     numero_lote: number; //numero de lote
@@ -16,24 +20,24 @@ interface LoteData {
     fornecedor_id?: number;  
     via_compra: string;
     documento_de_origem: string;
-         
-}
-
-
-interface ApiResponse {
-  status: string;
-  message?: string;
-  
 }
 
 export default {
-  
   async addLote(data: LoteData): Promise<ApiResponse> {
     try {
       const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/lote/add`, data);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao adicionar lote: ' + (error.response?.data?.message || error.message));
+    }
+  },
+
+  async calcBatch(id: number, quantity: number): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/calcular-debito/${id}/${quantity}`);
+      return response.data.data;
+    } catch(error: any) {
+      throw new Error("Erro ao resgatar lote: " + error.message);
     }
   },
 
@@ -54,5 +58,4 @@ export default {
       throw new Error('Erro ao buscar lote: ' + (error.response?.data?.message || error.message));
     }
   }
-
 };
