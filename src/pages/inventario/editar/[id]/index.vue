@@ -24,8 +24,8 @@
         </v-btn>
       </v-col>
       <v-col cols="12" md="2" sm="3">
-        <v-btn color="primary" type="submit" :loading="loading" block>
-          Salvar
+        <v-btn style="padding: 1%;" color="primary" type="submit" :loading="loading" block>
+          Salvar alterações
         </v-btn>
       </v-col>
     </v-row>
@@ -65,48 +65,59 @@ export default {
   },
   async created() {
     await this.loadItemData(); // Carrega os dados do item ao criar o componente
-  },
-  methods: {
+    },
+    methods: {
     async loadItemData() {
       try {
-        const item = await ItemService.getItemById(this.id); // Usa o ID diretamente
-        this.populateForm(item); // Preenche o formulário com os dados do item
+        this.loading = true;
+        console.log("Carregando dados do item com ID:", this.id);
+        
+        const item = await ItemService.getItemById(this.id);
+        
+        if (item) {
+          console.log("Item carregado:", item);
+          this.populateForm(item); // Popula o formulário com os dados do item carregado
+        } else {
+          console.error('Item não encontrado.');
+        }
       } catch (error) {
         console.error('Erro ao carregar os dados do item:', error);
+      } finally {
+        this.loading = false;
       }
     },
     populateForm(item) {
-      this.name = item.nome;
-      this.minimumStock = item.estoque_minimo;
-      this.unit = item.unidade;
-      this.catmat = item.codigo_catmat;
-      this.chosenGroup = item.tipo_item;
-      this.isControlled = item.is_controlado;
-      this.completeDesc = item.descricao_completa;
-      this.additionalDesc = item.descricao_complementar;
-      this.legislation = item.legislacao_especifica;
-      this.note = item.observacao;
+      this.name = item.data.nome || '';
+      this.minimumStock = item.data.estoque_minimo || '';
+      this.unit = item.data.unidade || '';
+      this.catmat = item.data.codigo_catmat || ''; // Certifique-se de que 'codigo_catmat' está no objeto 'item'
+      this.chosenGroup = item.data.tipo_item || '';
+      this.isControlled = item.data.is_controlado || false;
+      this.completeDesc = item.data.descricao_completa || '';
+      this.additionalDesc = item.data.descricao_complementar || '';
+      this.legislation = item.data.legislacao_especifica || '';
+      this.note = item.data.observacao || '';
+      
+      console.log("Formulário populado com dados do item:", {
+        name: this.name,
+        minimumStock: this.minimumStock,
+        unit: this.unit,
+        catmat: this.catmat,
+        chosenGroup: this.chosenGroup,
+        isControlled: this.isControlled,
+        completeDesc: this.completeDesc,
+        additionalDesc: this.additionalDesc,
+        legislation: this.legislation,
+        note: this.note,
+      });
     },
     cancel() {
-      this.$router.push('/item'); // Redireciona para a listagem de itens
+      this.$router.push('/inventario');
     },
     async submitForm() {
-      const { valid } = await this.$refs.form.validate(); // Valida o formulário
+      const { valid } = await this.$refs.form.validate();
 
       if (valid) {
-        let itemType = '';
-        switch (this.chosenGroup) {
-          case 'Equipamento médico':
-            itemType = 'material';
-            break;
-          case 'Medicamento humano':
-            itemType = 'farmacologico';
-            break;
-          case 'Medicamento veterinário':
-            itemType = 'medicamento_vet';
-            break;
-        }
-
         const baseData = {
           codigo_catmat: this.catmat,
           descricao_complementar: this.additionalDesc,
@@ -118,21 +129,25 @@ export default {
           nome: this.name,
           observacao: this.note,
           unidade: this.unit,
-          tipo_item: itemType,
-        }
+          tipo_item: this.chosenGroup === 'Equipamento médico' ? 'material' : 
+                    this.chosenGroup === 'Medicamento humano' ? 'farmacologico' : 'medicamento_vet',
+        };
 
         try {
-          await ItemService.updateItem(this.id, baseData); // Usa o ID diretamente no PUT
-          this.$router.push('/inventario'); // Redireciona após salvar
+          await ItemService.updateItem(this.id, baseData);
+          this.$router.push('/inventario');
         } catch (error) {
           console.error('Erro ao salvar as alterações:', error);
         }
       } else {
         console.log('Erro na validação do formulário.');
       }
+     }
     }
-  }
 }
+    
+
+
 </script>
 
   

@@ -1,5 +1,6 @@
 import axios, { AxiosResponse } from 'axios';
 
+
 const API_URL = 'http://localhost:8000';
 
 interface ItemData {
@@ -32,6 +33,17 @@ class ItemService {
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
+    }
+  }
+   
+  async getItemById(id: number): Promise<any> {
+    try {
+      const response = await axios.get(`${API_URL}/item/view/${id}`); // Faz a requisição direta para o endpoint com o ID
+      console.log("Item encontrado:", response.data);
+      return response.data; // Retorna o item específico
+    } catch (error) {
+      console.error(error);
+      throw new Error(`Erro ao buscar o item com ID ${id}`);
     }
   }
   
