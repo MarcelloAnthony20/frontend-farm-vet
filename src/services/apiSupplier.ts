@@ -3,11 +3,10 @@ import axios, { AxiosResponse } from 'axios';
 const API_URL = 'http://localhost:8000';
 
 interface ApiResponse<T = any> {
-    success: string;
-    message: string;
-    data: T,
-  }
-
+  success: string;
+  message: string;
+  data: T,
+}
 
 interface SupplierData {
   cnpj: string,
@@ -15,7 +14,6 @@ interface SupplierData {
   nome: string,
   telefone?: string,
 }
-
 
 export default {
   async addSupplier(data: SupplierData): Promise<ApiResponse> {
@@ -29,12 +27,10 @@ export default {
 
   async getSupplier(): Promise<SupplierData[]> {
     try {
-        const response: AxiosResponse<ApiResponse<SupplierData[]>> = await axios.get(`${API_URL}/fornecedores/listagem`);
-        return response.data.data;
+      const response: AxiosResponse<ApiResponse<SupplierData[]>> = await axios.get(`${API_URL}/fornecedores/listagem`);
+      return response.data.data;
     } catch (error: any) {
-        throw new Error('Erro ao buscar itens: ' + error.message);
+      throw new Error('Erro ao buscar itens: ' + error.message);
     }
-
-}
-
+  }
 };
