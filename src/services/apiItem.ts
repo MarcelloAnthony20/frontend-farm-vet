@@ -31,14 +31,16 @@ export default {
       throw new Error('Erro ao adicionar item: ' + error.message);
     }
   },
+
   async getItems(): Promise<ItemData[]> {
     try {
       const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/listagem`);
       return response.data;
     } catch (error: any) {
-      throw new Error('Erro ao buscar itens: ' + error.message);
+      throw new Error('Erro ao listar itens: ' + error.message);
     }
   },
+  
   async getSearchItems(query: string): Promise<ItemData[]> {
     try {
       const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, {params: { query }});

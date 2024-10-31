@@ -4,20 +4,20 @@
       <v-container>
         <v-row justify="space-between">
           <v-col cols="auto">
-          <div class="text-h5">Registrar Movimentação</div>
-        </v-col>
-        <v-col cols="auto">
-          <MovementHelper />
-        </v-col>
+            <div class="text-h5">Registrar Movimentação</div>
+          </v-col>
+          <v-col cols="auto">
+            <MovementHelper />
+          </v-col>
         </v-row>
-        
+
         <div class="mb-2">Preencha todos os campos abaixo conforme necessário para registrar uma movimentação no
           sistema.</div>
         <v-select v-model="tipoMovimentacao" :items="tiposMovimentacao" label="Selecione o tipo de movimentação"
           outlined></v-select>
 
         <div v-if="tipoMovimentacao === 'Entrada'">
-          <RegisterMovIn />
+          <RegisterMovIn @submitForm="loteSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
           <!-- <FormVencimento /> -->
@@ -26,7 +26,7 @@
           <!-- <FormPerda /> -->
         </div>
         <div v-else-if="tipoMovimentacao === 'Saída'">
-          <RegisterMovOut @submitForm="handleSubmit" :loading="loading" />
+          <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
         </div>
       </v-container>
     </v-col>
@@ -43,6 +43,7 @@
 <script>
 import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
 import RegisterMovOut from "@/components/forms/RegisterMovOut.vue";
+import apiLote from "@/services/apiLote";
 import apiMovement from "@/services/apiMovement";
 
 export default {
@@ -61,24 +62,37 @@ export default {
     };
   },
   methods: {
-    async handleSubmit(movementData) {
+    async movementSubmit(movementData) {
       this.loading = true;
-      apiMovement.addMovement(movementData)
-        .then(res => {
-          if (res.status == 'error') {
-            this.snackMessage = res.message || 'Um erro aconteceu.';
-            this.snackbarError = true;
-          }
-          else {
-            this.snackMessage = 'Movimentação adicionada com sucesso!';
-            this.snackbarSuccess = true;
+      apiMovement.addMovement(movementData).then(res => {
+        if (res.status == 'error') {
+          this.snackMessage = res.message || 'Um erro inesperado aconteceu.';
+          this.snackbarError = true;
+        } else {
+          this.snackMessage = 'Movimentação adicionada com sucesso!';
+          this.snackbarSuccess = true;
 
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
-          }
-          this.loading = false;
-        });
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        }
+        this.loading = false;
+      });
+    },
+    async loteSubmit(loteData) {
+      apiLote.addLote(loteData).then(res => {
+        if (res.status == 'error') {
+          this.snackMessage = res.message || 'Um erro inesperado aconteceu.';
+          this.snackbarError = true;
+        } else {
+          this.snackMessage = 'Lote adicionado com sucesso!';
+          this.snackbarSuccess = true;
+
+          setTimeout(() => {
+            this.$router.go();
+          }, 2000);
+        }
+      });
     }
   }
 };
