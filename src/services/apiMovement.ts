@@ -21,6 +21,11 @@ interface ApiResponse {
   message?: string;
 }
 
+interface DataResponse {
+  data: any;
+  pagination: any;
+}
+
 export default {
   async addMovement(data: MovementData): Promise<ApiResponse> {
     try {
@@ -28,6 +33,15 @@ export default {
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao adicionar movimentação: ' + error.message);
+    }
+  },
+  
+  async searchMovement(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/saida/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      throw new Error('Erro ao pesquisar movimentação: ' + error.message);
     }
   }
 }
