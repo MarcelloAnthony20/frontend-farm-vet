@@ -29,7 +29,7 @@ class ItemService {
       const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/listagem`, {
         params: { page }
       });
-      console.log('Dados recebidos para a página', page, response.data); // Log para verificar a resposta
+      console.log('Dados recebidos para a página', page, response.data);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
@@ -38,9 +38,9 @@ class ItemService {
    
   async getItemById(id: number): Promise<any> {
     try {
-      const response = await axios.get(`${API_URL}/item/view/${id}`); // Faz a requisição direta para o endpoint com o ID
+      const response = await axios.get(`${API_URL}/item/view/${id}`); 
       console.log("Item encontrado:", response.data);
-      return response.data; // Retorna o item específico
+      return response.data;
     } catch (error) {
       console.error(error);
       throw new Error(`Erro ao buscar o item com ID ${id}`);
@@ -58,7 +58,20 @@ class ItemService {
       throw new Error('Erro ao adicionar item: ' + error.message);
     }
   }
+  async updateItem(id: number, updatedFields: ItemData) {
+    try {
+      const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
+      console.log('Dados atualizados com sucesso:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao atualizar o item:', error);
+      throw error;
+    }
+  }
 }
+
+
+
 
 export default new ItemService();
 

@@ -38,7 +38,7 @@ import ItemService from '@/services/apiService';
 export default {
   data() {
     return {
-      id: this.$route.params.id, // Captura o ID da rota diretamente
+      id: this.$route.params.id,
       name: '',
       minimumStock: '',
       unit: '',
@@ -51,6 +51,7 @@ export default {
       note: '',
       group: ['Equipamento médico', 'Medicamento humano', 'Medicamento veterinário'],
       loading: false,
+      originalData: {},  // Armazena os dados originais
       numberRule: [
         v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
@@ -64,21 +65,17 @@ export default {
     };
   },
   async created() {
-    await this.loadItemData(); // Carrega os dados do item ao criar o componente
-    },
-    methods: {
+    await this.loadItemData();
+  },
+  methods: {
     async loadItemData() {
       try {
         this.loading = true;
-        console.log("Carregando dados do item com ID:", this.id);
-        
         const item = await ItemService.getItemById(this.id);
         
         if (item) {
-          console.log("Item carregado:", item);
-          this.populateForm(item); // Popula o formulário com os dados do item carregado
-        } else {
-          console.error('Item não encontrado.');
+          this.populateForm(item.data);
+          this.originalData = { ...item.data };  // Armazena uma cópia dos dados originais
         }
       } catch (error) {
         console.error('Erro ao carregar os dados do item:', error);
@@ -87,54 +84,53 @@ export default {
       }
     },
     populateForm(item) {
-      this.name = item.data.nome || '';
-      this.minimumStock = item.data.estoque_minimo || '';
-      this.unit = item.data.unidade || '';
-      this.catmat = item.data.codigo_catmat || ''; // Certifique-se de que 'codigo_catmat' está no objeto 'item'
-      this.chosenGroup = item.data.tipo_item || '';
-      this.isControlled = item.data.is_controlado || false;
-      this.completeDesc = item.data.descricao_completa || '';
-      this.additionalDesc = item.data.descricao_complementar || '';
-      this.legislation = item.data.legislacao_especifica || '';
-      this.note = item.data.observacao || '';
-      
-      console.log("Formulário populado com dados do item:", {
-        name: this.name,
-        minimumStock: this.minimumStock,
-        unit: this.unit,
-        catmat: this.catmat,
-        chosenGroup: this.chosenGroup,
-        isControlled: this.isControlled,
-        completeDesc: this.completeDesc,
-        additionalDesc: this.additionalDesc,
-        legislation: this.legislation,
-        note: this.note,
-      });
+      this.name = item.nome || '';
+      this.minimumStock = item.estoque_minimo || '';
+      this.unit = item.unidade || '';
+      this.catmat = item.codigo_catmat || '';
+      this.chosenGroup = item.tipo_item || '';
+      this.isControlled = item.is_controlado || false;
+      this.completeDesc = item.descricao_completa || '';
+      this.additionalDesc = item.descricao_complementar || '';
+      this.legislation = item.legislacao_especifica || '';
+      this.note = item.observacao || '';
     },
-    cancel() {
-      this.$router.push('/inventario');
+    getUpdatedFields() {
+      const updatedData = {};
+      const currentData = {
+        nome: this.name,
+        estoque_minimo: this.minimumStock,
+        unidade: this.unit,
+        codigo_catmat: this.catmat,
+        tipo_item: this.chosenGroup === 'Equipamento médico' ? 'material' : 
+                   this.chosenGroup === 'Medicamento humano' ? 'farmacologico' : 'medicamento_vet',
+        is_controlado: this.isControlled,
+        descricao_completa: this.completeDesc,
+        descricao_complementar: this.additionalDesc,
+        legislacao_especifica: this.legislation,
+        observacao: this.note,
+      };
+
+      for (const key in currentData) {
+        if (currentData[key] !== this.originalData[key]) {
+          updatedData[key] = currentData[key];
+        }
+      }
+      return updatedData;
     },
     async submitForm() {
       const { valid } = await this.$refs.form.validate();
 
       if (valid) {
-        const baseData = {
-          codigo_catmat: this.catmat,
-          descricao_complementar: this.additionalDesc,
-          descricao_completa: this.completeDesc,
-          estoque_minimo: this.minimumStock,
-          is_ativo: true,
-          is_controlado: this.isControlled,
-          legislacao_especifica: this.legislation,
-          nome: this.name,
-          observacao: this.note,
-          unidade: this.unit,
-          tipo_item: this.chosenGroup === 'Equipamento médico' ? 'material' : 
-                    this.chosenGroup === 'Medicamento humano' ? 'farmacologico' : 'medicamento_vet',
-        };
+        const updatedFields = this.getUpdatedFields();
+
+        if (Object.keys(updatedFields).length === 0) {
+          console.log('Nenhuma alteração a ser salva.');
+          return;
+        }
 
         try {
-          await ItemService.updateItem(this.id, baseData);
+          await ItemService.updateItem(this.id, updatedFields);
           this.$router.push('/inventario');
         } catch (error) {
           console.error('Erro ao salvar as alterações:', error);
@@ -142,12 +138,13 @@ export default {
       } else {
         console.log('Erro na validação do formulário.');
       }
-     }
+    },
+    cancel() {
+      this.$router.push('/inventario');
     }
+  }
 }
-    
-
-
 </script>
+
 
   
