@@ -6,30 +6,36 @@
             :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
         </v-autocomplete>
 
-
-
         <v-row>
+            <v-col cols="12" md="6" style="">
+                <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbersDisplay"
+                    :rules="[...requiredRule]" label="Número de Lote" variant="outlined"
+                    :no-data-text="'Nenhum lote encontrado'" @change="fetchLots">
+                </v-autocomplete>
+            </v-col>
+
             <v-col cols="12" md="6" style="">
                 <v-text-field class="mb-2" v-model="outDate" :rules="[...requiredRule]" label="Data de Saída"
                     variant="outlined" type="date"></v-text-field>
             </v-col>
-
-            <v-col cols="12" md="6" style="">
-                <v-text-field class="mb-2" v-model="dueDate" :rules="[...requiredRule]" label="Data de Vencimento"
-                    variant="outlined" type="date"></v-text-field>
-            </v-col>
-
         </v-row>
 
         <v-row>
             <v-col cols="12" md="6" style="">
-                <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbers" :rules="[...requiredRule]"
-                    label="Número de Lote" variant="outlined" :no-data-text="'Nenhum lote encontrado'"
-                    @change="fetchLots">
-                </v-autocomplete>
+                <v-text-field disabled class="mb-2" v-model="dueDate" label="Data de Vencimento" variant="outlined"
+                    type="date"></v-text-field>
+
+            </v-col>
+
+            <v-col cols="12" md="6" style="">
+                <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...numberRule]"
+                    label="Quantidade" variant="outlined"></v-text-field>
+
             </v-col>
 
         </v-row>
+
+
 
         <v-textarea class="mb-2" v-model="observation" label="Observação" variant="outlined"></v-textarea>
 
@@ -64,7 +70,8 @@ export default {
             default: () => ({
                 outDate: '',
                 dueDate: '',
-                observation: ''
+                observation: '',
+                quantity:''
             })
         },
 
@@ -79,7 +86,9 @@ export default {
             itemNames: [],
             itemList: [],
             loteNumbers: [], // Lista de números de lotes filtrados
+            loteNumbersDisplay: [],
             numeroLote: '', // Número do lote selecionado
+            selectedLoteId: null,
 
 
             ...this.initialData,
@@ -96,6 +105,14 @@ export default {
 
             loading: false
         };
+    },
+
+    // Quando numeroLote mudar, chama o updateDueDate
+    watch: {
+        numeroLote(newLote) {
+            this.updateDueDate(newLote);
+        },
+
     },
 
 
@@ -122,7 +139,14 @@ export default {
         fetchLots(itemId) {
             apiLote.getLotesByItemId(itemId).then(res => {
                 if (res.success && Array.isArray(res.data)) {
-                    this.loteNumbers = res.data.map(lote => lote.numero_lote);
+                    this.loteNumbers = res.data.map(lote => ({
+                        numero_lote: lote.numero_lote,
+                        lote_id: lote.id,
+                        data_vencimento: lote.data_vencimento
+                    }));
+
+                    this.loteNumbersDisplay = this.loteNumbers.map(lote => lote.numero_lote);
+
                 } else {
                     console.error('Erro ao obter lotes:', res);
                 }
@@ -138,13 +162,19 @@ export default {
             const selectedItem = this.itemList.find(i => i.name === selectedItemName);
             if (selectedItem) {
                 this.item.itemId = selectedItem.id;
-                this.fetchLots(this.item.itemId); // Chama a busca de lotes ao selecionar o item
+                this.fetchLots(this.item.itemId);
             }
         },
 
+        updateDueDate() {
+            const selectedLote = this.loteNumbers.find(lote => lote.numero_lote === this.numeroLote);
 
-
-
+            if (selectedLote) {
+                this.dueDate = selectedLote.data_vencimento;
+            } else {
+                this.dueDate = '';
+            }
+        },
 
         cancel() {
             this.$router.push('/movimentacao')
@@ -153,16 +183,22 @@ export default {
 
             const { valid } = await this.$refs.form.validate();
 
+            // Localiza o lote_id associado ao numeroLote selecionado
+            const selectedLote = this.loteNumbers.find(lote => lote.numero_lote === this.numeroLote);
+            const loteId = selectedLote ? selectedLote.lote_id : null;
+
             if (valid) {
                 this.loading = true;
                 const baseData = {
 
                     numero_lote: this.numeroLote,
                     item_id: this.item.itemId,
-                    //quantidade: this.quantity,
-                    data: this.lossDate,
+                    data: this.outDate,
                     observacao: this.observation,
-                    tipo_movimentacao: "vencimento"
+                    tipo_movimentacao: "vencimento",
+                    lote_id: loteId,
+                    data_vencimento: this.dueDate,
+                    quantidade: this.quantity
                 }
 
                 console.log(baseData);

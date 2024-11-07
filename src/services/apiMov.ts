@@ -2,7 +2,7 @@ import axios, { AxiosResponse } from 'axios';
 
 const API_URL = 'http://localhost:8000';
 
-interface PerdaData {
+interface MovData {
   data: string; 
   item_id: number; 
   setor_id?: string; 
@@ -25,12 +25,12 @@ interface ApiResponse {
 
 export default{
 
-  async addPerda(data: PerdaData): Promise<ApiResponse> {
+  async addMov(data: MovData): Promise<ApiResponse> {
     try {
         const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/movimentacao/add`, data);
         return response.data;
     } catch (error: any) {
-        throw new Error('Erro ao registrar perda: ' + (error.response?.data?.message || error.message));
+        throw new Error('Erro ao registrar movimentação: ' + (error.response?.data?.message || error.message));
     }
 }
   
