@@ -110,7 +110,7 @@ export default {
     },
     async addSupplier(supplier) {
       this.loading = true;
-      apiSupplier.add(supplier)
+      apiSupplier.addSupplier(supplier)
         .then(res => {
           if (res && res.success == true) {
             this.dialog = false;
