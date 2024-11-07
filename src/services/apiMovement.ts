@@ -22,8 +22,9 @@ interface ApiResponse {
 }
 
 interface DataResponse {
-  data: any;
-  pagination: any;
+  data?: any;
+  error?: any;
+  pagination?: any;
 }
 
 export default {
@@ -41,7 +42,7 @@ export default {
       const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/saida/search`, { params: { query, page }});
       return response.data;
     } catch (error: any) {
-      throw new Error('Erro ao pesquisar movimentação: ' + error.message);
+      return { error: error.message }
     }
   }
 }
