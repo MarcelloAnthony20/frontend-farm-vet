@@ -35,7 +35,8 @@ class ItemService {
       throw new Error('Erro ao buscar itens: ' + error.message);
     }
   }
-   
+  
+   // Método para buscar itens pelo id
   async getItemById(id: number): Promise<any> {
     try {
       const response = await axios.get(`${API_URL}/item/view/${id}`); 
@@ -47,8 +48,6 @@ class ItemService {
     }
   }
   
-  
-
   // Método para adicionar item
   async addItem(data: ItemData): Promise<ApiResponse> {
     try {
@@ -58,6 +57,8 @@ class ItemService {
       throw new Error('Erro ao adicionar item: ' + error.message);
     }
   }
+
+  // Método para atualizar os atributos do item
   async updateItem(id: number, updatedFields: ItemData) {
     try {
       const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
@@ -69,9 +70,5 @@ class ItemService {
     }
   }
 }
-
-
-
-
 export default new ItemService();
 
