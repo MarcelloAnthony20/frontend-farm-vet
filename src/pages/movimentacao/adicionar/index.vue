@@ -12,7 +12,7 @@
 
         <!-- Renderiza o formulário correto com base na seleção -->
         <div v-if="tipoMovimentacao === 'Entrada'">
-          <RegisterMovIn @submitForm="handleSubmit" />
+          <RegisterMovIn />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
           <FormVencimento />
@@ -42,12 +42,12 @@ import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
 import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
-import apiMov from "@/services/apiMovement";
+import apiMov from "@/services/apiMov";
 
 
 export default {
   components: {
-    RegisterMovIn,
+    RegisterMovLoss,
   },
 
   data() {
@@ -62,25 +62,9 @@ export default {
   },
 
   methods: {
-    async handleSubmit(LoteData) {
+    async handleSubmit(MovData) {
       this.loading = true;
-      apiLote.addLote(LoteData)
-        .then(res => {
-          if (res.status == 'error') {
-            this.snackMessage = res.message;
-            this.snackbarError = true;
-          }
-          else {
-            this.snackMessage = 'Lote adicionado com sucesso!';
-            this.snackbarSuccess = true;
-          }
-          this.loading = false;
-        });
-
-    },
-    async handleSubmit(PerdaData) {
-      this.loading = true;
-      apiMov.addPerda(PerdaData)
+      apiMov.addMov(MovData)
         .then(res => {
           if (res.status == 'error') {
             this.snackMessage = res.message;

@@ -11,6 +11,7 @@ declare module 'vue' {
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     ItemViewer: typeof import('./src/components/forms/ItemViewer.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
+    RegisterMovDue: typeof import('./src/components/forms/RegisterMovDue.vue')['default']
     RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
     RegisterMovLoss: typeof import('./src/components/forms/RegisterMovLoss.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
