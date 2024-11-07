@@ -15,9 +15,9 @@
             </v-col>
 
             <v-col cols="12" md="6" style="">
-                <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbers" :rules="[...requiredRule]"
-                    label="Número de Lote" variant="outlined" :no-data-text="'Nenhum lote encontrado'"
-                    @change="fetchLots">
+                <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbersDisplay"
+                    :rules="[...requiredRule]" label="Número de Lote" variant="outlined"
+                    :no-data-text="'Nenhum lote encontrado'" @change="fetchLots">
                 </v-autocomplete>
             </v-col>
 
@@ -54,7 +54,7 @@
 
 import apiItem from '@/services/apiItem';
 import apiLote from '@/services/apiLote';
-import apiMov from '@/services/apiMov';
+import apiMov from '@/services/apiMovement';
 
 
 export default {
@@ -78,8 +78,10 @@ export default {
             },
             itemNames: [],
             itemList: [],
-            loteNumbers: [], // Lista de números de lotes filtrados
+            loteNumbers: [], // Lista de números de lotes filtrados e seu id
+            loteNumbersDisplay: [], // Exibe apenas os números filtrados
             numeroLote: '', // Número do lote selecionado
+            selectedLoteId: null,
 
 
             ...this.initialData,
@@ -122,7 +124,13 @@ export default {
         fetchLots(itemId) {
             apiLote.getLotesByItemId(itemId).then(res => {
                 if (res.success && Array.isArray(res.data)) {
-                    this.loteNumbers = res.data.map(lote => lote.numero_lote);
+                    this.loteNumbers = res.data.map(lote => ({
+                        numero_lote: lote.numero_lote,
+                        lote_id: lote.id
+                    }));
+
+                    this.loteNumbersDisplay = this.loteNumbers.map(lote => lote.numero_lote);
+
                 } else {
                     console.error('Erro ao obter lotes:', res);
                 }
@@ -144,8 +152,6 @@ export default {
 
 
 
-
-
         cancel() {
             this.$router.push('/movimentacao')
         },
@@ -155,6 +161,11 @@ export default {
 
             if (valid) {
                 this.loading = true;
+
+                // Localiza o lote_id associado ao numeroLote selecionado
+                const selectedLote = this.loteNumbers.find(lote => lote.numero_lote === this.numeroLote);
+                const loteId = selectedLote ? selectedLote.lote_id : null;
+
                 const baseData = {
 
                     numero_lote: this.numeroLote,
@@ -162,7 +173,8 @@ export default {
                     quantidade: this.quantity,
                     data: this.lossDate,
                     observacao: this.observation,
-                    tipo_movimentacao: "perda"
+                    tipo_movimentacao: "perda",
+                    lote_id: loteId
                 }
 
                 console.log(baseData);

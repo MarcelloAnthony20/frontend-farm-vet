@@ -14,6 +14,7 @@ interface PerdaData {
   nome_animal?: string; 
   ficha_clinica?: string; 
   tipo_saida?: string; 
+  lote_id?: number;
 }
 
 interface ApiResponse {

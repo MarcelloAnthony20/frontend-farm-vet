@@ -42,7 +42,7 @@ import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
 import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
-import apiMov from "@/services/apiMov";
+import apiMov from "@/services/apiMovement";
 
 
 export default {
