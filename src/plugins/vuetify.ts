@@ -21,6 +21,7 @@ export default createVuetify({
         colors: {
           blue: '#0088B7',
           green: '#1B9E8F',
+          grey: '#8c8585',
         },
       },
     },

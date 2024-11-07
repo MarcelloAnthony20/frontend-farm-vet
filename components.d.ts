@@ -7,10 +7,14 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    CancelBtn: typeof import('./src/components/CancelBtn.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     ItemViewer: typeof import('./src/components/forms/ItemViewer.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
+    MovementHelper: typeof import('./src/components/dialogs/MovementHelper.vue')['default']
+    RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
+    RegisterMovOut: typeof import('./src/components/forms/RegisterMovOut.vue')['default']
     RegisterMovDue: typeof import('./src/components/forms/RegisterMovDue.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
