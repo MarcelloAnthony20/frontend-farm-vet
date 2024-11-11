@@ -23,7 +23,7 @@
           <RegisterMovDue @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <!-- <FormPerda /> -->
+          <RegisterMovLoss @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Saída'">
           <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
@@ -42,16 +42,19 @@
 
 <script>
 import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
+import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import RegisterMovOut from "@/components/forms/RegisterMovOut.vue";
 import RegisterMovDue from "@/components/forms/RegisterMovDue.vue";
 import apiLote from "@/services/apiLote";
 import apiMovement from "@/services/apiMovement";
 import apiMov from "@/services/apiMov";
 
+
 export default {
   components: {
     RegisterMovIn,
     RegisterMovOut,
+    RegisterMovLoss,
     RegisterMovDue,
   },
   data() {

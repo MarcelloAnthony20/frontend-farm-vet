@@ -41,21 +41,25 @@ export default {
     }
   },
 
-  async getLotes(page: number = 1, limit: number = 10): Promise<ApiResponse> {
+  async getLotes(): Promise<LoteData[]> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/lote/index?page=${page}&limit=${limit}`);
+      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/listagem`);
       return response.data;
     } catch (error: any) {
-      throw new Error('Erro ao buscar lotes: ' + (error.response?.data?.message || error.message));
+      throw new Error('Erro ao buscar lotes: ' + error.message);
     }
+
   },
 
-  async getLoteById(id: number): Promise<ApiResponse> {
+  async getLotesByItemId(item_id: number): Promise<LoteData[]> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/lote/view/${id}`);
+      
+      const response: AxiosResponse<LoteData[] > = await axios.get(`${API_URL}/lote/item/${item_id}`);
+      
       return response.data;
+      
     } catch (error: any) {
-      throw new Error('Erro ao buscar lote: ' + (error.response?.data?.message || error.message));
+      throw new Error('Erro ao buscar lotes: ' + error.message);
     }
   }
 };
