@@ -27,11 +27,6 @@
 
             </v-col>
 
-            <v-col cols="12" md="6" style="">
-                <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...numberRule]"
-                    label="Quantidade" variant="outlined"></v-text-field>
-
-            </v-col>
 
         </v-row>
 
@@ -71,7 +66,7 @@ export default {
                 outDate: '',
                 dueDate: '',
                 observation: '',
-                quantity:''
+                
             })
         },
 
@@ -130,7 +125,7 @@ export default {
                 if (selectedItem) {
                     this.item.name = selectedItem.name;
                     this.item.itemId = selectedItem.id;
-                    this.fetchLots(this.item.itemId); // Busca lotes após selecionar o item
+                    this.fetchLots(this.item.itemId); 
                 }
             });
 
@@ -198,7 +193,7 @@ export default {
                     tipo_movimentacao: "vencimento",
                     lote_id: loteId,
                     data_vencimento: this.dueDate,
-                    quantidade: this.quantity
+                    
                 }
 
                 console.log(baseData);
