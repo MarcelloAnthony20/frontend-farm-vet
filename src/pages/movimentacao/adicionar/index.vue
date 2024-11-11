@@ -23,7 +23,7 @@
           <!-- <FormVencimento /> -->
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <!-- <FormPerda /> -->
+          <RegisterMovLoss @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Saída'">
           <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
@@ -42,14 +42,18 @@
 
 <script>
 import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
+import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import RegisterMovOut from "@/components/forms/RegisterMovOut.vue";
 import apiLote from "@/services/apiLote";
 import apiMovement from "@/services/apiMovement";
+import apiMov from "@/services/apiMov";
+
 
 export default {
   components: {
     RegisterMovIn,
     RegisterMovOut,
+    RegisterMovLoss,
   },
   data() {
     return {
@@ -93,7 +97,27 @@ export default {
           }, 2000);
         }
       });
+    },
+
+    async handleSubmit(MovData) {
+      this.loading = true;
+      apiMov.addMov(MovData)
+        .then(res => {
+          if (res.status == 'error') {
+            this.snackMessage = res.message;
+            this.snackbarError = true;
+          }
+          else {
+            this.snackMessage = 'Perda adicionado com sucesso!';
+            this.snackbarSuccess = true;
+            setTimeout(() => {
+              this.$router.go();
+            }, 2000);
+
+          }
+          this.loading = false;
+        });
+      }
     }
-  }
-};
+  };
 </script>
