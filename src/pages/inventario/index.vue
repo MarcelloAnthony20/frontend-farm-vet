@@ -10,7 +10,7 @@
         </v-col>
       </v-row>
     </v-container>
-
+    
     <!-- Tabela de Dados -->
     <v-data-table
       :headers="headers"
@@ -62,12 +62,12 @@ export default {
       selectedItem: {},
       dialog: false, // Controle de exibição do popup
       headers: [
-        { text: 'Cod', value: 'id' },          
-        { text: 'Produto', value: 'nome' },     
-        { text: 'CodCATMAT', value: 'codigo_catmat' },
-        { text: 'Unidade', value: 'unidade' },  
-        { text: 'Grupo', value: 'tipo_item' }, 
-        { text: 'Ações', value: 'actions', sortable: false }
+      { text: 'Cod', value: 'id' },          
+      { text: 'Produto', value: 'nome' },     
+      { text: 'CodCATMAT', value: 'codigo_catmat' },
+      { text: 'Unidade', value: 'unidade' },  
+      { text: 'Grupo', value: 'tipo_item' },
+      { text: 'Ações', value: 'actions', sortable: false }
       ],
       page: 1,  
       itemsPerPage: 10,  
@@ -83,6 +83,8 @@ export default {
         const items = await ItemService.getItems(this.apiPage);
         if (Array.isArray(items)) {
           this.itens.push(...items); 
+          console.log(this.headers);
+          console.log(this.itens);
         } else {
           console.error('Formato inesperado de resposta', items);
         }
@@ -119,7 +121,9 @@ export default {
 
   },
   created() {
+    
     this.loadItems();
+   
   },
 };
 </script>
