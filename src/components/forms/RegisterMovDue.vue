@@ -1,7 +1,7 @@
 <template>
     <v-form ref="form" @submit.prevent="submitForm">
 
-        <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
+        <v-autocomplete data-cy="item-name-autocomplete" class="mb-2 mt-8" v-model="item.name" :items="itemNames"
             :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
             :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
         </v-autocomplete>
