@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+import axios, { Axios, AxiosResponse } from "axios";
 
 const API_URL = 'http://localhost:8000';
 
@@ -9,17 +9,17 @@ interface ApiResponse {
 }
 
 interface LoteData {
-    numero_lote: number; //numero de lote
-    item_id: number;
-    tipo_movimentacao: string;
-    quantidade: number;
-    valor_unitario: number;
-    valor_total: number;
-    data_vencimento?: string; 
-    data_de_recebimento?: string;  
-    fornecedor_id?: number;  
-    via_compra: string;
-    documento_de_origem: string;
+  numero_lote: number; //numero de lote
+  item_id: number;
+  tipo_movimentacao: string;
+  quantidade: number;
+  valor_unitario: number;
+  valor_total: number;
+  data_vencimento?: string;
+  data_de_recebimento?: string;
+  fornecedor_id?: number;
+  via_compra: string;
+  documento_de_origem: string;
 }
 
 export default {
@@ -36,7 +36,7 @@ export default {
     try {
       const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/calcular-debito/${id}/${quantity}`);
       return response.data.data;
-    } catch(error: any) {
+    } catch (error: any) {
       throw new Error("Erro ao resgatar lote: " + error.message);
     }
   },
@@ -56,6 +56,15 @@ export default {
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar lote: ' + (error.response?.data?.message || error.message));
+    }
+  },
+
+  async getBatchByBatchId(id: number): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/lote/buscar/${id}`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error('Erro ao buscar lote: ' + error);
     }
   }
 };
