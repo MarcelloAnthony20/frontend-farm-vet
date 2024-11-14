@@ -61,5 +61,14 @@ export default {
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
     }
-  }
+  },
+
+  async getTotalValue(): Promise<number> {
+    try {
+      const response: AxiosResponse<{ valor_total: number }> = await axios.get(`${API_URL}/lotes/valor-total`);
+      return response.data.valor_total; 
+    } catch (error: any) {
+      throw new Error('Erro ao buscar valor total do inventário: ' + error.message);
+    }
+  },
 };
