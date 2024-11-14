@@ -9,8 +9,6 @@ interface ApiResponse<T = any> {
 }
 
 
-=========
->>>>>>>>> Temporary merge branch 2
 interface SupplierData {
   cnpj: string,
   email?: string,

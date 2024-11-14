@@ -20,7 +20,7 @@
           <RegisterMovIn @submitForm="loteSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
-          <!-- <FormVencimento /> -->
+          <RegisterMovDue @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
           <RegisterMovLoss @submitForm="handleSubmit" />
@@ -44,6 +44,7 @@
 import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
 import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import RegisterMovOut from "@/components/forms/RegisterMovOut.vue";
+import RegisterMovDue from "@/components/forms/RegisterMovDue.vue";
 import apiLote from "@/services/apiLote";
 import apiMovement from "@/services/apiMovement";
 import apiMov from "@/services/apiMov";
@@ -54,6 +55,7 @@ export default {
     RegisterMovIn,
     RegisterMovOut,
     RegisterMovLoss,
+    RegisterMovDue,
   },
   data() {
     return {
@@ -98,7 +100,6 @@ export default {
         }
       });
     },
-
     async handleSubmit(MovData) {
       this.loading = true;
       apiMov.addMov(MovData)
@@ -108,7 +109,7 @@ export default {
             this.snackbarError = true;
           }
           else {
-            this.snackMessage = 'Perda adicionado com sucesso!';
+            this.snackMessage = 'Movimentação adicionado com sucesso!';
             this.snackbarSuccess = true;
             setTimeout(() => {
               this.$router.go();
@@ -117,7 +118,7 @@ export default {
           }
           this.loading = false;
         });
-      }
-    }
-  };
+    },
+  }
+};
 </script>
