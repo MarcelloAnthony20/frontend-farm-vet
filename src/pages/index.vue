@@ -16,41 +16,41 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle class="mt-4 text-align-justify font-weight-bold">
-                   R$ {{ totalInventoryValue ? totalInventoryValue : "Carregando..." }}
+                    R$ {{ totalInventoryValue ? totalInventoryValue : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title>
                     <h2>Valor Total <br> No Inventário</h2>
                   </v-card-title>
                   <v-card-text class="text-align-justify">
-                    Texto explicativo ou descrição que você deseja no final do card.
+                    Soma total do valor de todos os lotes registrados.
                   </v-card-text>
                 </v-card>
               </v-col>
 
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
-                  <v-card-subtitle class="mt-4 text-align-justify">
-                    Subtítulo
+                  <v-card-subtitle class="mt-4 text-align-justify font-weight-bold">
+                    {{ allItemsCount ? allItemsCount: "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
                     <h2>Total <br> De Itens</h2>
                   </v-card-title>
                   <v-card-text class="text-align-justify">
-                    Texto explicativo ou descrição que você deseja no final do card.
+                    Número de todos os itens existentes no inventário.
                   </v-card-text>
                 </v-card>
               </v-col>
 
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
-                  <v-card-subtitle class="mt-4 text-align-justify">
-                    Subtítulo
+                  <v-card-subtitle class="mt-4 text-align-justify font-weight-bold">
+                    {{ lowStockItemCount ? lowStockItemCount : "Carregando..." }} Itens com estoque baixo
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
                     <h2>Baixo <br> Estoque</h2>
                   </v-card-title>
                   <v-card-text class="text-align-justify">
-                    Texto explicativo ou descrição que você deseja no final do card.
+                    Quantidade de todos os itens que estão com o estoque baixo.
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -58,13 +58,13 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle class="mt-4 text-align-justify">
-                    Subtítulo
+                    //
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
                     <h2>Vencidos</h2>
                   </v-card-title>
                   <v-card-text class="text-align-justify">
-                    Texto explicativo ou descrição que você deseja no final do card.
+                    Quantidade de itens que já venceram.
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -74,10 +74,9 @@
           <div>
             <h5>Itens com Estoque Baixo</h5>
             <v-col cols="12" md="16">
-              <v-card class="md-8" title="Item 1" subtitle="500mg" variant="tonal"></v-card>
-              <v-card class="mt-2 md-8" title="Item 2" subtitle="900mg" variant="tonal"></v-card>
-
-
+              <v-card v-for="(item, index) in lowStockItems" :key="index" class="md-8 mt-2" :title="item.nome"
+                :subtitle="`Estoque atual: ${item.estoque_restante}`" variant="tonal">
+              </v-card>
 
               <div justify="end" align="end" class="mt-5">
                 <v-btn @click="goToLowStockTab" color="grey" rounded="xl">
@@ -134,12 +133,17 @@
 <script>
 import { grey } from 'vuetify/util/colors';
 import apiLote from '@/services/apiLote';
+import apiItem from '@/services/apiItem';
 
 export default {
   data() {
     return {
       activeTab: 0,
       totalInventoryValue: null,
+      lowStockItems: [],
+      totalLowStockItems: [],
+      allItems: [],
+      
     };
 
   },
@@ -147,18 +151,36 @@ export default {
   async mounted() {
 
     await this.fetchTotalInventoryValue();
+    await this.fetchLowStockItems();
+    await this.fetchAllItems();
   },
 
   methods: {
 
-
-
     async fetchTotalInventoryValue() {
       try {
-        this.totalInventoryValue = await apiLote.getTotalValue();
-        console.log(this.totalInventoryValue);
+        this.totalInventoryValue = await apiLote.getTotalValue();    
       } catch (error) {
         console.error("Erro ao buscar o valor total do inventário:", error);
+      }
+    },
+
+    async fetchLowStockItems() {
+      try {
+        const items = await apiLote.getLowStockItems();
+        this.lowStockItems = items.slice(0, 2);
+        this.totalLowStockItems = items;
+      } catch (error) {
+        console.error("Erro ao buscar itens com estoque baixo:", error);
+      }
+    },
+
+    async fetchAllItems(){
+      try {
+        const items = await apiItem.getItems();
+        this.allItems = items;
+      } catch (error) {
+        console.error("Erro ao buscar todos os itens:", error);
       }
     },
 
@@ -169,8 +191,21 @@ export default {
 
     goToAddItem() {
       this.$router.push('/inventario/adicionar')
+    },
+
+
+  },
+
+  computed: {
+    lowStockItemCount() {
+      return this.totalLowStockItems.length;
+    },
+
+    allItemsCount(){
+      return this.allItems.length;
     }
   },
+
 };
 </script>
 

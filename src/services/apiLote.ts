@@ -9,17 +9,17 @@ interface ApiResponse {
 }
 
 interface LoteData {
-    numero_lote: number; //numero de lote
-    item_id: number;
-    tipo_movimentacao: string;
-    quantidade: number;
-    valor_unitario: number;
-    valor_total: number;
-    data_vencimento?: string; 
-    data_de_recebimento?: string;  
-    fornecedor_id?: number;  
-    via_compra: string;
-    documento_de_origem: string;
+  numero_lote: number; 
+  item_id: number;
+  tipo_movimentacao: string;
+  quantidade: number;
+  valor_unitario: number;
+  valor_total: number;
+  data_vencimento?: string;
+  data_de_recebimento?: string;
+  fornecedor_id?: number;
+  via_compra: string;
+  documento_de_origem: string;
 }
 
 export default {
@@ -36,7 +36,7 @@ export default {
     try {
       const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/calcular-debito/${id}/${quantity}`);
       return response.data.data;
-    } catch(error: any) {
+    } catch (error: any) {
       throw new Error("Erro ao resgatar lote: " + error.message);
     }
   },
@@ -53,11 +53,11 @@ export default {
 
   async getLotesByItemId(item_id: number): Promise<LoteData[]> {
     try {
-      
-      const response: AxiosResponse<LoteData[] > = await axios.get(`${API_URL}/lote/item/${item_id}`);
-      
+
+      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/item/${item_id}`);
+
       return response.data;
-      
+
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
     }
@@ -66,9 +66,18 @@ export default {
   async getTotalValue(): Promise<number> {
     try {
       const response: AxiosResponse<{ valor_total: number }> = await axios.get(`${API_URL}/lotes/valor-total`);
-      return response.data.valor_total; 
+      return response.data.valor_total;
     } catch (error: any) {
       throw new Error('Erro ao buscar valor total do inventário: ' + error.message);
+    }
+  },
+
+  async getLowStockItems() {
+    try {
+      const response = await axios.get(`${API_URL}/verificar-estoque-minimo`);
+      return response.data.data; 
+    } catch (error: any) {
+      throw new Error('Erro ao buscar itens com estoque baixo: ' + error.message);
     }
   },
 };
