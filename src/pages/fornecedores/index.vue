@@ -4,7 +4,7 @@
       <v-container>
         <v-row justify="center">
           <v-col cols="12" sm="8" md="6" align-self="center">
-            <v-text-field v-model="query" label="Pesquisar" @update:model-value="loadData(query, 1, 1)"
+            <v-text-field id="search-input" v-model="query" label="Pesquisar" @update:model-value="loadData(query, 1, 1)"
               hide-details></v-text-field>
           </v-col>
           <v-col cols="12" sm="4" md="3" align-self="center">
@@ -15,7 +15,7 @@
             <v-progress-circular color="primary" indeterminate></v-progress-circular>
           </v-col>
           <v-col cols="12" v-else>
-            <v-table v-if="suppliers.length != 0">
+            <v-table id="supplier-table" v-if="suppliers.length != 0">
               <thead>
                 <tr>
                   <th class="text-center">
@@ -39,18 +39,19 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="supplier in pageSuppliers" :key="supplier.id" class="text-center">
-                  <td>{{ supplier.fornecedor_id }}</td>
-                  <td>{{ supplier.nome }}</td>
-                  <td>{{ supplier.telefone }}</td>
-                  <td>{{ supplier.cnpj }}</td>
-                  <td>{{ supplier.email }}</td>
-                  <td>
-                    <div class="d-flex justify-center">
-                      <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
-                    </div>
-                  </td>
-                </tr>
+                <tr v-for="(supplier, index) in pageSuppliers" :key="supplier.id" :data-cy="'supplier-row-' + supplier.id" class="text-center">
+  <td>{{ supplier.fornecedor_id }}</td>
+  <td>{{ supplier.nome }}</td>
+  <td>{{ supplier.telefone }}</td>
+  <td>{{ supplier.cnpj }}</td>
+  <td>{{ supplier.email }}</td>
+  <td>
+    <div class="d-flex justify-center">
+      <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
+    </div>
+  </td>
+</tr>
+
               </tbody>
             </v-table>
             <p v-else-if="errorMessage" class="mt-4 text-center text-body-1">Um erro ocorreu no sistema, tente novamente
