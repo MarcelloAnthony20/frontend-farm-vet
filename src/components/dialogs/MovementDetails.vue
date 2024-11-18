@@ -36,6 +36,7 @@ export default {
   },
   data() {
     return {
+      batchs: [],
       dialog: false,
       item: { nome: '' },
       loading: false,
@@ -45,11 +46,9 @@ export default {
   computed: {
     formattedBatch() {
       if (this.type === 'Perda' || this.type === 'Vencimento') {
-        return this.movement.lote.id;
+        return this.movement.lote.numero_lote;
       }
-      let lotes;
-      lotes = JSON.parse(this.movement.log_lotes_movimentacao || '[]');
-      return lotes.map(item => `${item.numero_lote}`).join(', ');
+      return this.batchs.join(', ');
     },
 
     formattedDate() {
@@ -83,13 +82,15 @@ export default {
   methods: {
     async fetchDetailsOut() {
       this.loading = true;
+      this.batchs = [];
       this.getItem();
 
-      const batch = JSON.parse(this.movement.log_lotes_movimentacao || '[]').map(b => b.numero_lote);
+      const batch = JSON.parse(this.movement.log_lotes_movimentacao || '[]').map(b => b.id_lote);
       this.suppliers = new Set();
 
       for (let b of batch) {
         const batchResponse = await apiLote.getBatchByBatchId(b);
+        this.batchs.push(batchResponse.data.numero_lote);
         this.suppliers.add(batchResponse.data.fornecedor_id);
       }
       this.loading = false;
