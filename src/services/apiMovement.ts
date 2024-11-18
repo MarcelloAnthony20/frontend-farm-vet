@@ -44,5 +44,23 @@ export default {
     } catch (error: any) {
       return { error: error.message }
     }
+  },
+
+  async searchMovementLoss(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/perda/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
+    }
+  },
+
+  async searchMovementDue(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/vencimento/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
+    }
   }
 }

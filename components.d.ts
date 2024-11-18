@@ -14,7 +14,6 @@ declare module 'vue' {
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
     MovementDetails: typeof import('./src/components/dialogs/MovementDetails.vue')['default']
     MovementHelper: typeof import('./src/components/dialogs/MovementHelper.vue')['default']
-    MovementInfo: typeof import('./src/components/dialogs/MovementInfo.vue')['default']
     MovViewer: typeof import('./src/components/forms/MovViewer.vue')['default']
     RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
     RegisterMovOut: typeof import('./src/components/forms/RegisterMovOut.vue')['default']

@@ -5,13 +5,14 @@
         <v-row>
           <v-col cols="12" sm="6" md="3">
             <v-select v-model="type" :items="['Entrada', 'Perda', 'Saída', 'Vencimento']" variant="outlined"
-              hide-details></v-select>
+              @update:model-value="loadData(query, 1, 1)" hide-details></v-select>
           </v-col>
           <v-col cols="12" sm="6">
-            <v-text-field v-model="query" @update:model-value="loadData(query, 1, 1)" hide-details></v-text-field>
+            <v-text-field v-model="query" @update:model-value="loadData(query, 1, 1)" :placeholder="placeholder"
+              hide-details></v-text-field>
           </v-col>
           <v-col cols="12" md="3" align-self="center">
-            <v-btn class="text-none" color="green" text="Adicionar Movimentação" variant="flat"
+            <v-btn class="text-none" color="green" text="Adicionar Movimentação"
               @click="this.$router.push('/movimentacao/adicionar')" block></v-btn>
           </v-col>
 
@@ -21,12 +22,9 @@
           <v-col v-else>
             <v-table v-if="movements.length != 0">
               <thead>
-                <tr class="custom-head rounded">
-                  <th class="text-center">
-                    Movimentação ID
-                  </th>
-                  <th class="text-center">
-                    Setor
+                <tr>
+                  <th class="text-center" v-for="col in columns" :key="col">
+                    {{ col }}
                   </th>
                   <th class="text-center">
                     Data
@@ -39,11 +37,14 @@
               <tbody>
                 <tr v-for="mov in pageMovements" :key="mov.id">
                   <td class="text-center">{{ mov.id }}</td>
-                  <td class="text-center">{{ mov.setor.nome }}</td>
+
+                  <td class="text-center" v-if="type === 'Saída'">{{ mov.setor.nome }}</td>
+                  <td class="text-center" v-else-if="type === 'Entrada'"></td>
+                  <td class="text-center" v-else>{{ mov?.lote.numero_lote || '' }}</td>
+
                   <td class="text-center">{{ formatDate(mov.data) }}</td>
                   <td class="text-center">
                     <v-btn icon="mdi-eye" variant="text" @click="showDetails(mov)"></v-btn>
-                    <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
                   </td>
                 </tr>
               </tbody>
@@ -61,12 +62,13 @@
     </v-col>
   </v-row>
 
-  <MovementDetails ref="movementDetails" :movement="selectedMovement" />
+  <MovementDetails ref="movementDetails" :movement="selectedMovement" :supplierList="supplierList" :type="type" />
 </template>
 
 <script>
 import MovementDetails from '@/components/dialogs/MovementDetails.vue';
 import apiMovement from '@/services/apiMovement';
+import apiSupplier from '@/services/apiSupplier';
 
 export default {
   data() {
@@ -81,8 +83,31 @@ export default {
       query: '',
       type: 'Saída',
 
-      selectedMovement: {}
+      selectedMovement: {},
+      supplierList: {},
+
+      columnsByType: {
+        Entrada: ['Lote ID', 'Fornecedor'],
+        Perda: ['Movimentação ID', 'Lote'],
+        Saída: ['Movimentação ID', 'Setor'],
+        Vencimento: ['Movimentação ID', 'Lote']
+      },
+      placeholdersByType: {
+        Entrada: 'Pesquisar por fornecedor',
+        Perda: 'Pesquisar por lote',
+        Saída: 'Pesquisar por setor',
+        Vencimento: 'Pesquisar por lote'
+      }
     };
+  },
+  computed: {
+    columns() {
+      return this.columnsByType[this.type];
+    },
+
+    placeholder() {
+      return this.placeholdersByType[this.type];
+    }
   },
   methods: {
     formatDate(dateString) {
@@ -95,8 +120,15 @@ export default {
       if (this.apiPage != apiPage || isSearch) {
         this.errorMessage = false;
         this.loading = true;
+        let res;
 
-        const res = await apiMovement.searchMovement(query, apiPage);
+        if (this.type === 'Saída') {
+          res = await apiMovement.searchMovement(query, apiPage);
+        } else if (this.type === 'Perda') {
+          res = await apiMovement.searchMovementLoss(query, apiPage);
+        } else {
+          res = await apiMovement.searchMovementDue(query, apiPage);
+        }
 
         if (res.error) {
           this.errorMessage = true;
@@ -113,17 +145,24 @@ export default {
       this.pageMovements = this.movements.slice(startIdx, startIdx + 10);
     },
 
+    async loadSuppliers() {
+      const supplierList = await apiSupplier.getSupplier();
+      this.supplierList = supplierList;
+    },
+
     pageChange(page) {
       this.loadData(this.query, page, 0);
     },
 
     showDetails(movement) {
       this.selectedMovement = movement;
+      console.log(this.selectedMovement);
       this.$refs.movementDetails.open();
     }
   },
   mounted() {
     this.loadData(this.query, this.page, 1);
+    this.loadSuppliers();
   }
 }
 </script>
