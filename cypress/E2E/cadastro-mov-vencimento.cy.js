@@ -18,23 +18,23 @@ describe('Registrar Movimentação - Cypress Test', () => {
       cy.get('.v-list-item').contains('remedio de sarna', { timeout: 10000 }).should('be.visible').click();
 
 
-      //cy.intercept('GET', '/lote/item/*').as('getLotes');
-      //cy.wait('@getLotes');
+      cy.intercept('GET', '/lote/item/*').as('getLotes');
+      cy.wait('@getLotes');
 
-      //cy.get('[data-cy="lote-number-autocomplete"]', { timeout: 10000 }).should('be.visible');
-      //cy.get('[data-cy="lote-number-autocomplete"]').type('6661');
+      cy.get('[data-cy="lote-number-autocomplete"]', { timeout: 10000 }).should('be.visible');
+      cy.get('[data-cy="lote-number-autocomplete"]').type('6661');
 
-        // Preencher o campo de data de saída
-        cy.get('[data-cy="data-saida-textfield"]').type('2024-11-15');
+       
+      cy.get('[data-cy="data-saida-textfield"]').type('2024-11-15');
 
         // Preencher o campo de observação
-        cy.get('[data-cy="observacao-textarea"]').type('Teste de observação');
+      cy.get('[data-cy="observacao-textarea"]').type('Teste de observação');
 
         // Clicar no botão de salvar
-        cy.get('[data-cy="btn-vencimento"]').click();
+      cy.get('[data-cy="btn-vencimento"]').click();
 
         // Verificar se o formulário foi enviado (substitua pela verificação que fizer sentido, como um redirecionamento ou mensagem de sucesso)
-        cy.contains('Formulário enviado com sucesso').should('exist');
+      cy.contains('Formulário enviado com sucesso').should('exist');
     });
 
     it('Deve exibir uma mensagem de erro se os campos obrigatórios não forem preenchidos', () => {
