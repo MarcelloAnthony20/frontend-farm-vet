@@ -22,6 +22,12 @@ interface ApiResponse {
   message?: string;
 }
 
+interface SearchResponse {
+  data?: any;
+  error?: any;
+  pagination?: any;
+}
+
 export default {
   async addItem(data: ItemData): Promise<ApiResponse> {
     try {
@@ -40,13 +46,22 @@ export default {
       throw new Error('Erro ao listar itens: ' + error.message);
     }
   },
-  
+
   async getSearchItems(query: string): Promise<ItemData[]> {
     try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, {params: { query }});
+      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, { params: { query } });
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
+    }
+  },
+
+  async searchItemsByName(query: string, page: number): Promise<SearchResponse> {
+    try {
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/item/buscar/search`, { params: { query, page } });
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
     }
   }
 };
