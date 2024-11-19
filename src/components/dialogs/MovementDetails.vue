@@ -5,18 +5,20 @@
       <template v-slot:title>{{ item?.nome || 'Carregando...' }}</template>
       <template v-slot:text>
         <p><strong v-if="type !== 'Entrada'">Movimentação ID:</strong><strong v-else>Lote ID:</strong> {{ movement.id }}</p>
+
+        <p v-if="type === 'Entrada'"><strong>Lote:</strong> {{ movement.numero_lote }}</p>
+        <p v-else><strong>Lote(s):</strong> {{ formattedBatch }}</p>
+
         <p><strong>Item ID:</strong> {{ movement.item_id }}</p>
 
         <p v-if="type === 'Entrada'"><strong>Fornecedor:</strong> {{ movement.fornecedor.nome }}</p>
         <p v-else><strong>Fornecedor(es):</strong> {{ formattedSupplier }}</p>
 
-        <p v-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
+        <p v-if="type === 'Entrada'"><strong>Quantidade disponível:</strong> {{ movement.quantidade }}</p>
         <p v-else-if="type === 'Perda'"><strong>Quantidade:</strong> {{ movement.quantidade }}</p>
+        <p v-else-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
 
-        <p v-if="type === 'Entrada'"><strong>Lote:</strong> {{ movement.numero_lote }}</p>
-        <p v-else><strong>Lote(s):</strong> {{ formattedBatch }}</p>
-
-        <p><strong>Data:</strong> {{ formattedDate }}</p>
+        <p><strong v-if="type !== 'Entrada'">Data:</strong><strong v-else>Data de recebimento:</strong> {{ formattedDate }}</p>
         <p v-if="type !== 'Entrada'"><strong>Observação:</strong> {{ movement.observacao }}</p>
       </template>
       <template v-slot:actions>
@@ -119,13 +121,12 @@ export default {
 
     async fetchDetailsIn() {
       this.loading = true;
-      this.getItem();
+      await this.getItem();
       this.loading = false;
     },
 
     async getItem() {
       const response = await apiItem.GetItemById(this.movement.item_id);
-      console.log(response);
       this.item = response.data;
     },
 

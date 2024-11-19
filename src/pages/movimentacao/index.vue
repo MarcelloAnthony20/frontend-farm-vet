@@ -165,7 +165,6 @@ export default {
 
     showDetails(movement) {
       this.selectedMovement = movement;
-      console.log(this.selectedMovement);
       this.$refs.movementDetails.open();
     }
   },
