@@ -39,10 +39,12 @@
                   <td class="text-center">{{ mov.id }}</td>
 
                   <td class="text-center" v-if="type === 'Saída'">{{ mov.setor.nome }}</td>
-                  <td class="text-center" v-else-if="type === 'Entrada'"></td>
+                  <td class="text-center" v-else-if="type === 'Entrada'">{{ mov.fornecedor.nome }}</td>
                   <td class="text-center" v-else>{{ mov?.lote.numero_lote || '' }}</td>
 
-                  <td class="text-center">{{ formatDate(mov.data) }}</td>
+                  <td class="text-center" v-if="type === 'Entrada'">{{ formatDate(mov.data_de_recebimento) }}</td>
+                  <td class="text-center" v-else>{{ formatDate(mov.data) }}</td>
+
                   <td class="text-center">
                     <v-btn icon="mdi-eye" variant="text" @click="showDetails(mov)"></v-btn>
                   </td>
@@ -67,6 +69,7 @@
 
 <script>
 import MovementDetails from '@/components/dialogs/MovementDetails.vue';
+import apiLote from '@/services/apiLote';
 import apiMovement from '@/services/apiMovement';
 import apiSupplier from '@/services/apiSupplier';
 
@@ -122,10 +125,12 @@ export default {
         this.loading = true;
         let res;
 
-        if (this.type === 'Saída') {
-          res = await apiMovement.searchMovement(query, apiPage);
+        if (this.type === 'Entrada') {
+          res = await apiLote.getBatchBySupplier(query, apiPage);
         } else if (this.type === 'Perda') {
           res = await apiMovement.searchMovementLoss(query, apiPage);
+        } else if (this.type === 'Saída') {
+          res = await apiMovement.searchMovement(query, apiPage);
         } else {
           res = await apiMovement.searchMovementDue(query, apiPage);
         }
@@ -135,7 +140,11 @@ export default {
         } else {
           this.apiPage = apiPage
           this.movements = res.data;
-          this.maxPage = Math.ceil(res.pagination.total_movimentacao / 10);
+          if (this.type === 'Entrada') {
+            this.maxPage = Math.ceil(res.pagination.total_lotes / 10);
+          } else {
+            this.maxPage = Math.ceil(res.pagination.total_movimentacao / 10);
+          }
         }
         this.loading = false;
       }

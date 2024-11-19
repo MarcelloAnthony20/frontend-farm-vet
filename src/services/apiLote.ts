@@ -22,6 +22,12 @@ interface LoteData {
   documento_de_origem: string;
 }
 
+interface PageResponse {
+  data?: any;
+  error?: any;
+  pagination?: any;
+}
+
 export default {
   async addLote(data: LoteData): Promise<ApiResponse> {
     try {
@@ -65,6 +71,15 @@ export default {
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar lote: ' + error);
+    }
+  },
+
+  async getBatchBySupplier(query: string, page: number): Promise<PageResponse> {
+    try {
+      const response: AxiosResponse<PageResponse> = await axios.get(`${API_URL}/lote/fornecedor/search`, { params: { query, page } });
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
     }
   }
 };

@@ -4,14 +4,20 @@
     <v-card v-else>
       <template v-slot:title>{{ item?.nome || 'Carregando...' }}</template>
       <template v-slot:text>
-        <p><strong>Movimentação ID:</strong> {{ movement.id }}</p>
+        <p><strong v-if="type !== 'Entrada'">Movimentação ID:</strong><strong v-else>Lote ID:</strong> {{ movement.id }}</p>
         <p><strong>Item ID:</strong> {{ movement.item_id }}</p>
-        <p><strong>Fornecedor(es):</strong> {{ formattedSupplier }}</p>
-        <p v-if="type === 'Entrada' || type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
+
+        <p v-if="type === 'Entrada'"><strong>Fornecedor:</strong> {{ movement.fornecedor.nome }}</p>
+        <p v-else><strong>Fornecedor(es):</strong> {{ formattedSupplier }}</p>
+
+        <p v-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
         <p v-else-if="type === 'Perda'"><strong>Quantidade:</strong> {{ movement.quantidade }}</p>
-        <p><strong>Lote(s):</strong> {{ formattedBatch }}</p>
+
+        <p v-if="type === 'Entrada'"><strong>Lote:</strong> {{ movement.numero_lote }}</p>
+        <p v-else><strong>Lote(s):</strong> {{ formattedBatch }}</p>
+
         <p><strong>Data:</strong> {{ formattedDate }}</p>
-        <p><strong>Observação:</strong> {{ movement.observacao }}</p>
+        <p v-if="type !== 'Entrada'"><strong>Observação:</strong> {{ movement.observacao }}</p>
       </template>
       <template v-slot:actions>
         <v-spacer></v-spacer>
@@ -52,7 +58,12 @@ export default {
     },
 
     formattedDate() {
-      const [year, month, day] = this.movement.data.split("-");
+      let year, month, day;
+      if (this.type === 'Entrada') {
+        [year, month, day] = this.movement.data_de_recebimento.split("-");
+      } else {
+        [year, month, day] = this.movement.data.split("-");
+      }
       return `${day}/${month}/${year}`;
     },
 
@@ -70,8 +81,9 @@ export default {
     movement: {
       immediate: true,
       handler() {
-        this.getItem();
-        if (this.type === 'Saída') {
+        if (this.type === 'Entrada') {
+          this.fetchDetailsIn();
+        } else if (this.type === 'Saída') {
           this.fetchDetailsOut();
         } else {
           this.fetchDetailsLoss();
@@ -102,6 +114,12 @@ export default {
 
       this.suppliers = new Set();
       this.suppliers.add(this.movement.lote.fornecedor_id);
+      this.loading = false;
+    },
+
+    async fetchDetailsIn() {
+      this.loading = true;
+      this.getItem();
       this.loading = false;
     },
 
