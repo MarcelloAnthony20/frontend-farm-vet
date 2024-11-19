@@ -14,11 +14,11 @@ interface SectorData {
 export default {
   async getSectors() {
     try {
-      const response = await axios.get(`${API_URL}/setor/listagem`);  // Certifique-se de que a rota esteja correta
+      const response = await axios.get(`${API_URL}/setor/listagem`);
       return response;
     } catch (error) {
-      console.error('Erro ao buscar setores:', error); // Exibe o erro no console para mais detalhes
-      throw error;  // Lança o erro para ser capturado no componente
+      console.error('Erro ao buscar setores:', error);
+      throw error; 
     }
   }
 }

@@ -10,28 +10,30 @@
         </v-col>
       </v-row>
     </v-container>
-
     <v-table>
-      <thead>
-        <tr>
-          <th class="text-center">Código</th>
-          <th class="text-center">Setor</th>
-          <th class="text-center">Ações</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="setor in setores" :key="setor.id" class="text-center">
-          <td>{{ setor.id }}</td>
-          <td>{{ setor.nome }}</td>
-          <td>
-            <div class="d-flex justify-center">
-              <v-btn icon="mdi-eye" variant="text"></v-btn>
-              <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+  <thead>
+    <tr>
+      <th class="text-center">Código</th>
+      <th class="text-center">Setor</th>
+      <!--<th class="text-center">Ações</th>-->
+    </tr>
+  </thead>
+  <tbody>
+    <tr v-for="setor in setores" :key="setor.id" class="text-center">
+      <td>{{ setor.codigo }}</td>
+      <td>{{ setor.nome }}</td>
+      <!--
+      <td>
+        <div class="d-flex justify-center">
+          <v-btn icon="mdi-eye" variant="text"></v-btn>
+          <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
+        </div>
+      </td>
+      -->
+    </tr>
+  </tbody>
+</v-table>
+
   </div>
 
   <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
@@ -51,7 +53,7 @@ export default {
       dialog: false,
       loading: false,
       search: '',
-      setores: [],  // Lista que receberá os setores do backend
+      setores: [],
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: '',
@@ -66,20 +68,22 @@ export default {
     },
     async loadSetores() {
       try {
-        const response = await apiSector.getSectors();
-        console.log(this.response)
-        if (response && response.data) {
-          this.setores = response.data;
-          console.log(this.setores)
+        const response = await apiSector.getSectors(); 
+
+        if (response && response.data.data && Array.isArray(response.data.data)) {
+          this.setores = response.data.data;
         } else {
-          this.snackMessage = 'Erro ao carregar os setores.';
+          this.snackMessage = 'Erro: Dados dos setores estão no formato errado.';
           this.snackbarError = true;
+          console.warn('Resposta inesperada:', response);
         }
       } catch (error) {
+        console.error('Erro na requisição para carregar setores:', error);
         this.snackMessage = 'Erro ao conectar com o servidor.';
         this.snackbarError = true;
       }
-    },
+    }
   },
 };
 </script>
+
