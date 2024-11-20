@@ -165,7 +165,6 @@ export default {
 
     fetchItems(query) {
       apiItem.getSearchItems(query).then(res => {
-        console.log(res);
         this.itemList = res.map(item => ({
           id: item.id,
           name: item.nome,

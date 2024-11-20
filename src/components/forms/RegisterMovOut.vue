@@ -1,5 +1,5 @@
 <template>
-  <v-form ref="form" validate-on="submit lazy" @submit.prevent="submitForm">
+  <v-form ref="form" @submit.prevent="submitForm">
     <div v-for="(item, index) in items" :key="index">
       <div v-if="index > 0" class="ma-12"></div>
       <v-autocomplete class="mb-2" v-model="item.name" :items="itemNames" label="Nome do Item" variant="outlined"
