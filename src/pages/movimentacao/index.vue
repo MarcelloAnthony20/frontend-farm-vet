@@ -4,11 +4,11 @@
       <v-container>
         <v-row>
           <v-col cols="12" sm="6" md="3">
-            <v-select v-model="type" :items="['Entrada', 'Perda', 'Saída', 'Vencimento']" variant="outlined"
+            <v-select data-testid="select-type" v-model="type" :items="['Entrada', 'Perda', 'Saída', 'Vencimento']" variant="outlined"
               @update:model-value="loadData(query, 1, 1)" hide-details></v-select>
           </v-col>
           <v-col cols="12" sm="6">
-            <v-text-field v-model="query" @update:model-value="loadData(query, 1, 1)" :placeholder="placeholder"
+            <v-text-field data-testid="input-search" v-model="query" @update:model-value="loadData(query, 1, 1)" :placeholder="placeholder"
               hide-details></v-text-field>
           </v-col>
           <v-col cols="12" md="3" align-self="center">
