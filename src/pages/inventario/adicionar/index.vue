@@ -1,9 +1,14 @@
 <template>
-  <div class="ma-4">
-    <h1>Adicionar Item</h1>
-    <p class="mt-2">Preencha todos os campos abaixo conforme necessário para adicionar um item ao inventário</p>
+  <v-row class="ma-0" justify="center">
+    <v-col class="ma-3 pa-0" cols="12" sm="10">
+      <v-container>
+        <div class="text-h5">Adicionar Item</div>
+        <div class="mb-4">Preencha todos os campos abaixo conforme necessário para adicionar um item ao inventário</div>
 
-    <ItemForm @submitForm="handleSubmit" :loading="loading" />
+        <ItemForm @submitForm="handleSubmit" :loading="loading" />
+      </v-container>
+    </v-col>
+  </v-row>
 
     <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
       {{ snackMessage }}
@@ -11,12 +16,11 @@
     <v-snackbar v-model="snackbarError" :timeout="2000" color="red">
       {{ snackMessage }}
     </v-snackbar>
-  </div>
 </template>
 
 <script>
-import apiService from '@/services/apiService';
 import ItemForm from '@/components/forms/ItemForm.vue';
+import apiItem from '@/services/apiItem';
 
 export default {
   components: {
@@ -33,7 +37,7 @@ export default {
   methods: {
     async handleSubmit(itemData) {
       this.loading = true;
-      apiService.addItem(itemData)
+      apiItem.addItem(itemData)
         .then(res => {
           if (res.status == 'error') {
             this.snackMessage = res.message;
