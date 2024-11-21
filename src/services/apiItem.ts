@@ -19,7 +19,14 @@ interface ItemData {
 
 interface ApiResponse {
   status: string;
+  data?: any;
   message?: string;
+}
+
+interface SearchResponse {
+  data?: any;
+  error?: any;
+  pagination?: any;
 }
 
 export default {
@@ -32,21 +39,21 @@ export default {
     }
   },
 
-  async getItems(): Promise<ItemData[]> {
-    try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/listagem`);
-      return response.data;
-    } catch (error: any) {
-      throw new Error('Erro ao listar itens: ' + error.message);
-    }
-  },
-  
   async getSearchItems(query: string): Promise<ItemData[]> {
     try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, {params: { query }});
+      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, { params: { query } });
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
+    }
+  },
+
+  async searchItemsByName(query: string, page: number): Promise<SearchResponse> {
+    try {
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/item/buscar/search`, { params: { query, page } });
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
     }
   },
   
@@ -70,5 +77,5 @@ export default {
       console.error('Erro ao atualizar o item:', error);
       throw error;
     }
-  }
+  },
 };
