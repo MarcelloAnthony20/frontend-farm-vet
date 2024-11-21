@@ -6,6 +6,7 @@
       <v-text-field class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
         label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
       <v-autocomplete class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
+
       <v-text-field class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT"
         variant="outlined" required :disabled="true"></v-text-field>
       <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
@@ -96,6 +97,7 @@ export default {
     async loadItemData() {
       try {
         this.loading = true;
+
         const item = await apiItem.getItemById(this.id);
         
         if (item) {
@@ -156,7 +158,7 @@ export default {
 
     try {
       await apiItem.updateItem(this.id, updatedFields);
-      
+
           this.showSuccessMessage = true; 
  
               await new Promise(resolve => setTimeout(resolve, 1000));
