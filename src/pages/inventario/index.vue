@@ -114,10 +114,13 @@ export default {
       const startIdx = ((page - 1) % 6) * 10;
       this.pageItems = this.items.slice(startIdx, startIdx + 10);
     },
-
+    editarItem(itemId) {
+      // Redireciona para a rota de edição do item, passando o ID
+      this.$router.push(`/inventario/editar/${itemId}`);
+    },
     visualizarItem(item) {
-      this.selectedItem = item;
-      this.dialog = true;
+      this.selectedItem = item; 
+      this.dialog = true; 
     },
 
     pageChange(page) {
