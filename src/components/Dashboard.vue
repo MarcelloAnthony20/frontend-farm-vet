@@ -8,7 +8,7 @@
             <v-row>
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
-                  <v-card-subtitle class="mt-4 text-align-justify font-weight-bold">
+                  <v-card-subtitle id="total-inventory-value" class="mt-4 text-align-justify font-weight-bold">
                     R$ {{ totalInventoryValue ? totalInventoryValue : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title>
@@ -22,7 +22,7 @@
 
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
-                  <v-card-subtitle class="mt-4 text-align-justify font-weight-bold">
+                  <v-card-subtitle id="all-items-count" class="mt-4 text-align-justify font-weight-bold">
                     {{ allItemsCount ? allItemsCount: "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
