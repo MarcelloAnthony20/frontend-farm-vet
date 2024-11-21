@@ -56,17 +56,29 @@ export default {
       return { error: error.message }
     }
   },
-
-  async getItemById(id: number): Promise<ApiResponse> {
+  
+  async getItemById(id: number): Promise<any> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/view/${id}`);
+      const response = await axios.get(`${API_URL}/item/view/${id}`); 
+      console.log("Item encontrado:", response.data);
       return response.data;
-    } catch (error: any) {
-      throw new Error('Erro ao adicionar item: ' + error.message);
+    } catch (error) {
+      console.error(error);
+      throw new Error(`Erro ao buscar o item com ID ${id}`);
+    }
+  },
+
+  async updateItem(id: number, updatedFields: ItemData) {
+    try {
+      const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
+      console.log('Dados atualizados com sucesso:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao atualizar o item:', error);
+      throw error;
     }
   },
   
-
   async updateItem(id: number, updatedFields: ItemData) {
     try {
       const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
