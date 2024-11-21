@@ -21,6 +21,12 @@ interface ApiResponse {
   message?: string;
 }
 
+interface DataResponse {
+  data?: any;
+  error?: any;
+  pagination?: any;
+}
+
 export default {
   async addMovement(data: MovementData): Promise<ApiResponse> {
     try {
@@ -28,6 +34,33 @@ export default {
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao adicionar movimentação: ' + error.message);
+    }
+  },
+  
+  async searchMovement(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/saida/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
+    }
+  },
+
+  async searchMovementLoss(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/perda/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
+    }
+  },
+
+  async searchMovementDue(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/vencimento/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
     }
   }
 }

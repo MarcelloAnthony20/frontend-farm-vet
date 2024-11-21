@@ -9,7 +9,7 @@ interface ApiResponse {
 }
 
 interface LoteData {
-  numero_lote: number; 
+  numero_lote: number; //numero de lote
   item_id: number;
   tipo_movimentacao: string;
   quantidade: number;
@@ -20,6 +20,12 @@ interface LoteData {
   fornecedor_id?: number;
   via_compra: string;
   documento_de_origem: string;
+}
+
+interface PageResponse {
+  data?: any;
+  error?: any;
+  pagination?: any;
 }
 
 export default {
@@ -53,13 +59,29 @@ export default {
 
   async getLotesByItemId(item_id: number): Promise<LoteData[]> {
     try {
-
       const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/item/${item_id}`);
-
       return response.data;
-
+      
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
+    }
+  },
+
+  async getBatchByBatchId(id: number): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/lote/buscar/${id}`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error('Erro ao buscar lote: ' + error);
+    }
+  },
+
+  async getBatchBySupplier(query: string, page: number): Promise<PageResponse> {
+    try {
+      const response: AxiosResponse<PageResponse> = await axios.get(`${API_URL}/lote/fornecedor/search`, { params: { query, page } });
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
     }
   },
 
