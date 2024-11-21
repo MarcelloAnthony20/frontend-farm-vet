@@ -24,7 +24,7 @@
           </v-btn>
         </v-col>
         <v-col cols="12" md="2" sm="3">
-          <v-btn style="padding: 1%;" color="primary" type="submit" :loading="loading" block>
+          <v-btn style="padding: 5%;" color="primary" type="submit" :loading="loading" block>
             Salvar alterações
           </v-btn>
         </v-col>
@@ -61,7 +61,7 @@ export default {
       id: this.$route.params.id,
       name: '',
       minimumStock: '',
-      unit: '',
+      units: '',
       catmat: '',
       chosenGroup: '',
       isControlled: false,
@@ -69,7 +69,7 @@ export default {
       additionalDesc: '',
       legislation: '',
       note: '',
-      group: ['Equipamento médico', 'Medicamento humano', 'Medicamento veterinário'],
+      group: ['Material', 'Medicamento humano', 'Medicamento veterinário'],
       loading: false,
       originalData: {},
       showSuccessMessage: false,

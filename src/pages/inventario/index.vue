@@ -49,7 +49,7 @@
                   <td class="text-center">{{ item.tipo_item }}</td>
                   <td class="text-center">
                     <v-btn icon="mdi-eye" variant="text" @click="visualizarItem(item)"></v-btn>
-                    <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
+                    <v-btn icon="mdi-pencil-box" variant="text" @click="editarItem(item.id)"></v-btn>
                   </td>
                 </tr>
               </tbody>

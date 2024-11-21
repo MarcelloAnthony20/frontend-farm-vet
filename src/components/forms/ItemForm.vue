@@ -19,7 +19,7 @@
 
       <v-row justify="space-between">
         <v-col cols="12" md="3" sm="4">
-          <v-btn color="grey" @click="cancel" block>
+          <v-btn color="grey" @click= "this.$router.push('/inventario')" block>
             Cancelar
           </v-btn>
         </v-col>
@@ -73,7 +73,7 @@ export default {
   },
   methods: {
     cancel() {
-      this.$router.push('/item')
+      this.$router.push('/inventario')
     },
     async submitForm() {
       const { valid } = await this.$refs.form.validate();
