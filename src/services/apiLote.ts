@@ -61,6 +61,7 @@ export default {
     try {
       const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/item/${item_id}`);
       return response.data;
+      
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
     }
@@ -82,5 +83,23 @@ export default {
     } catch (error: any) {
       return { error: error.message }
     }
-  }
+  },
+
+  async getTotalValue(): Promise<number> {
+    try {
+      const response: AxiosResponse<{ valor_total: number }> = await axios.get(`${API_URL}/lotes/valor-total`);
+      return response.data.valor_total;
+    } catch (error: any) {
+      throw new Error('Erro ao buscar valor total do inventário: ' + error.message);
+    }
+  },
+
+  async getLowStockItems() {
+    try {
+      const response = await axios.get(`${API_URL}/verificar-estoque-minimo`);
+      return response.data.data; 
+    } catch (error: any) {
+      throw new Error('Erro ao buscar itens com estoque baixo: ' + error.message);
+    }
+  },
 };

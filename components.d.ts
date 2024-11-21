@@ -8,6 +8,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     CancelBtn: typeof import('./src/components/CancelBtn.vue')['default']
+    Dashboard: typeof import('./src/components/Dashboard.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     ItemViewer: typeof import('./src/components/forms/ItemViewer.vue')['default']
