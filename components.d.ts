@@ -8,10 +8,12 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     CancelBtn: typeof import('./src/components/CancelBtn.vue')['default']
+    Dashboard: typeof import('./src/components/Dashboard.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     ItemViewer: typeof import('./src/components/forms/ItemViewer.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
+    MovementDetails: typeof import('./src/components/dialogs/MovementDetails.vue')['default']
     MovementHelper: typeof import('./src/components/dialogs/MovementHelper.vue')['default']
     RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
     RegisterMovLoss: typeof import('./src/components/forms/RegisterMovLoss.vue')['default']

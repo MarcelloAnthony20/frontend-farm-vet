@@ -19,7 +19,14 @@ interface ItemData {
 
 interface ApiResponse {
   status: string;
+  data?: any;
   message?: string;
+}
+
+interface SearchResponse {
+  data?: any;
+  error?: any;
+  pagination?: any;
 }
 
 export default {
@@ -32,34 +39,33 @@ export default {
     }
   },
 
-  async getItems(): Promise<ItemData[]> {
-    try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/listagem`);
-      return response.data;
-    } catch (error: any) {
-      throw new Error('Erro ao listar itens: ' + error.message);
-    }
-  },
-  
   async getSearchItems(query: string): Promise<ItemData[]> {
     try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, {params: { query }});
+      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, { params: { query } });
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
     }
   },
-  
-  async getItemById(id: number): Promise<any> {
+
+  async searchItemsByName(query: string, page: number): Promise<SearchResponse> {
     try {
-      const response = await axios.get(`${API_URL}/item/view/${id}`); 
-      console.log("Item encontrado:", response.data);
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/item/buscar/search`, { params: { query, page } });
       return response.data;
-    } catch (error) {
-      console.error(error);
-      throw new Error(`Erro ao buscar o item com ID ${id}`);
+    } catch (error: any) {
+      return { error: error.message }
     }
   },
+
+  async getItemById(id: number): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/view/${id}`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error('Erro ao adicionar item: ' + error.message);
+    }
+  },
+  
 
   async updateItem(id: number, updatedFields: ItemData) {
     try {
@@ -70,5 +76,5 @@ export default {
       console.error('Erro ao atualizar o item:', error);
       throw error;
     }
-  }
+  },
 };

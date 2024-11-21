@@ -8,14 +8,16 @@ interface ApiResponse<T = any> {
   data: T,
 }
 
-
-=========
->>>>>>>>> Temporary merge branch 2
 interface SupplierData {
   cnpj: string,
   email?: string,
   nome: string,
   telefone?: string,
+}
+
+interface SearchResponse {
+  data: any;
+  pagination: any;
 }
 
 export default {
@@ -34,6 +36,15 @@ export default {
       return response.data.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
+    }
+  },
+
+  async searchSupplier(query: string, page: number): Promise<SearchResponse> {
+    try {
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/fornecedores/nome/search`, { params: { query, page }});
+      return response.data;
+    } catch (error: any) {
+      return error.response.data;
     }
   }
 };
