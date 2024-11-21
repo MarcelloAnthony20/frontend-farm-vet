@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import ItemService from '@/services/apiService';
+import apiItem from '@/services/apiItem';
 
 export default {
   data() {
@@ -96,7 +96,7 @@ export default {
     async loadItemData() {
       try {
         this.loading = true;
-        const item = await ItemService.getItemById(this.id);
+        const item = await apiItem.getItemById(this.id);
         
         if (item) {
           this.populateForm(item.data);
@@ -155,7 +155,7 @@ export default {
     }
 
     try {
-      await ItemService.updateItem(this.id, updatedFields);
+      await apiItem.updateItem(this.id, updatedFields);
       
           this.showSuccessMessage = true; 
  
