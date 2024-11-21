@@ -126,7 +126,7 @@ export default {
     },
 
     async getItem() {
-      const response = await apiItem.GetItemById(this.movement.item_id);
+      const response = await apiItem.getItemById(this.movement.item_id);
       this.item = response.data;
     },
 

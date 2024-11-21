@@ -141,8 +141,6 @@ export default {
         },
 
         updateItemId(selectedItemName) {
-            console.log('miau')
-            // Quando um item é selecionado, busca o ID e atualiza os lotes
             const selectedItem = this.itemList.find(i => i.name === selectedItemName);
             if (selectedItem) {
                 this.item.itemId = selectedItem.id;

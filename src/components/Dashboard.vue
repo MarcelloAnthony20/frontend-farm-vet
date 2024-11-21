@@ -23,7 +23,7 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle id="all-items-count" class="mt-4 text-align-justify font-weight-bold">
-                    {{ allItemsCount ? allItemsCount: "Carregando..." }}
+                    {{ allItemsCount ? allItemsCount : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
                     <h2>Total <br> De Itens</h2>
@@ -37,7 +37,7 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle class="mt-4 text-align-justify font-weight-bold">
-                    {{ lowStockItemCount ? lowStockItemCount : "Carregando..." }} 
+                    {{ lowStockItemCount ? lowStockItemCount : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
                     <h2>Baixo <br> Estoque</h2>
@@ -81,7 +81,8 @@
 
 
           <v-col cols="12" md="12">
-            <v-card class="mt-2 ml-8 mr-8 md-8" variant="outlined" style="border-color: #D1DBE5; background-color: #F7FAFA">
+            <v-card class="mt-2 ml-8 mr-8 md-8" variant="outlined"
+              style="border-color: #D1DBE5; background-color: #F7FAFA">
               <v-row>
                 <v-col>
                   <v-card-title>
@@ -118,7 +119,7 @@ export default {
       lowStockItems: [],
       totalLowStockItems: [],
       allItems: "",
-     
+
 
     };
 
@@ -153,13 +154,12 @@ export default {
 
     async fetchAllItems() {
       try {
-        const response = await apiItem.getNewSearchItems('', 1);  
+        const response = await apiItem.searchItemsByName('', 1);
         this.allItems = response.pagination.total_itens;
       } catch (error) {
         console.error("Erro ao buscar todos os itens:", error);
       }
     },
-
 
     goToLowStockTab() {
       this.activeTab = 1;
@@ -168,21 +168,15 @@ export default {
     goToAddItem() {
       this.$router.push('/inventario/adicionar')
     },
-
-
   },
 
   computed: {
     lowStockItemCount() {
       return this.totalLowStockItems.length;
     },
-    allItemsCount(){
+    allItemsCount() {
       return this.allItems;
     }
-
   },
-
 };
 </script>
-
-<style scoped></style>

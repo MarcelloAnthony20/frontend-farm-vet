@@ -19,8 +19,8 @@
 </template>
 
 <script>
-import apiService from '@/services/apiService';
 import ItemForm from '@/components/forms/ItemForm.vue';
+import apiItem from '@/services/apiItem';
 
 export default {
   components: {
@@ -37,7 +37,7 @@ export default {
   methods: {
     async handleSubmit(itemData) {
       this.loading = true;
-      apiService.addItem(itemData)
+      apiItem.addItem(itemData)
         .then(res => {
           if (res.status == 'error') {
             this.snackMessage = res.message;

@@ -1,5 +1,5 @@
 <template>
-  <v-form ref="form" @submit.prevent="submitForm">
+  <v-form ref="form" validate-on="blur" @submit.prevent="submitForm">
     <div v-for="(item, index) in items" :key="index">
       <div v-if="index > 0" class="ma-12"></div>
       <v-autocomplete class="mb-2" v-model="item.name" :items="itemNames" label="Nome do Item" variant="outlined"
@@ -106,8 +106,6 @@ export default {
   methods: {
     outOfStockRule(quantity, limit) {
       return () => {
-        console.log(quantity);
-        console.log(limit);
         return quantity == limit || 'Não há a quantidade informada em estoque';
       };
     },
