@@ -9,14 +9,14 @@
     <v-tabs-window v-model="activeTab">
       <v-tabs-window-item :value="0">
         <v-card flat>
-          <Dashboard></Dashboard>
+          <Dashboard @redirectTo="changeTab"></Dashboard>
         </v-card>
       </v-tabs-window-item>
 
       <v-tabs-window-item :value="1">
         <v-card flat>
           <v-card-text>
-            <LowStock @redirectTo="changeTab"></LowStock>
+            <LowStock></LowStock>
           </v-card-text>
         </v-card>
       </v-tabs-window-item>

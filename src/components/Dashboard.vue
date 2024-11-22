@@ -163,7 +163,7 @@ export default {
 
     goToLowStockTab() {
       console.log("miau imau")
-      this.$emit('redirectTo', );
+      this.$emit('redirectTo', 1);
     },
 
     goToAddItem() {
