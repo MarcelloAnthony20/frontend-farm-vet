@@ -13,6 +13,7 @@ declare module 'vue' {
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     ItemViewer: typeof import('./src/components/forms/ItemViewer.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
+    LowStock: typeof import('./src/components/LowStock.vue')['default']
     MovementDetails: typeof import('./src/components/dialogs/MovementDetails.vue')['default']
     MovementHelper: typeof import('./src/components/dialogs/MovementHelper.vue')['default']
     RegisterMovDue: typeof import('./src/components/forms/RegisterMovDue.vue')['default']
