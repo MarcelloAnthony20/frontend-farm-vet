@@ -1,16 +1,16 @@
 <template>
     <v-form ref="form" @submit.prevent="submitForm">
       <!-- Restante do formulário -->
-      <v-text-field class="mb-2 mt-8" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
+      <v-text-field data-testid="name-field" class="mb-2 mt-8" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
         variant="outlined"></v-text-field>
-      <v-text-field class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
+      <v-text-field data-testid="minimum-stock-field" class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
         label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
-      <v-autocomplete class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
+      <v-autocomplete data-testid="unit-field" class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
 
       <v-text-field class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT"
         variant="outlined" required :disabled="true"></v-text-field>
-      <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
-      <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
+      <v-select data-testid="group-field" v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
+      <v-switch data-testid="controlled-switch" v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
       <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined"></v-textarea>
       <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar"
         variant="outlined"></v-textarea>
@@ -25,7 +25,7 @@
           </v-btn>
         </v-col>
         <v-col cols="12" md="2" sm="3">
-          <v-btn style="padding: 5%;" color="primary" type="submit" :loading="loading" block>
+          <v-btn data-testid="submit-button" style="padding: 5%;" color="primary" type="submit" :loading="loading" block>
             Salvar alterações
           </v-btn>
         </v-col>
