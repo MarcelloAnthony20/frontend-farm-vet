@@ -1,60 +1,74 @@
 <template>
-  <div class="ma-4">
-    <v-container>
-      <v-row justify="center">
-        <v-col cols="12" sm="8" md="6" align-self="center">
-          <v-text-field v-model="search" label="Pesquisar" hide-details></v-text-field>
-        </v-col>
-        <v-col cols="12" sm="4" md="3" align-self="center">
-          <v-btn class="text-none" @click="openForm" color="green" text="Adicionar Fornecedor" variant="flat"
-            block></v-btn>
-        </v-col>
-      </v-row>
-    </v-container>
+  <v-row class="ma-0" justify="center">
+    <v-col class="ma-3 pa-0" cols="12" sm="10">
+      <v-container>
+        <v-row justify="center">
+          <v-col cols="12" sm="8" md="6" align-self="center">
+            <v-text-field id="search-input" v-model="query" label="Pesquisar" @update:model-value="loadData(query, 1, 1)"
+              hide-details></v-text-field>
+          </v-col>
+          <v-col cols="12" sm="4" md="3" align-self="center">
+            <v-btn class="text-none" @click="openForm" color="green" text="Adicionar Fornecedor" block></v-btn>
+          </v-col>
 
-    <SupplierForm v-model="dialog" :loading="loading" :newSupplier="newSupplier" :value="true"
-      @submitForm="addSupplier" />
+          <v-col cols="12" v-if="loading" class="mt-4 text-center text-body-1">
+            <v-progress-circular color="primary" indeterminate></v-progress-circular>
+          </v-col>
+          <v-col cols="12" v-else>
+            <v-table id="supplier-table" v-if="suppliers.length != 0">
+              <thead>
+                <tr>
+                  <th class="text-center">
+                    ID
+                  </th>
+                  <th class="text-center">
+                    Nome
+                  </th>
+                  <th class="text-center">
+                    Telefone
+                  </th>
+                  <th class="text-center">
+                    CNPJ
+                  </th>
+                  <th class="text-center">
+                    Email
+                  </th>
+                  <th class="text-center">
+                    Ação
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(supplier, index) in pageSuppliers" :key="supplier.id" :data-cy="'supplier-row-' + supplier.id" class="text-center">
+  <td>{{ supplier.fornecedor_id }}</td>
+  <td>{{ supplier.nome }}</td>
+  <td>{{ supplier.telefone }}</td>
+  <td>{{ supplier.cnpj }}</td>
+  <td>{{ supplier.email }}</td>
+  <td>
+    <div class="d-flex justify-center">
+      <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
+    </div>
+  </td>
+</tr>
 
-    <v-table>
-      <thead>
-        <tr>
-          <th class="text-center">
-            ID
-          </th>
-          <th class="text-center">
-            Nome
-          </th>
-          <th class="text-center">
-            Telefone
-          </th>
-          <th class="text-center">
-            CNPJ
-          </th>
-          <th class="text-center">
-            Email
-          </th>
-          <th class="text-center">
-            Ações
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in suppliers" :key="item.id" class="text-center">
-          <td>{{ item.id }}</td>
-          <td>{{ item.name }}</td>
-          <td>{{ item.phone }}</td>
-          <td>{{ item.cnpj }}</td>
-          <td>{{ item.email }}</td>
-          <td>
-            <div class="d-flex justify-center">
-              <v-btn icon="mdi-eye" variant="text"></v-btn>
-              <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
-  </div>
+              </tbody>
+            </v-table>
+            <p v-else-if="errorMessage" class="mt-4 text-center text-body-1">Um erro ocorreu no sistema, tente novamente
+              mais tarde</p>
+            <p v-else class="mt-4 text-center text-body-1">Não há movimentações cadastradas</p>
+          </v-col>
+          <v-col v-if="suppliers.length != 0" cols="12">
+            <v-pagination v-model="page" active-color="blue" :length="maxPage"
+              @update:model-value="pageChange"></v-pagination>
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-col>
+  </v-row>
+
+  <SupplierForm v-model="dialog" :loading="loading" :newSupplier="newSupplier" :value="true"
+    @submitForm="addSupplier" />
 
   <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
     {{ snackMessage }}
@@ -79,28 +93,18 @@ export default {
         cnpj: '',
         email: '',
       },
-      search: '',
-      suppliers: [
-        {
-          id: 1,
-          name: 'Frozen Yogurt',
-          phone: 67974825619,
-          cnpj: 65784726388,
-          email: 'exemplo@mail.com',
-        },
-        {
-          id: 2,
-          name: 'Frozen Avocado',
-          phone: 67976789128,
-          cnpj: 15324743388,
-          email: 'exemplo@mail.com',
-        },
-      ],
-      valid: false,
 
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: '',
+      errorMessage: false,
+
+      suppliers: [],
+      pageSuppliers: [],
+      page: 1,
+      apiPage: 0,
+      maxPage: 0,
+      query: ''
     };
   },
   methods: {
@@ -108,34 +112,63 @@ export default {
       this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
       this.dialog = true;
     },
+
     async addSupplier(supplier) {
       this.loading = true;
-      apiSupplier.add(supplier)
-        .then(res => {
-          if (res && res.success == true) {
-            this.dialog = false;
-            this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
-            this.snackMessage = 'Fornecedor adicionado com sucesso!';
-            this.snackbarSuccess = true;
-          }
-          else {
-            this.snackMessage = '';
-            for (const field in res.errors) {
-              if (res.errors.hasOwnProperty(field)) {
-                const fieldErrors = res.errors[field];
-                for (const errorKey in fieldErrors) {
-                  if (fieldErrors.hasOwnProperty(errorKey)) {
-                    this.snackMessage = fieldErrors[errorKey];
-                  }
-                }
+
+      const res = await apiSupplier.addSupplier(supplier)
+      if (res && res.success == true) {
+        this.dialog = false;
+        this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
+        this.snackMessage = 'Fornecedor adicionado com sucesso!';
+        this.snackbarSuccess = true;
+      } else {
+        this.snackMessage = '';
+        for (const field in res.errors) {
+          if (res.errors.hasOwnProperty(field)) {
+            const fieldErrors = res.errors[field];
+            for (const errorKey in fieldErrors) {
+              if (fieldErrors.hasOwnProperty(errorKey)) {
+                this.snackMessage = fieldErrors[errorKey];
               }
             }
-            this.snackMessage ? null : this.snackMessage = 'Erro ao adicionar o fornecedor.';
-            this.snackbarError = true;
           }
+        }
+        this.snackMessage ? null : this.snackMessage = 'Erro ao adicionar o fornecedor.';
+        this.snackbarError = true;
+      }
+      this.loading = false;
+    },
+
+    async loadData(query, page, isSearch) {
+      const apiPage = Math.ceil(page / 6);
+      if (this.apiPage != apiPage || isSearch) {
+        this.errorMessage = false;
+        this.loading = true;
+
+        try {
+          const res = await apiSupplier.searchSupplier(query, apiPage);
+          this.apiPage = apiPage;
+          this.suppliers = res.data;
+          this.maxPage = Math.ceil(res.pagination.total_fornecedor / 10);
+        } catch (error) {
+          this.errorMessage = true;
           this.loading = false;
-        });
+        }
+        this.loading = false;
+      }
+      this.page = page;
+
+      const startIdx = ((page - 1) % 6) * 10;
+      this.pageSuppliers = this.suppliers.slice(startIdx, startIdx + 10);
+    },
+
+    pageChange(page) {
+      this.loadData(this.query, page, 0);
     },
   },
+  mounted() {
+    this.loadData(this.query, this.page);
+  }
 }
 </script>
