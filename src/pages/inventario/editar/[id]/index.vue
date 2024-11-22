@@ -1,16 +1,16 @@
 <template>
     <v-form ref="form" @submit.prevent="submitForm">
       <!-- Restante do formulário -->
-      <v-text-field class="mb-2 mt-8" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
+      <v-text-field data-testid="name-field" class="mb-2 mt-8" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
         variant="outlined"></v-text-field>
-      <v-text-field class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
+      <v-text-field data-testid="minimum-stock-field" class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
         label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
-      <v-text-field class="mb-2" v-model="unit" :rules="[...requiredRule, ...maxLengthRule]" label="Unidade"
-        variant="outlined"></v-text-field>
+      <v-autocomplete data-testid="unit-field" class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
+
       <v-text-field class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT"
         variant="outlined" required :disabled="true"></v-text-field>
-      <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
-      <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
+      <v-select data-testid="group-field" v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
+      <v-switch data-testid="controlled-switch" v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
       <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined"></v-textarea>
       <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar"
         variant="outlined"></v-textarea>
@@ -25,7 +25,7 @@
           </v-btn>
         </v-col>
         <v-col cols="12" md="2" sm="3">
-          <v-btn style="padding: 1%;" color="primary" type="submit" :loading="loading" block>
+          <v-btn data-testid="submit-button" style="padding: 5%;" color="primary" type="submit" :loading="loading" block>
             Salvar alterações
           </v-btn>
         </v-col>
@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import ItemService from '@/services/apiService';
+import apiItem from '@/services/apiItem';
 
 export default {
   data() {
@@ -62,7 +62,7 @@ export default {
       id: this.$route.params.id,
       name: '',
       minimumStock: '',
-      unit: '',
+      units: '',
       catmat: '',
       chosenGroup: '',
       isControlled: false,
@@ -70,7 +70,7 @@ export default {
       additionalDesc: '',
       legislation: '',
       note: '',
-      group: ['Equipamento médico', 'Medicamento humano', 'Medicamento veterinário'],
+      group: ['Material', 'Medicamento humano', 'Medicamento veterinário'],
       loading: false,
       originalData: {},
       showSuccessMessage: false,
@@ -78,6 +78,9 @@ export default {
       numberRule: [
         v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
+      ],
+      units: [
+        'AM 1.00 ML', 'AM 10.00 ML', 'AM 2.00 ML', 'AM 2.50 ML', 'AM 20.00 ML', 'AM 3.00 ML', 'AM 4.00 ML', 'AM 5.00 ML', 'BIS 15.00 G', 'BOL 100.00 ML', 'BOL 250.00 ML', 'BOL 500.00 ML', 'CX 100.00 UN', 'CX 3.00 UN', 'CX 50', 'EMB 100.00 UN', 'EMB 4.50 KG', 'EMB 500.00 G', 'ENV', 'FR 1.00 L', 'FR 1.00 ML', 'FR 10.00 ML', 'FR 100.00 ML', 'FR 1000.00 ML', 'FR 15.00 ML', 'FR 150.00 ML', 'FR 2.00 ML', 'FR 20.00 ML', 'FR 200.00 G', 'FR 250.00 ML', 'FR 3.00 ML', 'FR 30.00 ML', 'FR 5.00 ML', 'FR 50.00 ML', 'FR 500.00 ML', 'FR-AM', 'G', 'GL 5.00 L', 'FR 300G', 'M', 'PAR', 'PCT 100.00 UN', 'PCT 50.00 UN', 'PCT 500.00 UN', 'POTE 350.00 G', 'POTE 700.00 G', 'RO 1.00 UN', 'RO 1.80 M', 'RO 10.00 M', 'RO 100.00 M', 'RO 15.00 M', 'RO 25.00 M', 'RO 4.50 M', 'RO 91.00 M', 'SAC 8.00 G', 'SER 30.00 G', 'TAB', 'UN'
       ],
       requiredRule: [
         v => !!v || 'Este campo é obrigatório',
@@ -94,7 +97,8 @@ export default {
     async loadItemData() {
       try {
         this.loading = true;
-        const item = await ItemService.getItemById(this.id);
+
+        const item = await apiItem.getItemById(this.id);
         
         if (item) {
           this.populateForm(item.data);
@@ -153,8 +157,8 @@ export default {
     }
 
     try {
-      await ItemService.updateItem(this.id, updatedFields);
-      
+      await apiItem.updateItem(this.id, updatedFields);
+
           this.showSuccessMessage = true; 
  
               await new Promise(resolve => setTimeout(resolve, 1000));
