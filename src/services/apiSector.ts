@@ -12,13 +12,12 @@ interface SectorData {
 }
 
 export default {
-  async getSectors() {
+  async getSectors(): Promise<SectorData[]> {
     try {
-      const response = await axios.get(`${API_URL}/setor/listagem`);
-      return response;
-    } catch (error) {
-      console.error('Erro ao buscar setores:', error);
-      throw error; 
+      const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(`${API_URL}/setor/listagem`);
+      return response.data.data;
+    } catch (error: any) {
+      throw new Error('Erro ao buscar setores: ' + error.message);
     }
   }
 }
