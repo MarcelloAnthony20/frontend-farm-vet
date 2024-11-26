@@ -14,8 +14,8 @@
         <p v-if="type === 'Entrada'"><strong>Fornecedor:</strong> {{ movement.fornecedor.nome }}</p>
         <p v-else><strong>Fornecedor(es):</strong> {{ formattedSupplier }}</p>
 
-        <p v-if="type === 'Entrada'"><strong>Quantidade disponível:</strong> {{ movement.quantidade }}</p>
-        <p v-else-if="type === 'Perda'"><strong>Quantidade:</strong> {{ movement.quantidade }}</p>
+        <p v-if="type === 'Entrada'"><strong>Quantidade depositada:</strong> {{ movement.quantidade }}</p>
+        <p v-else-if="type === 'Perda'"><strong>Quantidade perdida:</strong> {{ movement.quantidade }}</p>
         <p v-else-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
 
         <p><strong v-if="type !== 'Entrada'">Data:</strong><strong v-else>Data de recebimento:</strong> {{ formattedDate }}</p>

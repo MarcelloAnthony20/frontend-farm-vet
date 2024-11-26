@@ -36,6 +36,9 @@
                     Grupo
                   </th>
                   <th class="text-center">
+                    Quantidade total
+                  </th>
+                  <th class="text-center">
                     Ações
                   </th>
                 </tr>
@@ -47,6 +50,7 @@
                   <td class="text-center">{{ item.codigo_catmat }}</td>
                   <td class="text-center">{{ item.unidade }}</td>
                   <td class="text-center">{{ item.tipo_item }}</td>
+                  <td class="text-center">{{ item.quantidade_total }}</td>
                   <td class="text-center">
                     <v-btn icon="mdi-eye" variant="text" @click="visualizarItem(item)"></v-btn>
                     <v-btn icon="mdi-pencil-box" variant="text" @click="editarItem(item.id)"></v-btn>
