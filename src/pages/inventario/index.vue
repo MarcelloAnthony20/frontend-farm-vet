@@ -60,7 +60,7 @@
             </v-table>
             <p v-else-if="errorMessage" class="mt-4 text-center text-body-1">Um erro ocorreu no sistema, tente
               novamente mais tarde</p>
-            <p v-else class="mt-4 text-center text-body-1">Não há movimentações cadastradas</p>
+            <p v-else class="mt-4 text-center text-body-1">Não há itens cadastrados</p>
           </v-col>
           <v-col v-if="items.length != 0" cols="12">
             <v-pagination v-model="page" active-color="blue" :length="maxPage"
