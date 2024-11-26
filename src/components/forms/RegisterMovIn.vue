@@ -31,7 +31,7 @@
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="totalValue" :rules="[...requiredRule, ...numberRule]" label="Valor Total"
+        <v-text-field class="mb-2" v-model="totalValue" :rules="[...requiredRule, ...priceRule]" label="Valor Total"
           variant="outlined" prefix="R$"></v-text-field>
       </v-col>
     </v-row>
@@ -131,9 +131,13 @@ export default {
 
 
       ...this.initialData,
-      numberRule: [
+      priceRule: [
         v => /^(\d+([.,]\d{0,2})?)?$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => (v ? v.replace(',', '.').length <= 12 : true) || 'O máximo permitido são 9 dígitos',
+      ],
+      numberRule: [
+        v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
+        v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
       ],
       requiredRule: [
         v => !!v || 'Este campo é obrigatório',
