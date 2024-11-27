@@ -11,7 +11,7 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 
 ## Funcionalidades
 
-As seguintes funcionalodades estão implementadas no sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.0`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.0)).
+As seguintes funcionalodades estão implementadas no sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.1`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.1)).
 
 - [ ] Cadastro de item de inventário
 - [ ] Listagem de itens
