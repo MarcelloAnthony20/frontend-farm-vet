@@ -8,6 +8,33 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 - [Requisitos](#requisitos)
 - [Instalação](#instalação--implantação)
 - [Autores](#autores)
+## Estrutura do Projeto
+
++---cypress : Contém os testes funcionais E2E 
+ª   +---downloads
+ª   +---E2E
+ª   +---fixtures
+ª   +---support
++---public
++---src
+    +---assets : Contém logos e imagens
+    +---components : Contém os componentes reutilizáveis da aplicação, como dialogs, formulários, botões e menus.
+    ª   +---dialogs
+    ª   +---forms
+    +---pages : Contém cada página acessível pelo menu lateral 
+    ª   +---fornecedores
+    ª   +---inventario
+    ª   ª   +---adicionar
+    ª   ª   +---editar
+    ª   ª       +---[id]
+    ª   +---movimentacao
+    ª   ª   +---adicionar
+    ª   +---relatorios
+    ª   +---setores
+    +---plugins
+    +---router : Configuração para rotas automáticas
+    +---services : Contém APIs de serviço
+    +---styles
 
 ## Funcionalidades
 
