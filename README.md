@@ -9,7 +9,7 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 - [Instalação](#instalação--implantação)
 - [Autores](#autores)
 ## Estrutura do Projeto
-
+``` bash
 +---cypress : Contém os testes funcionais E2E 
 ª   +---downloads
 ª   +---E2E
@@ -35,7 +35,7 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
     +---router : Configuração para rotas automáticas
     +---services : Contém APIs de serviço
     +---styles
-
+```
 ## Funcionalidades
 
 As seguintes funcionalodades estão implementadas no sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.1`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.1)).
