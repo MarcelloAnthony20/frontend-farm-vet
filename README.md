@@ -8,7 +8,8 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 - [Requisitos](#requisitos)
 - [Instalação](#instalação--implantação)
 - [Autores](#autores)
-## Estrutura do Projeto
+  
+## Estrutura do Código
 ``` bash
 +---cypress : Contém os testes funcionais E2E 
 ª   +---downloads
