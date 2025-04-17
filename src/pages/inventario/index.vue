@@ -54,6 +54,7 @@
                   <td class="text-center">
                     <v-btn icon="mdi-eye" variant="text" @click="visualizarItem(item)"></v-btn>
                     <v-btn icon="mdi-pencil-box" variant="text" @click="editarItem(item.id)"></v-btn>
+                    <v-btn icon="mdi-delete" variant="text" @click="deletarItem(item.id)"></v-btn>
                   </td>
                 </tr>
               </tbody>
@@ -117,6 +118,25 @@ export default {
 
       const startIdx = ((page - 1) % 6) * 10;
       this.pageItems = this.items.slice(startIdx, startIdx + 10);
+    },
+    async deletarItem(itemId) {
+      try {
+      // Exclui o item
+      await apiItem.deleteItem(itemId);
+
+      // Atualiza a lista removendo o item deletado
+      this.items = this.items.filter(item => item.id !== itemId);
+      this.pageItems = this.pageItems.filter(item => item.id !== itemId);
+
+      // Atualiza a paginação se necessário
+      if (this.pageItems.length === 0 && this.page > 1) {
+        this.page--;
+        this.loadItems(this.query, this.page, 0);
+      }
+      } catch (error) {
+        console.error('Error deleting item:', error); // Log the error for debugging
+        this.errorMessage = 'Não foi possível deletar o item. Tente novamente mais tarde.'; // Provide user feedback
+      }
     },
     editarItem(itemId) {
       // Redireciona para a rota de edição do item, passando o ID
