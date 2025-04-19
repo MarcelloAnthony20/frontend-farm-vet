@@ -1,21 +1,29 @@
 <template>
   <v-form ref="form" @submit.prevent="submitForm">
     <v-text-field class="mb-2" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
-      variant="outlined"></v-text-field>
+      variant="outlined" data-cy="nome"></v-text-field>
+
     <v-text-field class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
-      label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
-    <v-autocomplete class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
+      label="Definir Estoque Mínimo" variant="outlined" data-cy="estoque-minimo"></v-text-field>
+
+    <v-autocomplete class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined" data-cy="unidade"></v-autocomplete>
+
     <v-text-field
       class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT" variant="outlined"
-      required></v-text-field>
-      <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
-      <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
-      <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined"></v-textarea>
+      required data-cy="catmat"></v-text-field>
+
+      <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined" data-cy="grupo"></v-select>
+
+      <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset data-cy="controlado"></v-switch>
+
+      <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined" data-cy="descricao-completa"></v-textarea>
+
       <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar"
-        variant="outlined"></v-textarea>
+        variant="outlined" data-cy="descricao-complementar"></v-textarea>
       <v-textarea class="mb-2" v-model="legislation" :rules="maxLengthRule" label="Legislação/Regulamentação"
-        variant="outlined"></v-textarea>
-      <v-textarea class="mb-2" v-model="note" :rules="maxLengthRule" label="Observação" variant="outlined"></v-textarea>
+        variant="outlined" data-cy="legislacao"></v-textarea>
+
+      <v-textarea class="mb-2" v-model="note" :rules="maxLengthRule" label="Observação" variant="outlined" data-cy="observacao"></v-textarea>
 
       <v-row justify="space-between">
         <v-col cols="12" md="3" sm="4">
@@ -24,7 +32,7 @@
           </v-btn>
         </v-col>
         <v-col cols="12" md="3" sm="4">
-          <v-btn color="primary" type="submit" :loading="loading" block>
+          <v-btn color="primary" type="submit" :loading="loading" block data-cy="salvar">
             Salvar
           </v-btn>
         </v-col>
