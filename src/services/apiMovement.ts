@@ -2,10 +2,16 @@ import axios, { AxiosResponse } from "axios";
 
 const API_URL = 'http://localhost:8000';
 
+interface MovementItem {
+  item_id: number;
+  lote_id: number;
+  quantidade: number;
+}
 interface MovementData {
   data: string;
   ficha_clinica: string;
   item_id: number;
+  itens?: MovementItem[];
   nome_animal: string;
   observacao?: string;
   pessoa_requerente: string;
@@ -36,6 +42,12 @@ export default {
       throw new Error('Erro ao adicionar movimentação: ' + error.message);
     }
   },
+
+  async addPerda(data: MovementData): Promise<ApiResponse> {
+    const response = await axios.post(`${API_URL}/movimentacoes/perda`, data);
+    return response.data;
+  }, 
+  
   
   async searchMovement(query: string, page: number): Promise<DataResponse> {
     try {
