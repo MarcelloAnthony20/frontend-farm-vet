@@ -78,4 +78,22 @@ export default {
       throw error;
     }
   },
+
+  async deleteItem(id: number): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/softDelete/${id}`);
+      console.log('Item deletado com sucesso:', response.data);
+
+      // Atualizar o front diretamente (exemplo: emitir um evento ou chamar um callback)
+      if (typeof window !== 'undefined' && window.dispatchEvent) {
+        const event = new CustomEvent('itemDeleted', { detail: { id } });
+        window.dispatchEvent(event);
+      }
+
+      return response.data;
+    } catch (error: any) {
+      console.error('Erro ao deletar o item:' + error.message);
+      throw error;
+    }
+  }
 };
