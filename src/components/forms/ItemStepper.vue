@@ -31,17 +31,14 @@
             <ItemLoteViewer :item="item" />
           </div>
         </keep-alive>
-        
       </v-card-text>
 
       <v-divider />
 
       <v-card-actions class="justify-end">
         <v-btn v-if="activeStep > 1" variant="text" @click="activeStep--">Voltar</v-btn>
-
         <v-btn v-if="activeStep < totalSteps" color="primary" @click="activeStep++">Próximo</v-btn>
-
-        <v-btn v-if="activeStep === totalSteps" color="primary" @click="dialog = false">Fechar</v-btn>
+        <v-btn v-if="activeStep === totalSteps" color="primary" @click="fecharDialog">Fechar</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -58,33 +55,38 @@ export default {
     ItemLoteViewer
   },
   props: {
-    item: {
-      type: Object,
+    modelValue: {
+      type: Boolean,
       required: true
     },
-    value: {
-      type: Boolean,
+    item: {
+      type: Object,
       required: true
     }
   },
   data() {
     return {
-      dialog: this.value,
+      dialog: this.modelValue,
       activeStep: 1,
       totalSteps: 2
-    }
+    };
   },
   watch: {
-    value(newVal) {
-      this.dialog = newVal
-      if (newVal) this.activeStep = 1
+    modelValue(newVal) {
+      this.dialog = newVal;
+      if (newVal) this.activeStep = 1;
     },
     dialog(newVal) {
-      this.$emit('input', newVal)
-      if (!newVal) this.activeStep = 1
+      this.$emit('update:modelValue', newVal);
+      if (!newVal) this.activeStep = 1;
+    }
+  },
+  methods: {
+    fecharDialog() {
+      this.dialog = false;
     }
   }
-}
+};
 </script>
 
 <style scoped>
