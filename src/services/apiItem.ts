@@ -31,10 +31,6 @@ interface SearchResponse {
 
 export default {
   async addItem(data: ItemData): Promise<ApiResponse> {
-    if (!data.descricao_completa || data.descricao_completa.trim() === '') {
-      throw new Error('O campo "descrição" não pode estar vazio.');
-    }
-
     try {
       const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/add`, data);
       return response.data;
@@ -72,11 +68,7 @@ export default {
     }
   },
 
-  async updateItem(id: number, updatedFields: ItemData): Promise<ApiResponse> {
-    if (!updatedFields.descricao_completa || updatedFields.descricao_completa.trim() === '') {
-      throw new Error('O campo "descrição" não pode estar vazio.');
-    }
-
+  async updateItem(id: number, updatedFields: ItemData) {
     try {
       const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
       console.log('Dados atualizados com sucesso:', response.data);

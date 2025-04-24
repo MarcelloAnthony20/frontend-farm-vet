@@ -27,6 +27,7 @@ export default{
 
   async addMov(data: MovData): Promise<ApiResponse> {
     try {
+        console.log('Dados enviados para movimentação:', data);
         const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/movimentacao/add`, data);
         return response.data;
     } catch (error: any) {
