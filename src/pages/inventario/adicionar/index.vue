@@ -37,19 +37,26 @@ export default {
   methods: {
     async handleSubmit(itemData) {
       this.loading = true;
-      apiItem.addItem(itemData)
-        .then(res => {
-          if (res.status == 'error') {
-            this.snackMessage = res.message;
-            this.snackbarError = true;
-          }
-          else {
-            this.snackMessage = 'Item adicionado com sucesso!';
-            this.snackbarSuccess = true;
-          }
-          this.loading = false;
-        });
-      
+      try {
+        const res = await apiItem.addItem(itemData);
+
+        if (res.status === 'error') {
+          this.snackMessage = res.message;
+          this.snackbarError = true;
+        } else {
+          this.snackMessage = 'Item adicionado com sucesso!';
+          this.snackbarSuccess = true;
+
+          setTimeout(() => {
+            this.$router.push('/inventario');
+          }, 2000);
+        }
+      } catch (error) {
+        this.snackMessage = 'Erro ao adicionar item.';
+        this.snackbarError = true;
+      } finally {
+        this.loading = false;
+      }
     }
   }
 }

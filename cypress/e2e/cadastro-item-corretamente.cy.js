@@ -1,14 +1,18 @@
 describe('Testes de Formulário', () => {
     it('Preenche e submete o formulário com sucesso', () => {
-      cy.visit('/item/adicionar');
+      cy.visit('/inventario/adicionar');
     
       // Preenchendo o formulário
       
       //cy.contains('label', 'Nome do item').parent().find('input').invoke('show').should('be.visible').type('Medicamento X');
       cy.contains('label', 'Nome do item').parent().find('input').type('Medicamento X', { force: true });
       cy.contains('label', 'Definir Estoque Mínimo').parent().find('input').type('10');
-      cy.contains('label', 'Unidade').parent().find('input').type('caixa');
-      cy.contains('label', 'Código CATMAT').parent().find('input').type('9321');
+      // Clica no campo de unidade (pode ser autocomplete ou select)
+      cy.contains('label', 'Unidade').parent().find('input').click({ force: true }); // força o clique para abrir o dropdown
+
+      // Aguarda a lista e seleciona a opção correta
+      cy.get('.v-list-item').contains('CX 3.00 UN').click();
+      cy.contains('label', 'Código CATMAT').parent().find('input').type('932199');
       
       // seleciona o grupo
       cy.contains('label', 'Grupo').parent().find('div').eq(0).click();
@@ -28,5 +32,11 @@ describe('Testes de Formulário', () => {
     
       // verifica se foi adicionado com sucesso
       cy.contains('Item adicionado com sucesso!').should('be.visible');
+
+      cy.url().should('include', '/inventario');
+
+      // Aguarda a lista carregar e verifica se o item está presente
+      cy.get('table').should('be.visible');
+      cy.contains('td', 'Medicamento X').should('exist');
     });
   });
