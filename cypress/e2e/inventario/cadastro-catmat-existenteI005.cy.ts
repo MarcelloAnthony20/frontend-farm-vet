@@ -6,7 +6,6 @@ describe('F005 – Testar adição de item com código CATMAT já existente', ()
     minEstoque: '10',
     unidade: 'AM 2.50 ML',
     codigo: '9321',
-    grupo: 'Material',
     remControlado: true,
     descricaoCompleta: 'Descrição completa do Medicamento X',
     descricaoComplementar: 'Descrição complementar do Medicamento X',
@@ -16,11 +15,11 @@ describe('F005 – Testar adição de item com código CATMAT já existente', ()
 
   const form = {
     abrirPagina:    () => cy.visit('/inventario/adicionar'),
-    campoInput:    label => cy.contains('label', label).parent().find('input'),
-    campoTextarea: label => cy.contains('label', label).parent().find('textarea'),
-    marcarCheckbox: label => cy.contains('label', label).parent().find('input[type="checkbox"]'),
+    campoInput:    (label) => cy.contains('label', label).parent().find('input'),
+    campoTextarea: (label) => cy.contains('label', label).parent().find('textarea'),
+    marcarCheckbox:(label) => cy.contains('label', label).parent().find('input[type="checkbox"]'),
     botaoSalvar:   () => cy.get('button[type="submit"]'),
-    mensagemErro:  texto => cy.contains(texto)
+    mensagemErro:  (texto) => cy.contains(texto)
   };
 
   beforeEach(() => {
@@ -41,29 +40,29 @@ describe('F005 – Testar adição de item com código CATMAT já existente', ()
     // Código CATMAT
     form.campoInput('Código CATMAT').clear().type(ITEM.codigo);
 
-    // Seleciona o Grupo clicando no ícone de dropdown
+    // Grupo via digitação e seleção (igual Unidade)
+
     cy.contains('label', 'Grupo')
       .parent()
-      .find('i')
-      .click({ force: true });
+      .find('div')
+      .eq(0)
+      .click();
 
-    // Seleciona opção de Grupo
-    cy.contains('div[role="option"]', ITEM.grupo)
-      .should('be.visible')
-      .click({ force: true });
+    cy.contains('Medicamento veterinário').click();
 
-    // Remédio Controlado
+
+    // Marcar Remédio Controlado
     if (ITEM.remControlado) {
       form.marcarCheckbox('Remédio Controlado').check({ force: true });
     }
 
-    // Textareas
+    // Preencher textareas
     form.campoTextarea('Descrição Completa').clear().type(ITEM.descricaoCompleta);
     form.campoTextarea('Descrição Complementar').clear().type(ITEM.descricaoComplementar);
     form.campoTextarea('Legislação/Regulamentação').clear().type(ITEM.legislacao);
     form.campoTextarea('Observação').clear().type(ITEM.observacao);
 
-    // Submissão
+    // Submeter formulário
     form.botaoSalvar().click();
 
     // Validação de erro de CATMAT existente
