@@ -1,4 +1,4 @@
-describe('Testes de Formulário', () => {
+describe('I004 - Testes de Formulário', () => {
   it('Preenche e submete o formulário com limite de caracteres nos campos', () => {
     cy.visit('/inventario/adicionar');
 

@@ -1,5 +1,3 @@
-// cypress/e2e/fornecedores/fornecedor-dados-invalido.cy.js
-
 describe('Validação de dados inválidos no cadastro de Fornecedor', () => {
   // 1) Dados de teste específicos para este cenário
   const INVALID_DATA = {

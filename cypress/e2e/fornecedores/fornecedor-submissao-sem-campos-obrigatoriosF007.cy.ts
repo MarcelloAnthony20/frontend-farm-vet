@@ -1,4 +1,3 @@
-// cypress/e2e/fornecedores/fornecedor-submissao-sem-campos-obrigatorios.cy.js
 describe('F007 – Submissão sem preencher campos obrigatórios', () => {
   const form = {
     abrirDialog:      () => cy.contains('button', 'Adicionar Fornecedor'),

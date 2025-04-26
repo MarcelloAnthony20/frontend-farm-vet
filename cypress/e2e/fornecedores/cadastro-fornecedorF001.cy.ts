@@ -1,6 +1,4 @@
-// cypress/e2e/fornecedores/cadastro-fornecedor.cy.js
-
-describe('Fluxo de Cadastro de Fornecedor', () => {
+describe('F001 - Fluxo de Cadastro de Fornecedor', () => {
   // 1) Dados fixos de teste
   const TEST_DATA = {
     nome: 'Moacir Francisco',

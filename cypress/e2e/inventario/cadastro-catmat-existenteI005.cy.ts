@@ -1,5 +1,3 @@
-// cypress/e2e/inventario/cadastro-catmat-existente.cy.js
-
 describe('F005 – Testar adição de item com código CATMAT já existente', () => {
   const ITEM = {
     nome: 'Medicamento X',

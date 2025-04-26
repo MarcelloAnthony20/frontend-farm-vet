@@ -1,4 +1,4 @@
-describe('Testes de Formulário de Adição de Item ao Inventário', () => {
+describe('I001 - Testes de Formulário de Adição de Item ao Inventário', () => {
   const FORM_ELEMENTS = {
     remedioControladoSwitch: () => cy.contains('label', 'Remédio Controlado').parent().find('input'),
     descricaoCompletaTextarea: () => cy.contains('label', 'Descrição Completa').parent().find('textarea'),

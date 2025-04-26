@@ -1,4 +1,4 @@
-describe('Testes de Formulário', () => {
+describe('F010 - Testes de Formulário', () => {
     it('Preenche e submete o formulário com dados já cadastrados', () => {
       cy.visit('/fornecedores');
 

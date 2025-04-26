@@ -1,4 +1,3 @@
-// cypress/e2e/fornecedores/fornecedor-dados-invalidos.cy.js
 describe('F008 – Preencher e submeter formulário com dados inválidos', () => {
   const INVALID = {
     nome:     '##@@!!',

@@ -1,4 +1,3 @@
-
 //Obs: Para esse teste funcionar, os parametros dos dados devem ser compativeis com o teste
 describe('Testa valores do inventário', () => {
   beforeEach(() => {

@@ -1,4 +1,3 @@
-
 describe('F002 - Validação de obrigatoriedade de campos no cadastro de Fornecedor', () => {
   // 1) Dados parciais: só telefone e e-mail
   const PARTIAL_DATA = {
