@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="show" max-width="500">
+  <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="500">
     <v-card title="Cadastrar Fornecedor">
       <v-form ref="form" @submit.prevent="submitForm">
         <v-card-text class="pt-0">
@@ -32,10 +32,10 @@
 export default {
   props: {
     loading: false,
-    value: {
-      type: Boolean,
-      required: true,
-    },
+  modelValue: {
+    type: Boolean,
+    required: true
+  },
     newSupplier: {
       type: Object,
       default: () => ({
@@ -111,8 +111,9 @@ export default {
       return (s % 11 < 2 ? 0 : 11 - s % 11);
     },
     closeDialog() {
-      this.show = false;
+  this.$emit('update:modelValue', false);
     },
+
     async submitForm() {
       const { valid } = await this.$refs.form.validate();
       if (valid) {
