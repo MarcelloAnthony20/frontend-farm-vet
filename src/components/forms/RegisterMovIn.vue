@@ -109,7 +109,7 @@ export default {
       typeInput: '', 
       typeInputOptions: ['Concessão', 'Empréstimo', 'Devolução'],
       typeInputMap: {
-        'Concessão': 'Entrada',
+        'Concessão': 'Concessao',
         'Empréstimo': 'Emprestimo',
         'Devolução': 'Devolucao',
       },
@@ -146,7 +146,11 @@ export default {
         v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
       ],
       futureDateRule: [
-        v => new Date(v) > new Date() || 'A data deve ser futura',
+        v => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0); // Zera o horário
+          return new Date(v) > today || 'A data deve ser futura';
+        }
       ],
       receiptDateRule: [
         v => new Date(v) < new Date(this.dueDate) || 'A data de recebimento deve ser anterior à data de vencimento',
