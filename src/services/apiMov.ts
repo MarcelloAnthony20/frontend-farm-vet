@@ -14,10 +14,18 @@ interface MovData {
   nome_animal?: string; 
   ficha_clinica?: string; 
   tipo_saida?: string; 
+  numero_lote?: number;
+  valor_unitario?: number;
+  valor_total?: number;
+  data_vencimento?: string;
+  data_de_recebimento?: string;
+  fornecedor_id?: number;
+  via_compra?: string;
+  documento_de_origem?: string;
 }
 
 interface ApiResponse {
-    status: string;
+    status: any;
     message?: string;
 
 }
