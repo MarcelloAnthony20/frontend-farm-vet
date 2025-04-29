@@ -16,7 +16,7 @@
 
       <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset data-cy="controlado"></v-switch>
 
-      <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined" data-cy="descricao-completa"></v-textarea>
+      <v-textarea class="mb-2" v-model="completeDesc" :rules="requiredRule" label="Descrição Completa" variant="outlined" data-cy="descricao-completa"></v-textarea>
 
       <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar"
         variant="outlined" data-cy="descricao-complementar"></v-textarea>
