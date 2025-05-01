@@ -39,10 +39,10 @@
                   <td class="text-center">{{ mov.id }}</td>
 
                   <td class="text-center" v-if="type === 'Saída'">{{ mov.setor.nome }}</td>
-                  <td class="text-center" v-else-if="type === 'Entrada'">{{ mov.fornecedor.nome }}</td>
-                  <td class="text-center" v-else>{{ mov?.lote.numero_lote || '' }}</td>
+                  <td class="text-center" v-else-if="type === 'Entrada'">{{ mov._matchingData.Fornecedor.nome || 'Nome não renderizado' }}</td>
+                  <td class="text-center" v-else>{{ mov?.id || '' }}</td>
 
-                  <td class="text-center" v-if="type === 'Entrada'">{{ formatDate(mov.data_de_recebimento) }}</td>
+                  <td class="text-center" v-if="type === 'Entrada'">{{ formatDate(mov.data) }}</td>
                   <td class="text-center" v-else>{{ formatDate(mov.data) }}</td>
 
                   <td class="text-center">
@@ -69,7 +69,6 @@
 
 <script>
 import MovementDetails from '@/components/dialogs/MovementDetails.vue';
-import apiLote from '@/services/apiLote';
 import apiMovement from '@/services/apiMovement';
 import apiSupplier from '@/services/apiSupplier';
 
@@ -90,13 +89,13 @@ export default {
       supplierList: {},
 
       columnsByType: {
-        Entrada: ['Lote ID', 'Fornecedor'],
+        Entrada: ['Movimentação ID', 'Fornecedor'],
         Perda: ['Movimentação ID', 'Lote'],
         Saída: ['Movimentação ID', 'Setor'],
         Vencimento: ['Movimentação ID', 'Lote']
       },
       placeholdersByType: {
-        Entrada: 'Pesquisar por fornecedor',
+        Entrada: 'Pesquisar por fornecedor ou Id de Lote',
         Perda: 'Pesquisar por lote',
         Saída: 'Pesquisar por setor',
         Vencimento: 'Pesquisar por lote'
@@ -126,7 +125,7 @@ export default {
         let res;
 
         if (this.type === 'Entrada') {
-          res = await apiLote.getBatchBySupplier(query, apiPage);
+          res = await apiMovement.searchMovementEntry(query, apiPage);
         } else if (this.type === 'Perda') {
           res = await apiMovement.searchMovementLoss(query, apiPage);
         } else if (this.type === 'Saída') {

@@ -62,5 +62,14 @@ export default {
     } catch (error: any) {
       return { error: error.message }
     }
-  }
+  },
+  async searchMovementEntry(query: string, page: number): Promise<DataResponse> {
+    try {
+      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/entrada/search`, { params: { query, page }});
+      console.log(response.data);
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message }
+    }
+  },
 }
