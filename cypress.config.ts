@@ -13,7 +13,7 @@ export default defineConfig({
     // Aqui você pode adicionar event listeners, se necessário futuramente
     //setupNodeEvents(on, config) {
 
-      //return config;
+    //return config;
     //},
   },
 });
