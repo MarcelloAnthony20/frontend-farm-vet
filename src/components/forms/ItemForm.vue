@@ -6,7 +6,7 @@
       label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
     <v-autocomplete class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
     <v-text-field
-      class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT" variant="outlined"
+      class="mb-2" v-model="catmat" :rules="[...requiredRule, ...catmatRule]" label="Código CATMAT" variant="outlined"
       required></v-text-field>
       <v-select v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
       <v-switch v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
@@ -68,6 +68,10 @@ export default {
       ],
       maxLengthRule: [
         v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
+      ], 
+      catmatRule: [
+        v => !!v || 'Este campo é obrigatório',
+        v => v.toString().length === 7  || 'O valor deve ser exatamente 7',
       ]
     };
   },
