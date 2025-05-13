@@ -1,200 +1,209 @@
 <template>
-    <v-form ref="form" @submit.prevent="submitForm">
-
-        <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
-            :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-            :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
-        </v-autocomplete>
-
-
-
+    <v-form ref="form" @submit.prevent="submitForm" validate-on="blur">
+      <div
+        v-for="(item, idx) in items"
+        :key="idx"
+        class="pa-4 mb-4"
+        style="border: 1px solid #eee; border-radius: 8px;"
+      >
+        <div class="d-flex justify-space-between align-center mb-2">
+          <div class="text-subtitle-1">Item {{ idx + 1 }}</div>
+          <v-btn icon small color="red" @click="removeItem(idx)" v-if="items.length > 1">
+            <v-icon>mdi-minus-circle</v-icon>
+          </v-btn>
+        </div>
+  
+        <!-- Nome do Item -->
+        <v-autocomplete
+          class="mb-3"
+          v-model="item.name"
+          :items="itemNames"
+          :rules="[...requiredRule]"
+          label="Nome do Item"
+          outlined
+          :no-data-text="'Nenhum item encontrado'"
+          @update:search="fetchItems"
+          @change="onItemChange(item)"
+        />
+  
         <v-row>
-            <v-col cols="12" md="6" style="">
-                <v-text-field class="mb-2" v-model="lossDate" :rules="[...requiredRule]" label="Data de Saída"
-                    variant="outlined" type="date"></v-text-field>
-            </v-col>
-
-            <v-col cols="12" md="6" style="">
-                <v-autocomplete class="mb-2 " v-model="numeroLote" :items="loteNumbersDisplay"
-                    :rules="[...requiredRule]" label="Número de Lote" variant="outlined"
-                    :no-data-text="'Nenhum lote encontrado'" @change="fetchLots">
-                </v-autocomplete>
-            </v-col>
-
+          <!-- Quantidade -->
+          <v-col cols="12" md="4">
+            <v-text-field
+              v-model="item.quantity"
+              :rules="[...requiredRule, ...numberRule]"
+              label="Quantidade"
+              outlined
+              type="number"
+              @input="onQuantityOrItemChange(item)"
+            />
+          </v-col>
+  
+          <!-- Lote -->
+          <v-col cols="12" md="4">
+            <v-autocomplete
+              v-model="item.loteNumber"
+              :items="item.loteOptionsDisplay"
+              :rules="[...requiredRule]"
+              label="Número de Lote"
+              outlined
+              :no-data-text="'Nenhum lote encontrado'"
+              @change="onLoteChange(item)"
+            />
+          </v-col>
+  
+          <!-- Data da Perda -->
+          <v-col cols="12" md="4">
+            <v-text-field
+              v-model="lossDate"
+              :rules="[...requiredRule]"
+              label="Data da Perda"
+              outlined
+              type="date"
+            />
+          </v-col>
         </v-row>
-
-        <v-row>
-            <v-col cols="12" md="6">
-                <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...numberRule]"
-                    label="Quantidade" variant="outlined"></v-text-field>
-            </v-col>
-
-        </v-row>
-
-        <v-textarea class="mb-2" v-model="observation" label="Observação" variant="outlined"></v-textarea>
-
-
-        <v-row justify="space-between">
-            <v-col cols="12" md="2" sm="3">
-                <v-btn color="grey" @click="cancel" block>
-                    Cancelar
-                </v-btn>
-            </v-col>
-            <v-col cols="12" md="2" sm="3">
-                <v-btn color="primary" type="submit" :loading="loading" block>
-                    Salvar
-                </v-btn>
-            </v-col>
-        </v-row>
+      </div>
+  
+      <!-- Botão para adicionar mais itens -->
+      <v-btn color="green" class="mb-4" @click="addItem">
+        <v-icon left>mdi-plus-circle</v-icon>
+        Adicionar Item de Perda
+      </v-btn>
+  
+      <!-- Observação única -->
+      <v-textarea
+        class="mb-4"
+        v-model="observation"
+        label="Observação"
+        outlined
+      />
+  
+      <v-row justify="space-between">
+        <v-col cols="12" md="3">
+          <v-btn color="grey" @click="cancel" block>Cancelar</v-btn>
+        </v-col>
+        <v-col cols="12" md="3">
+          <v-btn color="primary" type="submit" :loading="loading" block>Salvar</v-btn>
+        </v-col>
+      </v-row>
     </v-form>
-
-</template>
-
-<script>
-
-import apiItem from '@/services/apiItem';
-import apiLote from '@/services/apiLote';
-import apiMov from '@/services/apiMov';
-
-
-export default {
-    props: {
-        initialData: {
-            type: Object,
-            default: () => ({
-                lossDate: '',
-                quantity: '',
-                observation: ''
-            })
-        },
-
-    },
+  </template>
+  
+  <script>
+  import apiItem from '@/services/apiItem';
+  import apiLote from '@/services/apiLote';
+  import apiMovement from '@/services/apiMovement';
+  
+  export default {
+    name: 'RegisterMovLoss',
     data() {
-        return {
-
-            item: {
-                name: '',
-                itemId: null
-            },
-            itemNames: [],
-            itemList: [],
-            loteNumbers: [], // Lista de números de lotes filtrados e seu id
-            loteNumbersDisplay: [], // Exibe apenas os números filtrados
-            numeroLote: '', // Número do lote selecionado
-            selectedLoteId: null,
-
-
-            ...this.initialData,
-            numberRule: [
-                v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
-                v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
-            ],
-            requiredRule: [
-                v => !!v || 'Este campo é obrigatório',
-            ],
-            maxLengthRule: [
-                v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
-            ],
-
-            loading: false
-        };
+      return {
+        items: [
+          {
+            itemId: null,
+            name: '',
+            quantity: null,
+            loteId: null,
+            loteNumber: '',
+            loteOptions: [],
+            loteOptionsDisplay: []
+          }
+        ],
+        itemNames: [],
+        itemList: [],
+        lossDate: '',
+        observation: '',
+        numberRule: [
+          v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
+          v => (v + '').length <= 9 || 'O máximo permitido são 9 dígitos'
+        ],
+        requiredRule: [v => !!v || 'Este campo é obrigatório'],
+        loading: false
+      };
     },
-
-
     methods: {
-
-        fetchItems(query) {
-            apiItem.getSearchItems(query).then(res => {
-                this.itemList = res.map(item => ({
-                    id: item.id,
-                    name: item.nome,
-                }));
-                this.itemNames = res.map(item => item.nome);
-
-                const selectedItem = this.itemList.find(i => i.name === query);
-                if (selectedItem) {
-                    this.item.name = selectedItem.name;
-                    this.item.itemId = selectedItem.id;
-                    this.fetchLots(this.item.itemId); // Busca lotes após selecionar o item
-                }
-            });
-
-        },
-
-        fetchLots(itemId) {
-            apiLote.getLotesByItemId(itemId).then(res => {
-                if (res.success && Array.isArray(res.data)) {
-                    this.loteNumbers = res.data.map(lote => ({
-                        numero_lote: lote.numero_lote,
-                        lote_id: lote.id
-                    }));
-
-                    this.loteNumbersDisplay = this.loteNumbers.map(lote => lote.numero_lote);
-
-                } else {
-                    console.error('Erro ao obter lotes:', res);
-                }
-            }).catch(error => {
-                console.error('Erro ao buscar lotes:', error);
-
-            });
-        },
-
-        updateItemId(selectedItemName) {
-            const selectedItem = this.itemList.find(i => i.name === selectedItemName);
-            if (selectedItem) {
-                this.item.itemId = selectedItem.id;
-                this.fetchLots(this.item.itemId); // Chama a busca de lotes ao selecionar o item
-            }
-        },
-
-
-
-        cancel() {
-            this.$router.push('/movimentacao')
-        },
-        async submitForm() {
-
-            const { valid } = await this.$refs.form.validate();
-
-            if (valid) {
-                this.loading = true;
-
-                // Localiza o lote_id associado ao numeroLote selecionado
-                const selectedLote = this.loteNumbers.find(lote => lote.numero_lote === this.numeroLote);
-                const loteId = selectedLote ? selectedLote.lote_id : null;
-
-                const baseData = {
-
-                    numero_lote: this.numeroLote,
-                    item_id: this.item.itemId,
-                    quantidade: this.quantity,
-                    data: this.lossDate,
-                    observacao: this.observation,
-                    tipo_movimentacao: "perda",
-                    lote_id: loteId
-                }
-
-                console.log(baseData);
-
-                this.$emit('submitForm', Object.entries(baseData)
-                    .reduce((acc, [key, value]) => {
-                        if (value) acc[key] = value;
-                        return acc;
-                    }, {}));
-            } else {
-                console.log('Erro na validação do formulário.');
-            }
-
-            this.loading = false;
-
+      addItem() {
+        this.items.push({
+          itemId: null,
+          name: '',
+          quantity: null,
+          loteId: null,
+          loteNumber: '',
+          loteOptions: [],
+          loteOptionsDisplay: []
+        });
+      },
+      removeItem(idx) {
+        this.items.splice(idx, 1);
+      },
+      // Busca nomes de itens corretos via apiItem
+      fetchItems(query) {
+        apiItem.getSearchItems(query).then(res => {
+          this.itemList = res.map(i => ({ id: i.id, name: i.nome }));
+          this.itemNames = this.itemList.map(i => i.name);
+        });
+      },
+      onItemChange(item) {
+        const sel = this.itemList.find(i => i.name === item.name);
+        item.itemId = sel ? sel.id : null;
+        this.loadLotes(item);
+      },
+      onQuantityOrItemChange(item) {
+        if (item.itemId && item.quantity) {
+          this.loadLotes(item);
         }
+      },
+      loadLotes(item) {
+        apiLote.getLotesByItemId(item.itemId).then(res => {
+          item.loteOptions = res.data.map(l => ({
+            lote_id: l.id,
+            numero_lote: l.numero_lote
+          }));
+          item.loteOptionsDisplay = item.loteOptions.map(l => l.numero_lote);
+        });
+      },
+      onLoteChange(item) {
+        const sel = item.loteOptions.find(l => l.numero_lote === item.loteNumber);
+        item.loteId = sel ? sel.lote_id : null;
+      },
+      cancel() {
+        this.$router.push('/movimentacao');
+      },
+      async submitForm() {
+        const { valid } = await this.$refs.form.validate();
+        if (!valid) return;
+  
+        this.loading = true;
+        const payload = {
+          data: this.lossDate,
+          tipo_movimentacao: 'perda',
+          observacao: this.observation,
+          itens: this.items.map(i => ({
+            item_id: i.itemId,
+            lote_id: i.loteId,
+            quantidade: parseInt(i.quantity, 10)
+          }))
+        };
+  
+        try {
+          const res = await apiMovement.addPerda(payload);
+          if (res.status === 'success') {
+            this.$root.$emit('show-snackbar', { message: 'Perdas registradas com sucesso!', color: 'green' });
+            setTimeout(() => this.$router.go(), 1500);
+          } else {
+            throw new Error(res.message || 'Erro ao registrar perdas');
+          }
+        } catch (e) {
+          this.$root.$emit('show-snackbar', { message: e.message, color: 'red' });
+        } finally {
+          this.loading = false;
+        }
+      }
     },
-
     mounted() {
-        this.fetchItems();
-
+      this.fetchItems('');
     }
-
-}
-</script>
+  };
+  </script>
+  

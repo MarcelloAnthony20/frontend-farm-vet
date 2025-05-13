@@ -23,7 +23,7 @@
           <RegisterMovDue @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <RegisterMovLoss @submitForm="handleSubmit" />
+          <RegisterMovLoss />
         </div>
         <div v-else-if="tipoMovimentacao === 'Saída'">
           <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
