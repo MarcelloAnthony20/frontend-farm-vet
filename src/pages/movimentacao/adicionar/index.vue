@@ -17,7 +17,7 @@
           outlined></v-select>
 
         <div v-if="tipoMovimentacao === 'Entrada'">
-          <RegisterMovIn @submitForm="loteSubmit" />
+          <RegisterMovIn @submitForm="movementSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
           <RegisterMovDue @submitForm="handleSubmit" />
@@ -68,22 +68,27 @@ export default {
     };
   },
   methods: {
-    async movementSubmit(movementData) {
-      this.loading = true;
-      apiMovement.addMovement(movementData).then(res => {
-        if (res.status == 'error') {
-          this.snackMessage = res.message || 'Um erro inesperado aconteceu.';
+    async movementSubmit(movimentacaoData) {
+      try {
+        this.loading = true;
+
+        const res = await apiMovement.addMovement(movimentacaoData);
+
+        if (res.status === 'error') {
+          this.snackMessage = res.message || 'Erro ao salvar movimentação.';
           this.snackbarError = true;
         } else {
-          this.snackMessage = 'Movimentação adicionada com sucesso!';
+          this.snackMessage = 'Movimentação salva com sucesso!';
           this.snackbarSuccess = true;
-
-          setTimeout(() => {
-            window.location.reload();
-          }, 2000);
+          setTimeout(() => this.$router.go(), 2000);
         }
+
+      } catch (e) {
+        this.snackMessage = e.message || 'Erro inesperado ao salvar movimentação.';
+        this.snackbarError = true;
+      } finally {
         this.loading = false;
-      });
+      }
     },
     async loteSubmit(loteData) {
       apiLote.addLote(loteData).then(res => {

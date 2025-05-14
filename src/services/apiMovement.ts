@@ -2,19 +2,26 @@ import axios, { AxiosResponse } from "axios";
 
 const API_URL = 'http://localhost:8000';
 
-interface MovementData {
-  data: string;
-  ficha_clinica: string;
+interface MovementLote {
   item_id: number;
-  nome_animal: string;
-  observacao?: string;
-  pessoa_requerente: string;
+  numero_lote: string;
+  data_vencimento: string;
+  data_de_recebimento: string;
   quantidade: number;
-  requerimento: string;
-  setor_id: string;
-  tipo_movimentacao: string;
-  tipo_saida?: string;
+  valor_unitario: number;
+  valor_total: number;
 }
+
+interface MovementData {
+  tipo_movimentacao: string;
+  subtipo_movimentacao: string;
+  data: string;
+  fornecedor_id: number;
+  via_compra: string;
+  documento_origem: string;
+  lote: MovementLote[];
+}
+
 
 interface ApiResponse {
   status: string;
