@@ -107,9 +107,9 @@ export default {
     return {
 
       typeInput: '', 
-      typeInputOptions: ['Concessão', 'Empréstimo', 'Devolução'],
+      typeInputOptions: ['Compra', 'Empréstimo', 'Devolução'],
       typeInputMap: {
-        'Concessão': 'Concessao',
+        'Compra': 'Entrada',
         'Empréstimo': 'Emprestimo',
         'Devolução': 'Devolucao',
       },
