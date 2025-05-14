@@ -40,7 +40,7 @@
           </v-col>
   
           <!-- Lote -->
-          <v-col cols="12" md="4">
+          <v-col cols="12" md="6">
             <v-autocomplete
               v-model="item.loteNumber"
               :items="item.loteOptionsDisplay"
@@ -104,10 +104,7 @@
             itemId: null,
             name: '',
             quantity: null,
-            loteId: null,
-            loteNumber: '',
-            loteOptions: [],
-            loteOptionsDisplay: []
+            
           }
         ],
         itemNames: [],
@@ -137,16 +134,24 @@
       removeItem(idx) {
         this.items.splice(idx, 1);
       },
-      // Busca nomes de itens corretos via apiItem
       fetchItems(query) {
         apiItem.getSearchItems(query).then(res => {
           this.itemList = res.map(i => ({ id: i.id, name: i.nome }));
           this.itemNames = this.itemList.map(i => i.name);
+
+          this.items.forEach(item => {
+        const sel = this.itemList.find(i => i.name === item.name);
+        if (sel) {
+          item.itemId = sel.id;
+          this.loadLotes(item);
+        }
+          });
         });
       },
       onItemChange(item) {
         const sel = this.itemList.find(i => i.name === item.name);
         item.itemId = sel ? sel.id : null;
+        console.log('Item selecionado:', item.name, item.itemId);
         this.loadLotes(item);
       },
       onQuantityOrItemChange(item) {
@@ -155,12 +160,14 @@
         }
       },
       loadLotes(item) {
+        console.log('Carregando lotes para o item:', item.name, item.itemId);
         apiLote.getLotesByItemId(item.itemId).then(res => {
           item.loteOptions = res.data.map(l => ({
-            lote_id: l.id,
-            numero_lote: l.numero_lote
+        lote_id: l.id,
+        numero_lote: l.numero_lote
           }));
           item.loteOptionsDisplay = item.loteOptions.map(l => l.numero_lote);
+          console.log('Lotes carregados para o item:', item.name, item.loteOptions, item.loteOptionsDisplay);
         });
       },
       onLoteChange(item) {
@@ -173,21 +180,22 @@
       async submitForm() {
         const { valid } = await this.$refs.form.validate();
         if (!valid) return;
-  
+
         this.loading = true;
+        // Monta o objeto conforme solicitado
         const payload = {
           data: this.lossDate,
-          tipo_movimentacao: 'perda',
+          tipo_movimentacao: 'saida',
+          subtipo_movimentacao: 'perda',
           observacao: this.observation,
-          itens: this.items.map(i => ({
-            item_id: i.itemId,
-            lote_id: i.loteId,
-            quantidade: parseInt(i.quantity, 10)
+          lote: this.items.map(i => ({
+            lote_id: i.loteOptions.find(l => l.numero_lote === i.loteNumber)?.lote_id || i.loteId,
+            item_id: i.itemId
           }))
         };
-  
-        try {
-          const res = await apiMovement.addPerda(payload);
+
+  try {
+          const res = await apiMovement.addMovement(payload);
           if (res.status === 'success') {
             this.$root.$emit('show-snackbar', { message: 'Perdas registradas com sucesso!', color: 'green' });
             setTimeout(() => this.$router.go(), 1500);
@@ -205,5 +213,8 @@
       this.fetchItems('');
     }
   };
+
+  
+        
   </script>
   
