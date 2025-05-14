@@ -67,7 +67,7 @@
     </v-col>
   </v-row>
 
-  <SupplierForm v-model="dialog" :loading="loading" :newSupplier="newSupplier" :value="true"
+  <SupplierForm v-model="dialog" :loading="loading" :newSupplier="newSupplier" 
     @submitForm="addSupplier" />
 
   <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">

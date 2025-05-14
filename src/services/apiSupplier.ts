@@ -46,5 +46,14 @@ export default {
     } catch (error: any) {
       return error.response.data;
     }
+  },
+
+  async getSupplierById (id: number): Promise<SupplierData | null> {
+    try {
+      const { data } = await axios.get<ApiResponse<SupplierData>>(`${API_URL}/fornecedores/${id}` )
+      return data.data
+    } catch (e) {
+      return null
+    }
   }
 };

@@ -17,13 +17,13 @@
           outlined></v-select>
 
         <div v-if="tipoMovimentacao === 'Entrada'">
-          <RegisterMovIn @submitForm="handleSubmit" />
+          <RegisterMovIn @submitForm="movementSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
           <RegisterMovDue @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <RegisterMovLoss />
+          <RegisterMovLoss @submitForm="handleSubmit" />
         </div>
         <div v-else-if="tipoMovimentacao === 'Saída'">
           <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
@@ -45,6 +45,7 @@ import RegisterMovIn from "@/components/forms/RegisterMovIn.vue";
 import RegisterMovLoss from "@/components/forms/RegisterMovLoss.vue";
 import RegisterMovOut from "@/components/forms/RegisterMovOut.vue";
 import RegisterMovDue from "@/components/forms/RegisterMovDue.vue";
+import apiLote from "@/services/apiLote";
 import apiMovement from "@/services/apiMovement";
 import apiMov from "@/services/apiMov";
 
@@ -67,21 +68,41 @@ export default {
     };
   },
   methods: {
-    async movementSubmit(movementData) {
-      this.loading = true;
-      apiMovement.addMovement(movementData).then(res => {
+    async movementSubmit(movimentacaoData) {
+      try {
+        this.loading = true;
+
+        const res = await apiMovement.addMovement(movimentacaoData);
+
+        if (res.status === 'error') {
+          this.snackMessage = res.message || 'Erro ao salvar movimentação.';
+          this.snackbarError = true;
+        } else {
+          this.snackMessage = 'Movimentação salva com sucesso!';
+          this.snackbarSuccess = true;
+          setTimeout(() => this.$router.go(), 2000);
+        }
+
+      } catch (e) {
+        this.snackMessage = e.message || 'Erro inesperado ao salvar movimentação.';
+        this.snackbarError = true;
+      } finally {
+        this.loading = false;
+      }
+    },
+    async loteSubmit(loteData) {
+      apiLote.addLote(loteData).then(res => {
         if (res.status == 'error') {
           this.snackMessage = res.message || 'Um erro inesperado aconteceu.';
           this.snackbarError = true;
         } else {
-          this.snackMessage = 'Movimentação adicionada com sucesso!';
+          this.snackMessage = 'Lote adicionado com sucesso!';
           this.snackbarSuccess = true;
 
           setTimeout(() => {
-            window.location.reload();
+            this.$router.go();
           }, 2000);
         }
-        this.loading = false;
       });
     },
     async handleSubmit(MovData) {

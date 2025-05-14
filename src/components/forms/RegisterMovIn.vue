@@ -218,42 +218,38 @@ export default {
       this.$router.push('/movimentacao')
     },
     async submitForm() {
-      const backendTypeInput = this.typeInputMap[this.typeInput];
+      const backendTypeInput = this.typeInputMap[this.typeInput]; // deve resultar em 'compra', 'devolucao', 'emprestimo'
       const { valid } = await this.$refs.form.validate();
 
       if (valid) {
         this.loading = true;
-        const baseData = {
 
-          numero_lote: this.lotNumber,
-          item_id: this.item.itemId,
-          quantidade: this.quantity,
-          valor_unitario: this.unitValue,
-          valor_total: this.totalValue,
-          data_vencimento: this.dueDate,
-          data_de_recebimento: this.receiptDate,
+        const payload = {
+          tipo_movimentacao: 'entrada',
+          subtipo_movimentacao: backendTypeInput.toLowerCase(),
+          data: this.receiptDate,
           fornecedor_id: this.supplier.supplierId,
           via_compra: this.purchase,
-          documento_de_origem: this.documentOrigin,
-          tipo_entrada: backendTypeInput,
-        }
+          documento_origem: this.documentOrigin,
+          lote: [
+            {
+              item_id: this.item.itemId,
+              numero_lote: this.lotNumber,
+              data_vencimento: this.dueDate,
+              data_de_recebimento: this.receiptDate,
+              quantidade: parseInt(this.quantity),
+              valor_unitario: parseFloat(this.unitValue),
+              valor_total: parseFloat(this.totalValue),
+              is_ativo: true
+            }
+          ]
+        };
 
-        console.log(baseData);
-
-        this.$emit('submitForm', Object.entries(baseData)
-          .reduce((acc, [key, value]) => {
-            if (value) acc[key] = value;
-            return acc;
-          }, {}));
-      } else {
-        console.log('Erro na validação do formulário.');
+        console.log('Enviando payload:', payload);
+        this.$emit('submitForm', payload); 
       }
-
-      this.loading = false;
-
-
-
     }
+
   },
 
   mounted() {
