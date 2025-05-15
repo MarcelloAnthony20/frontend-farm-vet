@@ -27,13 +27,9 @@
 
             </v-col>
 
-
         </v-row>
 
-
-
         <v-textarea class="mb-2" v-model="observation" label="Observação" variant="outlined"></v-textarea>
-
 
         <v-row justify="space-between">
             <v-col cols="12" md="2" sm="3">
@@ -173,41 +169,33 @@ export default {
             this.$router.push('/movimentacao')
         },
         async submitForm() {
-
             const { valid } = await this.$refs.form.validate();
 
-            // Localiza o lote_id associado ao numeroLote selecionado
             const selectedLote = this.loteNumbers.find(lote => lote.numero_lote === this.numeroLote);
             const loteId = selectedLote ? selectedLote.lote_id : null;
 
-            if (valid) {
+            if (valid && loteId) {
                 this.loading = true;
-                const baseData = {
 
-                    numero_lote: this.numeroLote,
-                    item_id: this.item.itemId,
-                    data: this.outDate,
-                    observacao: this.observation,
-                    tipo_movimentacao: "vencimento",
-                    lote_id: loteId,
-                    data_vencimento: this.dueDate,
-                    
-                }
+                const payload = {
+                tipo_movimentacao: "saida",
+                subtipo_movimentacao: "vencimento",
+                data: this.outDate,
+                observacao: this.observation,
+                lote: [
+                    {
+                        lote_id: loteId
+                    }
+                ]
+                };
 
-                console.log(baseData);
-
-                this.$emit('submitForm', Object.entries(baseData)
-                    .reduce((acc, [key, value]) => {
-                        if (value) acc[key] = value;
-                        return acc;
-                    }, {}));
+                console.log("Payload de vencimento:", payload);
+                this.$emit('submitForm', payload);
+                this.loading = false;
             } else {
-                console.log('Erro na validação do formulário.');
+                console.warn('Erro na validação do formulário ou lote não selecionado.');
             }
-
-            this.loading = false;
-
-        }
+      }
     },
 
     mounted() {

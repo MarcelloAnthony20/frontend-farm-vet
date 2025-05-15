@@ -109,7 +109,7 @@ export default {
       typeInput: '', 
       typeInputOptions: ['Compra', 'Empréstimo', 'Devolução'],
       typeInputMap: {
-        'Compra': 'Entrada',
+        'Compra': 'Compra',
         'Empréstimo': 'Emprestimo',
         'Devolução': 'Devolucao',
       },
