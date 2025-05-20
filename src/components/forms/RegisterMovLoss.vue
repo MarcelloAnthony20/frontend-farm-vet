@@ -189,6 +189,7 @@
           observacao: this.observation,
           lote: this.items.map(i => ({
             lote_id: i.loteOptions.find(l => l.numero_lote === i.loteNumber)?.lote_id || i.loteId,
+            quantidade: i.quantity,
             item_id: i.itemId
           }))
         };
