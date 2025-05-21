@@ -20,9 +20,14 @@
     <div v-for="(lote, index) in lotes" :key="index" class="mt-4 mb-4 pa-4" style="border: 1px solid #ccc; border-radius: 8px;">
       <h4>Lote {{ index + 1 }}</h4>
 
-      <v-autocomplete class="mb-2" v-model="lote.itemName" :items="itemNames"
-        :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-        :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
+      <v-autocomplete
+        class="mb-2"
+        v-model="lote.itemName"
+        :items="itemNames"
+        :rules="[...requiredRule, ...maxLengthRule]"
+        label="Nome do Item"
+        variant="outlined"
+        :no-data-text="'Nenhum item encontrado'">
       </v-autocomplete>
 
       <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule, ...numberRule]" label="Número do Lote"
@@ -52,8 +57,14 @@
         </v-col>
       </v-row>
 
-      <v-text-field disabled class="mb-2" :value="calculateUnitValue(lote)" label="Valor Unitário"
-        variant="outlined" prefix="R$"></v-text-field>
+      <v-text-field
+        disabled
+        class="mb-2"
+        v-model="lote.valor_unitario"
+        label="Valor Unitário"
+        variant="outlined"
+        prefix="R$"
+      />
 
       <v-btn color="red" variant="outlined" @click="removeLote(index)" class="mt-2" v-if="lotes.length > 1">
         Remover Lote
@@ -114,7 +125,8 @@ export default {
           data_vencimento: '',
           data_de_recebimento: '',
           quantidade: '',
-          valor_total: ''
+          valor_total: '',
+          valor_unitario: ''
         }
       ],
 
@@ -132,6 +144,23 @@ export default {
 
       loading: false
     };
+  },
+
+  watch: {
+    lotes: {
+      deep: true,
+      handler(newLotes) {
+        newLotes.forEach(lote => {
+          const q = parseFloat(lote.quantidade);
+          const total = parseFloat(lote.valor_total);
+          if (!isNaN(q) && !isNaN(total) && q > 0) {
+            lote.valor_unitario = (total / q).toFixed(2);
+          } else {
+            lote.valor_unitario = '';
+          }
+        });
+      }
+    }
   },
 
   methods: {
@@ -164,18 +193,13 @@ export default {
         data_vencimento: '',
         data_de_recebimento: '',
         quantidade: '',
-        valor_total: ''
+        valor_total: '',
+        valor_unitario: ''
       });
     },
 
     removeLote(index) {
       this.lotes.splice(index, 1);
-    },
-
-    calculateUnitValue(lote) {
-      const q = parseFloat(lote.quantidade);
-      const total = parseFloat(lote.valor_total);
-      return (!isNaN(q) && !isNaN(total) && q > 0) ? (total / q).toFixed(2) : '';
     },
 
     receiptDateRule(lote) {
@@ -199,7 +223,7 @@ export default {
       const payload = {
         tipo_movimentacao: 'entrada',
         subtipo_movimentacao: backendTypeInput.toLowerCase(),
-        data: this.lotes[0].data_de_recebimento, // pode ser a data do primeiro lote
+        data: this.lotes[0].data_de_recebimento,
         fornecedor_id: this.supplier.supplierId,
         via_compra: this.purchase,
         documento_origem: this.documentOrigin,
@@ -209,7 +233,7 @@ export default {
           data_vencimento: lote.data_vencimento,
           data_de_recebimento: lote.data_de_recebimento,
           quantidade: parseInt(lote.quantidade),
-          valor_unitario: parseFloat(this.calculateUnitValue(lote)),
+          valor_unitario: parseFloat(lote.valor_unitario),
           valor_total: parseFloat(lote.valor_total),
           is_ativo: true
         }))
