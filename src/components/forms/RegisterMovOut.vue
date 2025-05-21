@@ -59,7 +59,7 @@
         <CancelBtn url="/movimentacao" />
       </v-col>
       <v-col cols="12" md="3" sm="4">
-        <v-btn @click="addItem" color="green" block>
+        <v-btn @click="addMov" color="green" block>
           <v-icon icon="mdi-plus-circle" start></v-icon>
           Adicionar
         </v-btn></v-col>
@@ -74,9 +74,11 @@
 
 <script>
 import apiItem from '@/services/apiItem';
+import apiMovement from '@/services/apiMovement';
 import apiLote from '@/services/apiLote';
 import apiSector from '@/services/apiSector';
 import CancelBtn from '../CancelBtn.vue';
+import { fi } from 'vuetify/locale';
 
 export default {
   props: {
@@ -87,6 +89,7 @@ export default {
       animalName: '',
       itemList: [],
       itemNames: [],
+      head: {},
       items: [],
       sectorList: [],
       sectorNames: [],
@@ -102,6 +105,7 @@ export default {
         v => !!v || 'Este campo é obrigatório',
       ]
     }
+    
   },
   methods: {
     outOfStockRule(quantity, limit) {
@@ -110,15 +114,25 @@ export default {
       };
     },
 
-    addItem() {
+    addMov() {
       const firstItem = this.items[0] || {};
-      const newItem = {
+      const determinedHead = {
         animalName: firstItem.animalName || '',
+        batch: '',
+        name: '',
+        note: '',
+        outDate: firstItem.outDate || '',
+        record: '',
+        requester: firstItem.requester || '',
+        sector: firstItem.sector || '',
+        sectorId: firstItem.sectorId || '',
+        type: firstItem.type || 'Consumo FAMEZ',
+      }
+      const newItem = {
         batch: '',
         itemId: 0,
         name: '',
         note: '',
-        outDate: firstItem.outDate || '',
         quantity: '',
         quantityLimit: '',
         request: firstItem.request || '',
@@ -126,9 +140,10 @@ export default {
         requester: firstItem.requester || '',
         sector: firstItem.sector || '',
         sectorId: firstItem.sectorId || '',
-        type: firstItem.type || 'Consumo FAMEZ'
+        type: firstItem.type || 'Consumo FAMEZ',
       };
       this.items.push(newItem);
+      this.head = determinedHead;
     },
 
     async fetchBatch(id, quantity) {
@@ -163,39 +178,41 @@ export default {
     },
 
     async submitForm() {
-      const { valid } = await this.$refs.form.validate();
-      if (valid) {
-        for (let i = 0; i < this.items.length; i++) {
-          const movement = this.items[i];
-          const baseData = {
-            data: movement.outDate,
-            ficha_clinica: movement.record,
-            item_id: movement.itemId,
-            nome_animal: movement.animalName,
-            pessoa_requerente: movement.requester,
-            quantidade: movement.quantity,
-            requerimento: movement.request,
-            setor_id: movement.sectorId,
-            tipo_movimentacao: 'saida',
-            tipo_saida: movement.type
-          };
-          if (movement.note) baseData.observacao = movement.note;
-          switch (movement.type) {
-            case 'Consumo FAMEZ':
-              baseData.tipo_saida = 'consumo famez';
-              break;
-            case 'Empréstimo':
-              baseData.tipo_saida = 'emprestimo';
-              break;
-          }
-          this.$emit('submitForm', Object.entries(baseData)
-            .reduce((acc, [key, value]) => {
-              if (value) acc[key] = value;
-              return acc;
-            }, {}));
-        }
-      }
+      const head = this.items[0] || {};
+      
+      console.log('all, data', this.head);
+        const payload = {
+          data: head.outDate,
+          tipo_movimentacao: 'saida',
+          subtipo_movimentacao: 'saida_item',
+          observacao: head.note,
+          nome_animal: head.animalName,
+          setor: head.sectorId,
+          requerimento: head.request,
+          lote: this.items.map(i => ({
+            quantidade: i.quantity,
+            item_id: i.itemId
+          })),
+          ficha_clinica: head.record,
+          requerente: head.requester,
+        };
+
+
+          try {
+            console.log('Payload:', payload);
+                const res = await apiMovement.addMovement(payload);
+                console.log('res:', res.status);
+                if (res.status === 'success') {
+                  this.$root.$emit('show-snackbar', { message: 'Saidas registradas com sucesso!', color: 'green' });
+                  setTimeout(() => this.$router.go(), 1500);
+                } else {
+                  throw new Error(res.message || 'Erro ao registrar Saidas');
+                }
+              } catch (e) {
+                this.$root.$emit('show-snackbar', { message: e.message, color: 'red' });
+              } 
     },
+
 
     handleInput(event) {
       this.fetchItems(event.target.value);
@@ -215,7 +232,7 @@ export default {
     },
   },
   mounted() {
-    this.addItem();
+    this.addMov();
     this.fetchItems();
     this.fetchSectors();
   }
