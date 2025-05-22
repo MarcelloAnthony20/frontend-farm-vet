@@ -23,13 +23,13 @@
             <v-table v-if="movements.length != 0">
               <thead>
                 <tr>
-                  <th class="text-center" v-for="col in columns" :key="col">
+                  <th class="text-center" v-for="col in columns" :key="col" scope="col">
                     {{ col }}
                   </th>
-                  <th class="text-center">
+                  <th class="text-center" scope="col">
                     Data
                   </th>
-                  <th class="text-center">
+                  <th class="text-center" scope="col">
                     Ações
                   </th>
                 </tr>
@@ -39,7 +39,9 @@
                   <td class="text-center">{{ mov.id }}</td>
 
                   <td class="text-center" v-if="type === 'Saída'">{{ mov.setor.nome }}</td>
-                  <td class="text-center" v-else-if="type === 'Entrada'">{{ mov._matchingData.Fornecedor.nome || 'Nome não renderizado' }}</td>
+                  <td class="text-center" v-else-if="type === 'Entrada'">
+                    {{ mov.fornecedor?.nome || mov.fornecedor_id || 'Nome não renderizado' }}
+                  </td>
                   <td class="text-center" v-else>{{ mov?.id || '' }}</td>
 
                   <td class="text-center" v-if="type === 'Entrada'">{{ formatDate(mov.data) }}</td>
@@ -68,7 +70,6 @@
 </template>
 
 <script>
-import MovementDetails from '@/components/dialogs/MovementDetails.vue';
 import apiMovement from '@/services/apiMovement';
 import apiSupplier from '@/services/apiSupplier';
 
