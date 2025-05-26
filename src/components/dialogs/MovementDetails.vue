@@ -6,12 +6,16 @@
       <template v-slot:text>
         <p><strong v-if="type !== 'Entrada'">Movimentação ID:</strong><strong v-else>Lote ID:</strong> {{ movement.id }}</p>
 
-        <p v-if="type === 'Entrada'"><strong>Lote:</strong> {{ movement.numero_lote }}</p>
-        <p v-else><strong>Lote(s):</strong> {{ formattedBatch }}</p>
+        <strong>Lote(s):</strong> {{ formattedBatch }}
 
         <p><strong>Item ID:</strong> {{ movement.item_id }}</p>
 
-        <p v-if="type === 'Entrada'"><strong>Fornecedor:</strong> {{ movement.fornecedor.nome }}</p>
+        <p v-if="type === 'Entrada'">
+        <strong>Fornecedor:</strong>
+        {{ movement.fornecedor && movement.fornecedor.length > 0
+            ? movement.fornecedor[0].nome + ' { ID: ' + movement.fornecedor[0].fornecedor_id + '}'
+            : 'Não informado' }}
+      </p>
         <p v-else><strong>Fornecedor(es):</strong> {{ formattedSupplier }}</p>
 
         <p v-if="type === 'Entrada'"><strong>Quantidade depositada:</strong> {{ movement.quantidade }}</p>
@@ -34,6 +38,7 @@
 <script>
 import apiItem from '@/services/apiItem';
 import apiLote from '@/services/apiLote';
+import apiMovement from '@/services/apiMovement';
 import apiSupplier from '@/services/apiSupplier';
 
 export default {
@@ -48,24 +53,27 @@ export default {
       dialog: false,
       item: { nome: '' },
       loading: false,
-      suppliers: new Set()
+      suppliers: new Set(),
+      localSupplierList: []
     };
   },
   computed: {
     formattedBatch() {
       if (this.type === 'Perda' || this.type === 'Vencimento') {
-        return this.movement.lote.numero_lote;
+        return this.lote.numero_lote;
       }
       return this.batchs.join(', ');
     },
 
     formattedDate() {
-      let year, month, day;
+      let dateStr = '';
       if (this.type === 'Entrada') {
-        [year, month, day] = this.movement.data_de_recebimento.split("-");
+        dateStr = this.movement.data_de_recebimento || this.movement.data || '';
       } else {
-        [year, month, day] = this.movement.data.split("-");
+        dateStr = this.movement.data || '';
       }
+      if (!dateStr) return 'Data não informada';
+      const [year, month, day] = dateStr.split("-");
       return `${day}/${month}/${year}`;
     },
 
@@ -95,6 +103,7 @@ export default {
   },
   methods: {
     async fetchDetailsOut() {
+      console.log('Detalhes da movimentação:', this.movement);
       this.loading = true;
       this.batchs = [];
       this.getItem();
@@ -103,31 +112,40 @@ export default {
       this.suppliers = new Set();
 
       for (let b of batch) {
-        const batchResponse = await apiLote.getBatchByBatchId(b);
+        const batchResponse = await apiMovement.getBatchByBatchId(b);
         this.batchs.push(batchResponse.data.numero_lote);
-        this.suppliers.add(batchResponse.data.fornecedor_id);
       }
       this.loading = false;
     },
 
     async fetchDetailsLoss() {
+      console.log('Detalhes da movimentação:', this.movement);
       this.loading = true;
       this.getItem();
 
       this.suppliers = new Set();
-      this.suppliers.add(this.movement.lote.fornecedor_id);
+      this.suppliers.add(this.movement.fornecedor_id);
       this.loading = false;
     },
 
     async fetchDetailsIn() {
+      console.log('Detalhes da movimentação:', this.movement);
       this.loading = true;
       await this.getItem();
+
+      this.suppliers.add(this.movement.fornecedor_id);
       this.loading = false;
     },
 
     async getItem() {
-      const response = await apiItem.getItemById(this.movement.item_id);
-      this.item = response.data;
+      const loteResponse = await apiMovement.getBatchByBatchId(this.movement.id);
+      const lote = Array.isArray(loteResponse.data) ? loteResponse.data[0] : loteResponse.data;
+      if (lote && lote.item_id) {
+      const itemResponse = await apiItem.getItemById(lote.item_id);
+      this.item = itemResponse.data;
+      } else {
+      this.item = { nome: '' };
+      }
     },
 
     open() {
