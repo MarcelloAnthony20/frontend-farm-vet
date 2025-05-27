@@ -1,41 +1,77 @@
 <template>
-  <v-dialog v-model="dialog" max-width="600">
-    <v-skeleton-loader v-if="loading" type="card"></v-skeleton-loader>
-    <v-card v-else>
-      <template v-slot:title>{{ item?.nome || 'Carregando...' }}</template>
-      <template v-slot:text>
-        <p><strong v-if="type !== 'Entrada'">Movimentação ID:</strong><strong v-else>Lote ID:</strong> {{ movement.id }}</p>
+  <v-dialog v-model="dialog" max-width="70%">
+    <v-card>
+      <v-card-title class="headline">
+        {{ movimentacao?.nome || 'Movimentação' }}
+        <v-spacer />
+      </v-card-title>
 
-        <strong>Lote(s):</strong> {{ formattedBatch }}
+              <v-divider />
 
-        <p><strong>Item ID:</strong> {{ movement.item_id }}</p>
+              <v-card-text>
+                <!-- Indicadores visuais de step -->
+                <v-row class="mb-4" justify="center">
+                  <v-col cols="6" class="text-center">
+                    <div @click="activeStep = 1" style="cursor: pointer; display: inline-block;">
+                    <v-icon :color="activeStep === 1 ? 'primary' : 'grey'">mdi-numeric-1-circle</v-icon>
+                    <div :class="activeStep === 1 ? 'text-primary font-weight-bold' : 'text-grey'">Visualizar Movimentação</div>
+                    </div>
+                    </v-col>
+                  <v-col cols="6" class="text-center">
+                    <div @click="activeStep = 2" style="cursor: pointer; display: inline-block;">
+                      <v-icon :color="activeStep === 2 ? 'primary' : 'grey'">mdi-numeric-2-circle</v-icon>
+                      <div :class="activeStep === 2 ? 'text-primary font-weight-bold' : 'text-grey'">Visualizar Lote</div>
+                    </div>
+                  </v-col>
+                </v-row>
 
-        <p v-if="type === 'Entrada'">
-        <strong>Fornecedor:</strong>
-        {{ movement.fornecedor && movement.fornecedor.length > 0
-            ? movement.fornecedor[0].nome + ' { ID: ' + movement.fornecedor[0].fornecedor_id + '}'
-            : 'Não informado' }}
-      </p>
-        <p v-else><strong>Fornecedor(es):</strong> {{ formattedSupplier }}</p>
+                <keep-alive>
+          <div v-show="activeStep === 1">
+            <div class="text-center">
+              <v-skeleton-loader v-if="loading" type="card"></v-skeleton-loader>
+              <div v-else>
+                <v-col cols="8" class="text-left">
+                <p><strong>Codigo Movimentação</strong>: {{ movement.id }}</p>
+                <p v-if="type !== 'Saída'" ><strong>Subtipo Movimentação: </strong> {{ movement.subtipo_movimentacao }}</p>
+                <p v-else><strong>Subtipo Movimentação: </strong>saída</p>
 
-        <p v-if="type === 'Entrada'"><strong>Quantidade depositada:</strong> {{ movement.quantidade }}</p>
-        <p v-else-if="type === 'Perda'"><strong>Quantidade perdida:</strong> {{ movement.quantidade }}</p>
-        <p v-else-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
+                <p v-if="type === 'Entrada'">
+                  <strong>Fornecedor:</strong>
+                  {{ movement.fornecedor && movement.fornecedor.length > 0
+                    ? movement.fornecedor[0].nome + ' { ID: ' + movement.fornecedor[0].fornecedor_id + '}'
+                    : 'Não informado' }}
+                </p>
+                <p v-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
 
-        <p><strong v-if="type !== 'Entrada'">Data:</strong><strong v-else>Data de recebimento:</strong> {{ formattedDate }}</p>
-        <p v-if="type !== 'Entrada'"><strong>Observação:</strong> {{ movement.observacao }}</p>
-      </template>
-      <template v-slot:actions>
-        <v-spacer></v-spacer>
-        <v-btn @click="dialog = false">
-          OK
-        </v-btn>
-      </template>
+                <p>
+                  <strong v-if="type !== 'Entrada'">Data:</strong>
+                  <strong v-else>Data de Movimentação:</strong>
+                  {{ formattedDate }}
+                </p>
+                <p v-if="movement.observacao !== null"><strong>Observação:</strong> {{ movement.observacao }}</p>
+                </v-col>
+              </div>
+            </div>
+          </div>
+        </keep-alive>
+          <keep-alive>
+          <div v-show="activeStep === 2">
+            <MovimentacaoLoteViewer :lote="lotesMovimentados || {}" />
+          </div>
+        </keep-alive>
+      </v-card-text>
+       <v-divider />
+     <v-card-actions class="justify-end">
+        <v-btn v-if="activeStep > 1" variant="text" @click="activeStep--">Voltar</v-btn>
+        <v-btn v-if="activeStep < totalSteps" color="primary" @click="activeStep++">Próximo</v-btn>
+        <v-btn color="primary" @click="fecharDialog">Fechar</v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
+import MovimentacaoLoteViewer from '@/components/forms/MovimentacaoLoteViewer.vue';
 import apiItem from '@/services/apiItem';
 import apiLote from '@/services/apiLote';
 import apiMovement from '@/services/apiMovement';
@@ -45,23 +81,28 @@ export default {
   props: {
     movement: Object,
     supplierList: Object,
-    type: String
+    type: String,
+    MovimentacaoLoteViewer
   },
   data() {
-    return {
-      batchs: [],
-      dialog: false,
-      item: { nome: '' },
-      loading: false,
-      suppliers: new Set(),
-      localSupplierList: []
-    };
-  },
+  return {
+    batchs: [],
+    dialog: false,
+    item: { nome: '' },
+    loading: false,
+    suppliers: new Set(),
+    localSupplierList: [],
+    movedQuantity: null,
+    itens: [],
+    lotesMovimentados: [],
+    dialogLoteViewer: false,
+    loteSelecionado: null,
+    activeStep: 1,    
+    totalSteps: 2,      
+  };
+},
   computed: {
     formattedBatch() {
-      if (this.type === 'Perda' || this.type === 'Vencimento') {
-        return this.lote.numero_lote;
-      }
       return this.batchs.join(', ');
     },
 
@@ -87,6 +128,10 @@ export default {
       return supplierNames.join(', ');
     }
   },
+  abrirLoteViewer(lote) {
+      this.loteSelecionado = lote;
+      this.dialogLoteViewer = true;
+  },
   watch: {
     movement: {
       immediate: true,
@@ -105,17 +150,19 @@ export default {
     async fetchDetailsOut() {
       console.log('Detalhes da movimentação:', this.movement);
       this.loading = true;
-      this.batchs = [];
       this.getItem();
 
-      const batch = JSON.parse(this.movement.log_lotes_movimentacao || '[]').map(b => b.id_lote);
-      this.suppliers = new Set();
-
-      for (let b of batch) {
-        const batchResponse = await apiMovement.getBatchByBatchId(b);
-        this.batchs.push(batchResponse.data.numero_lote);
-      }
+      
       this.loading = false;
+    },
+    fecharDialog() {
+        this.dialog = false;
+        this.activeStep = 1;
+      },
+
+    abrirLoteViewer(lote) {
+      this.loteSelecionado = lote;
+      this.dialogLoteViewer = true;
     },
 
     async fetchDetailsLoss() {
@@ -123,7 +170,6 @@ export default {
       this.loading = true;
       this.getItem();
 
-      this.suppliers = new Set();
       this.suppliers.add(this.movement.fornecedor_id);
       this.loading = false;
     },
@@ -139,12 +185,23 @@ export default {
 
     async getItem() {
       const loteResponse = await apiMovement.getBatchByBatchId(this.movement.id);
-      const lote = Array.isArray(loteResponse.data) ? loteResponse.data[0] : loteResponse.data;
-      if (lote && lote.item_id) {
-      const itemResponse = await apiItem.getItemById(lote.item_id);
-      this.item = itemResponse.data;
+      const dataArray = Array.isArray(loteResponse.data) ? loteResponse.data : [loteResponse.data];
+      this.lotesMovimentados = dataArray.map(data => ({ ...data })); // Cria cópia para não mutar original
+      this.itens = [];
+      if (dataArray.length > 0) {
+      this.movedQuantity = dataArray[0].quantidade;
+      for (let i = 0; i < dataArray.length; i++) {
+        const data = dataArray[i];
+        const itemData = await apiItem.getItemById(data.lote.item_id).then(res => res.data);
+        this.itens.push(itemData);
+        // Salva o nome do item dentro do lote movimentado correspondente
+        this.lotesMovimentados[i].item_nome = itemData.nome;
+      }
+      this.item = this.itens[0];
       } else {
       this.item = { nome: '' };
+      this.movedQuantity = null;
+      this.itens = [];
       }
     },
 
