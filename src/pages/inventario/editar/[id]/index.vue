@@ -98,7 +98,6 @@ export default {
       try {
         this.loading = true;
 
-        console.log('Buscando itemId:', lote.itemId, 'para lote:', lote);
         const item = await apiItem.getItemById(this.id);
         
         if (item) {
