@@ -62,9 +62,17 @@
         <v-btn @click="addMov" color="green" block>
           <v-icon icon="mdi-plus-circle" start></v-icon>
           Adicionar
-        </v-btn></v-col>
+        </v-btn>
+      </v-col>
       <v-col cols="12" md="3" sm="4">
-        <v-btn class="pa-2" color="blue" type="submit" :loading="loading" block>
+        <v-btn
+          class="pa-2"
+          color="blue"
+          type="submit"
+          :loading="loading"
+          :disabled="loading"
+          block
+        >
           Salvar
         </v-btn>
       </v-col>
@@ -78,14 +86,11 @@ import apiMovement from '@/services/apiMovement';
 import apiLote from '@/services/apiLote';
 import apiSector from '@/services/apiSector';
 import CancelBtn from '../CancelBtn.vue';
-import { fi } from 'vuetify/locale';
 
 export default {
-  props: {
-    loading: false
-  },
   data() {
     return {
+      loading: false, // ← local loading control
       animalName: '',
       itemList: [],
       itemNames: [],
@@ -105,8 +110,8 @@ export default {
         v => !!v || 'Este campo é obrigatório',
       ]
     }
-    
   },
+
   methods: {
     outOfStockRule(quantity, limit) {
       return () => {
@@ -178,41 +183,45 @@ export default {
     },
 
     async submitForm() {
+      this.loading = true;
+      if (!this.$refs.form.validate()) {
+        this.loading = false;
+        return;
+      }
+
       const head = this.items[0] || {};
-      
-      console.log('all, data', this.head);
-        const payload = {
-          data: head.outDate,
-          tipo_movimentacao: 'saida',
-          subtipo_movimentacao: 'saida_item',
-          observacao: head.note,
-          nome_animal: head.animalName,
-          setor: head.sectorId,
-          requerimento: head.request,
-          lote: this.items.map(i => ({
-            quantidade: i.quantity,
-            item_id: i.itemId
-          })),
-          ficha_clinica: head.record,
-          requerente: head.requester,
-        };
 
+      const payload = {
+        data: head.outDate,
+        tipo_movimentacao: 'saida',
+        subtipo_movimentacao: 'saida_item',
+        observacao: head.note,
+        nome_animal: head.animalName,
+        setor: head.sectorId,
+        requerimento: head.request,
+        lote: this.items.map(i => ({
+          quantidade: i.quantity,
+          item_id: i.itemId
+        })),
+        ficha_clinica: head.record,
+        requerente: head.requester,
+      };
 
-          try {
-            console.log('Payload:', payload);
-                const res = await apiMovement.addMovement(payload);
-                console.log('res:', res.status);
-                if (res.status === 'success') {
-                  this.$root.$emit('show-snackbar', { message: 'Saidas registradas com sucesso!', color: 'green' });
-                  setTimeout(() => this.$router.go(), 1500);
-                } else {
-                  throw new Error(res.message || 'Erro ao registrar Saidas');
-                }
-              } catch (e) {
-                this.$root.$emit('show-snackbar', { message: e.message, color: 'red' });
-              } 
+      try {
+        const res = await apiMovement.addMovement(payload);
+        if (res.status === 'success') {
+          this.$root.$emit('show-snackbar', { message: 'Saídas registradas com sucesso!', color: 'green' });
+          this.$router.go(); 
+          return;
+        } else {
+          throw new Error(res.message || 'Erro ao registrar Saídas');
+        }
+      } catch (e) {
+        this.$root.$emit('show-snackbar', { message: e.message, color: 'red' });
+      } finally {
+        this.loading = false;
+      }
     },
-
 
     handleInput(event) {
       this.fetchItems(event.target.value);
@@ -225,12 +234,13 @@ export default {
         if (batchNumber) {
           item.batch = batchNumber;
         } else {
-          item.batch = 'Não há lotes ativos do item'
+          item.batch = 'Não há lotes ativos do item';
         }
         item.quantityLimit = limit;
       }
     },
   },
+
   mounted() {
     this.addMov();
     this.fetchItems();
