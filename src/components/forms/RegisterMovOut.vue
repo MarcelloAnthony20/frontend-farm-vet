@@ -2,56 +2,122 @@
   <v-form ref="form" validate-on="blur" @submit.prevent="submitForm">
     <div v-for="(item, index) in items" :key="index">
       <div v-if="index > 0" class="ma-12"></div>
-      <v-autocomplete class="mb-2" v-model="item.name" :items="itemNames" label="Nome do Item" variant="outlined"
-        :no-data-text="'Nenhum item encontrado'" @update:search="updateBatch(item)" @input="handleInput"
-        :rules="requiredRule"></v-autocomplete>
-      <v-autocomplete class="mb-2" v-model="item.type" :items="['Consumo FAMEZ', 'Empréstimo']" label="Tipo de saída"
-        variant="outlined" :rules="requiredRule"></v-autocomplete>
+
+      <v-autocomplete
+        class="mb-2"
+        v-model="item.type"
+        :items="['Consumo FAMEZ', 'Empréstimo']"
+        label="Tipo de saída"
+        variant="outlined"
+        :rules="requiredRule"
+      ></v-autocomplete>
+
       <v-row class="mb-2">
-        <v-col class="pb-0" cols="12" md="6">
-          <v-text-field class="" v-model="item.outDate" label="Data de Saída" variant="outlined" type="date"
-            :rules="requiredRule"></v-text-field>
+        <v-col class="pb-0" cols="12" md="4">
+          <v-text-field
+            class=""
+            v-model="item.outDate"
+            label="Data de Saída"
+            variant="outlined"
+            type="date"
+            :rules="requiredRule"
+          ></v-text-field>
         </v-col>
-        <v-col class="pb-0" cols="12" md="6">
-          <v-text-field class="mb-0" v-model="item.quantity"
+        <v-col class="pb-0" cols="12" md="4">
+          <v-autocomplete
+            v-model="item.sector"
+            :items="sectorNames"
+            label="Setor"
+            variant="outlined"
+            :no-data-text="'Nenhum setor encontrado'"
+            @update:search="item.sectorId = this.sectorList.find(s => s.name === item.sector).id"
+            :rules="requiredRule"
+          ></v-autocomplete>
+        </v-col>
+        <v-col class="pb-0" cols="12" md="4">
+          <v-text-field
+            v-model="item.requester"
+            label="Pessoa Requerente"
+            variant="outlined"
+            :rules="requiredRule"
+          ></v-text-field>
+        </v-col>
+      </v-row>
+
+      <v-row class="mb-2 mt-0">
+        <v-col class="py-0" cols="12" md="6">
+          <v-text-field
+            v-model="item.animalName"
+            label="Nome do Animal"
+            variant="outlined"
+            :rules="requiredRule"
+          ></v-text-field>
+        </v-col>
+        <v-col class="py-0" cols="12" md="6">
+          <v-text-field
+            class="mb-1"
+            v-model="item.record"
+            label="Ficha Clínica"
+            variant="outlined"
+            :rules="requiredRule"
+          ></v-text-field>
+        </v-col>
+      </v-row>
+
+      <v-textarea
+        class="mb-2"
+        v-model="item.note"
+        :rules="maxLengthRule"
+        label="Observação"
+        variant="outlined"
+      ></v-textarea>
+
+      <v-row class="mb-2 mt-0">
+        <v-col class="pb-0" cols="12" md="4">
+          <v-autocomplete
+            class="mb-2"
+            v-model="item.name"
+            :items="itemNames"
+            label="Nome do Item"
+            variant="outlined"
+            :no-data-text="'Nenhum item encontrado'"
+            @update:search="updateBatch(item)"
+            @input="handleInput"
+            :rules="requiredRule"
+          ></v-autocomplete>
+        </v-col>
+        <v-col class="pb-0" cols="12" md="4">
+          <v-text-field
+            class="mb-0"
+            v-model="item.quantity"
             :rules="[...requiredRule, ...numberRule, outOfStockRule(item.quantity, item.quantityLimit)]"
-            label="Quantidade" variant="outlined" @input="updateBatch(item)"></v-text-field>
+            label="Quantidade"
+            variant="outlined"
+            @input="updateBatch(item)"
+          ></v-text-field>
+        </v-col>
+        <v-col class="pb-0" cols="12" md="4">
+          <v-text-field
+            v-model="item.request"
+            label="Requerimento"
+            variant="outlined"
+            :rules="requiredRule"
+          ></v-text-field>
         </v-col>
       </v-row>
       <v-row class="mb-2 mt-0">
-        <v-col class="py-0" cols="12" md="6">
-          <v-textarea class="custom-batch" v-model="item.batch" label="Número do Lote" variant="outlined" rows="1"
-            auto-grow readonly></v-textarea>
-        </v-col>
-        <v-col class="py-0" cols="12" md="6">
-          <v-text-field v-model="item.animalName" label="Nome do Animal" variant="outlined"
-            :rules="requiredRule"></v-text-field>
-        </v-col>
-      </v-row>
-      <v-row class="mb-0 mt-0">
-        <v-col class="mb-2 py-0" cols="12" md="6">
-          <v-autocomplete v-model="item.sector" :items="sectorNames" label="Setor" variant="outlined"
-            :no-data-text="'Nenhum setor encontrado'"
-            @update:search="item.sectorId = this.sectorList.find(s => s.name === item.sector).id"
-            :rules="requiredRule"></v-autocomplete>
-        </v-col>
-        <v-col class="mb-2 py-0" cols="12" md="6">
-          <v-text-field v-model="item.request" label="Requerimento" variant="outlined"
-            :rules="requiredRule"></v-text-field>
+        <v-col class="py-0" cols="12" md="12">
+          <v-textarea
+            class="custom-batch"
+            v-model="item.batch"
+            label="Número do Lote"
+            variant="outlined"
+            rows="1"
+            auto-grow
+            readonly
+          ></v-textarea>
         </v-col>
       </v-row>
-      <v-row class="mb-0 mt-0">
-        <v-col class="mb-1 py-0" cols="12" md="6">
-          <v-text-field class="mb-1" v-model="item.record" label="Ficha Clínica" variant="outlined"
-            :rules="requiredRule"></v-text-field>
-        </v-col>
-        <v-col class="mb-1 py-0" cols="12" md="6">
-          <v-text-field class="mb-1" v-model="item.requester" label="Pessoa Requerente" variant="outlined"
-            :rules="requiredRule"></v-text-field>
-        </v-col>
-      </v-row>
-      <v-textarea class="mb-2" v-model="item.note" :rules="maxLengthRule" label="Observação"
-        variant="outlined"></v-textarea>
     </div>
 
     <v-row justify="space-between">
