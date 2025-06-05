@@ -14,8 +14,8 @@
       </v-col>
 
       <v-col cols="12" sm="6" md="3">
-        <v-btn color="secondary" block @click="this.$router.push('/relatorios/movimentacoes')">
-          Movimentações
+        <v-btn color="secondary" block @click="this.$router.push('/relatorios/entrada')">
+          Movimentação de Entrada 
         </v-btn>
       </v-col>
 
