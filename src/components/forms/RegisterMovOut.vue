@@ -1,4 +1,4 @@
-  <template>
+<template>
     <v-form ref="form" validate-on="blur" @submit.prevent="submitForm">
       <!-- Campos compartilhados -->
       <v-row class="mb-2">
@@ -244,6 +244,7 @@
         };
         this.items.push(newItem);
         this.head = { ...newItem };
+        this.fetchItems(); // <-- Adicione esta linha
       },
 
       async fetchBatch(id, quantity) {
