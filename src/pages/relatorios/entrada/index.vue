@@ -5,7 +5,6 @@
         <v-col cols="6">
           <h2 class="text-h5 font-weight-bold">Histórico de Entradas</h2>
         </v-col>
-  
         <v-col cols="6" class="d-flex justify-end">
           <v-btn class="mr-2 btn-exportar" @click="exportarPDF">
             <img :src="pdfIcon" alt="PDF" class="icon-img" />
@@ -16,10 +15,10 @@
             Exportar Planilha
           </v-btn>
         </v-col>
-    </v-row>
-    
-    <v-row>
+      </v-row>
+  
       <!-- Filtros -->
+      <v-row>
         <v-col cols="12" md="3">
           <v-select
             v-model="filtros.categoria"
@@ -39,8 +38,19 @@
             dense
           />
         </v-col>
-
   
+        <v-col cols="12" md="6">
+          <v-text-field
+            v-model="filtros.nome_item"
+            label="Nome do Item"
+            outlined
+            dense
+          />
+        </v-col>
+  
+      </v-row>
+  
+      <v-row>
         <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
@@ -60,16 +70,23 @@
             dense
           />
         </v-col>
-    </v-row>
 
-    <v-row justify="center">
+        <v-col cols="12" md="6">
+          <v-text-field
+            v-model="filtros.documento_origem"
+            label="Documento de Origem"
+            outlined
+            dense
+          />
+        </v-col>
+      </v-row>
+
+      <v-row justify="center">
         <v-col cols="auto">
-            <div class="d-flex justify-center">
             <v-btn class="mr-2" @click="limparFiltros">Limpar</v-btn>
             <v-btn color="primary" @click="buscar">Buscar</v-btn>
-            </div>
         </v-col>
-    </v-row>
+      </v-row>
 
   
       <!-- Tabela -->
@@ -97,7 +114,7 @@
   </template>
   
   <script setup lang="ts">
-  import { ref, onMounted, computed } from 'vue'
+  import { ref, onMounted } from 'vue'
   import pdfIcon from '@/assets/icon_pdf.png'
   import excelIcon from '@/assets/icon_planilha.png'
   import jsPDF from 'jspdf'
@@ -109,6 +126,7 @@
     quantidade: number
     data_entrada: string
     origem: string
+    documento_origem: string
   }
   
   const entradas = ref<EntradaEstoque[]>([])
@@ -118,7 +136,9 @@
     categoria: '',
     origem: '',
     data_inicio: '',
-    data_fim: ''
+    data_fim: '',
+    nome_item: '',
+    documento_origem: ''
   })
   
   const categorias = ['Humano', 'Veterinário', 'Material']
@@ -128,24 +148,28 @@
     { title: 'Nome do Item', key: 'item_nome' },
     { title: 'Quantidade Entrada', key: 'quantidade' },
     { title: 'Data da Entrada', key: 'data_entrada' },
-    { title: 'Origem da Entrada', key: 'origem' }
+    { title: 'Origem da Entrada', key: 'origem' },
+    { title: 'Documento de Origem', key: 'documento_origem' }
   ]
   
   function carregarEntradas() {
     entradas.value = [
-      { item_nome: 'Vacina X', quantidade: 10, data_entrada: '2025-05-01', origem: 'Compra' },
-      { item_nome: 'Seringa', quantidade: 50, data_entrada: '2025-05-03', origem: 'Doação'}
+      { item_nome: 'Vacina X', quantidade: 10, data_entrada: '2025-05-01', origem: 'compra', documento_origem: 'NF12345' },
+      { item_nome: 'Seringa', quantidade: 50, data_entrada: '2025-05-03', origem: 'empréstimo', documento_origem: 'PROTO456' },
+      { item_nome: 'Luvas', quantidade: 20, data_entrada: '2025-05-04', origem: 'devolução', documento_origem: 'DEV789' }
     ]
     entradasFiltradas.value = [...entradas.value]
   }
   
   function buscar() {
     entradasFiltradas.value = entradas.value.filter(e => {
-      const dentroCategoria = !filtros.value.categoria || e.item_nome.includes(filtros.value.categoria)
+      const dentroCategoria = !filtros.value.categoria || e.item_nome.toLowerCase().includes(filtros.value.categoria.toLowerCase())
       const dentroOrigem = !filtros.value.origem || e.origem === filtros.value.origem
       const dentroDataInicio = !filtros.value.data_inicio || new Date(e.data_entrada) >= new Date(filtros.value.data_inicio)
       const dentroDataFim = !filtros.value.data_fim || new Date(e.data_entrada) <= new Date(filtros.value.data_fim)
-      return dentroCategoria && dentroOrigem && dentroDataInicio && dentroDataFim
+      const contemNomeItem = !filtros.value.nome_item || e.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
+      const contemDocumento = !filtros.value.documento_origem || e.documento_origem.toLowerCase().includes(filtros.value.documento_origem.toLowerCase())
+      return dentroCategoria && dentroOrigem && dentroDataInicio && dentroDataFim && contemNomeItem && contemDocumento
     })
   }
   
@@ -154,7 +178,9 @@
       categoria: '',
       origem: '',
       data_inicio: '',
-      data_fim: ''
+      data_fim: '',
+      nome_item: '',
+      documento_origem: ''
     }
     entradasFiltradas.value = [...entradas.value]
   }
@@ -163,12 +189,13 @@
     const doc = new jsPDF()
     doc.setFontSize(18)
     doc.text('Relatório - Entradas de Estoque', 14, 22)
-    const tableColumn = ['Item', 'Qtd', 'Data', 'Origem']
+    const tableColumn = ['Item', 'Qtd', 'Data', 'Origem', 'Documento']
     const tableRows = entradasFiltradas.value.map(item => [
       item.item_nome,
       item.quantidade,
       new Date(item.data_entrada).toLocaleDateString(),
-      item.origem
+      item.origem,
+      item.documento_origem
     ])
     autoTable(doc, {
       head: [tableColumn],
@@ -183,7 +210,8 @@
       'Item': item.item_nome,
       'Quantidade Entrada': item.quantidade,
       'Data da Entrada': new Date(item.data_entrada).toLocaleDateString(),
-      'Origem da Entrada': item.origem
+      'Origem da Entrada': item.origem,
+      'Documento de Origem': item.documento_origem
     }))
     const worksheet = XLSX.utils.json_to_sheet(data)
     const workbook = XLSX.utils.book_new()
