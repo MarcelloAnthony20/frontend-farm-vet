@@ -1,0 +1,55 @@
+import axios, { AxiosResponse } from 'axios'
+
+const API_URL = 'http://localhost:8000'
+
+export interface ItemEstoque {
+  item_id: number
+  item_nome: string
+  quantidade: number
+  unidade_medida: string
+  valor_unitario: number
+  valor_total: number
+}
+
+export interface SomaPorTipo {
+  material: number
+  farmacologico: number
+  medicamento_vet: number
+}
+
+export interface PosicaoEstoqueData {
+  itens: ItemEstoque[]
+  valor_total_estoque: number
+  soma_por_tipo: SomaPorTipo
+}
+
+export interface ApiResponse<T> {
+  success: boolean
+  data?: T | null
+  message?: string
+}
+
+export default {
+  async getPosicaoEstoque(
+    tipo_item?: 'material' | 'farmacologico' | 'medicamento_vet',
+    unidade?: string
+  ): Promise<ApiResponse<PosicaoEstoqueData>> {
+    try {
+      const params: Record<string, any> = {}
+      if (tipo_item)  params.tipo_item = tipo_item
+      if (unidade)    params.unidade   = unidade
+
+      const resp: AxiosResponse<ApiResponse<PosicaoEstoqueData>> =
+        await axios.get(`${API_URL}/estoque/posicao`, { params })
+
+      if (resp.status === 204) {
+        return { success: true, data: null, message: 'Sem conteúdo' }
+      }
+
+      return resp.data
+    } catch (e: any) {
+      console.error('Erro no getPosicaoEstoque:', e)
+      return { success: false, message: e.message }
+    }
+  }
+}
