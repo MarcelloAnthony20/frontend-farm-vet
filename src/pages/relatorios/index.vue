@@ -20,8 +20,8 @@
       </v-col>
 
       <v-col cols="12" sm="6" md="3">
-        <v-btn color="success" block @click="this.$router.push('/relatorios/perdas')">
-          Perdas
+        <v-btn color="success" block @click="this.$router.push('/relatorios/saida')">
+          Movimentações de Saída
         </v-btn>
       </v-col>
 
