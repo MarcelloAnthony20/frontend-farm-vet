@@ -183,7 +183,9 @@
       data_fim: formatarDataParaApi(filtros.value.data_fim),
       setor_id: filtros.value.setor_id,
       nome_item: filtros.value.nome_item,
-      ficha_clinica: filtros.value.ficha_clinica
+      ficha_clinica: filtros.value.ficha_clinica, 
+      tipo_saida: filtros.value.tipoSaida,   
+      categoria: filtros.value.categoria 
     })
   
     if (success && data) {
