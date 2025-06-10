@@ -51,5 +51,37 @@ export default {
       console.error('Erro no getPosicaoEstoque:', e)
       return { success: false, message: e.message }
     }
+  }, 
+
+  async getRelatorioSaidas(filtros: Record<string, any> = {}): Promise<ApiResponse<any[]>> {
+    try {
+      const params = {
+        tipo: 'saida',
+        data_inicio: filtros.data_inicio,
+        data_fim: filtros.data_fim,
+        tipo_saida: filtros.tipo_saida,
+        setor_id: filtros.setor_id,
+        nome_item: filtros.nome_item,
+        ficha_clinica: filtros.ficha_clinica
+      };
+  
+      const resp: AxiosResponse<ApiResponse<any[]>> =
+        await axios.get(`${API_URL}/relatorio/movimentacao`, { params });
+  
+      if (resp.status === 204) {
+        return { success: true, data: [], message: 'Sem conteúdo' };
+      }
+  
+      if (resp.status >= 400 || resp.data.success === false) {
+        console.error('Resposta de erro da API:', resp.data);
+        return resp.data;
+      }
+  
+      return resp.data;
+    } catch (e: any) {
+      console.error('Erro no getRelatorioSaidas:', e);
+      return { success: false, message: e.message };
+    }
   }
+  
 }

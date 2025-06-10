@@ -20,19 +20,24 @@
       <!-- Filtros -->
       <v-row>
         <v-col cols="12" md="3">
-          <v-select
-            v-model="filtros.categoria"
-            :items="categorias"
-            label="Categoria"
+          <v-autocomplete
+            v-model="filtros.setor"
+            :items="setores"
+            label="Setor de Saída"
             outlined
             dense
+            :no-data-text="'Nenhum setor encontrado'"
+            @update:modelValue="val => {
+              const setorEncontrado = setorList.find(s => s.name === val)
+              filtros.setor_id = setorEncontrado ? setorEncontrado.id : ''
+            }"
           />
         </v-col>
         <v-col cols="12" md="3">
           <v-select
-            v-model="filtros.setor"
-            :items="setores"
-            label="Setor de Saída"
+            v-model="filtros.tipoSaida"
+            :items="tipoSaidas"
+            label="Categoria"
             outlined
             dense
           />
@@ -59,7 +64,7 @@
         <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
-            label="Data Inicial"
+            label="Data Inicial *"
             type="date"
             outlined
             dense
@@ -68,8 +73,17 @@
         <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_fim"
-            label="Data Final"
+            label="Data Final *"
             type="date"
+            outlined
+            dense
+          />
+        </v-col>
+        <v-col cols="12" md="3">
+          <v-select
+            v-model="filtros.categoria"
+            :items="categorias"
+            label="Categoria"
             outlined
             dense
           />
@@ -91,7 +105,7 @@
             :sort-by="[{ key: 'data_saida', order: 'asc' }]"
           >
             <template #item.data_saida="{ item }">
-              {{ new Date(item.data_saida).toLocaleDateString() }}
+              {{ item.data_saida }}
             </template>
             <template #no-data>
               <div class="text-center pa-4">
@@ -111,15 +125,15 @@
   import jsPDF from 'jspdf'
   import autoTable from 'jspdf-autotable'
   import * as XLSX from 'xlsx'
+  import apiRelatorio from '@/services/apiRelatorio'
+  import apiSector from '@/services/apiSector'
   
   interface SaidaEstoque {
     item_nome: string
     quantidade: number
     data_saida: string
     setor: string
-    responsavel: string
     ficha_clinica: string
-    valor_unitario: number
     valor_total: number
   }
   
@@ -127,91 +141,95 @@
   const saidasFiltradas = ref<SaidaEstoque[]>([])
   
   const filtros = ref({
-    categoria: '',
     setor: '',
+    categoria: '',
+    tipoSaida: '',
+    setor_id: '',
     nome_item: '',
     ficha_clinica: '',
     data_inicio: '',
     data_fim: ''
   })
   
+  const setores = ref<string[]>([])
+  const setorList = ref<any[]>([])
+
+  const tipoSaidas = ['Consumo FAMEZ', 'Empréstimo']
   const categorias = ['Humano', 'Veterinário', 'Material']
-  const setores = ['Ambulatório', 'Farmácia', 'Cirurgia']
   
   const headers = [
     { title: 'Nome do Item', key: 'item_nome' },
     { title: 'Quantidade Retirada', key: 'quantidade' },
     { title: 'Data da Saída', key: 'data_saida' },
     { title: 'Setor de Saída', key: 'setor' },
-    { title: 'Responsável', key: 'responsavel' },
     { title: 'Ficha do Animal', key: 'ficha_clinica' },
-    { title: 'Valor Unitário', key: 'valor_unitario' },
     { title: 'Valor da Saída', key: 'valor_total' }
   ]
   
-  function carregarSaidas() {
-    saidas.value = [
-      {
-        item_nome: 'Vacina Y',
-        quantidade: 5,
-        data_saida: '2025-06-01',
-        setor: 'Ambulatório',
-        responsavel: 'Ana',
-        ficha_clinica: 'A123',
-        valor_unitario: 20,
-        valor_total: 100
-      },
-      {
-        item_nome: 'Luvas',
-        quantidade: 30,
-        data_saida: '2025-06-02',
-        setor: 'Cirurgia',
-        responsavel: 'Carlos',
-        ficha_clinica: 'B456',
-        valor_unitario: 2,
-        valor_total: 60
-      }
-    ]
-    saidasFiltradas.value = [...saidas.value]
+  function formatarDataParaApi(data: string): string {
+    if (!data) return ''
+    const [ano, mes, dia] = data.split('-')
+    return `${dia}-${mes}-${ano}`
   }
   
-  function buscar() {
-    saidasFiltradas.value = saidas.value.filter(s => {
-      const categoriaOk = !filtros.value.categoria || s.item_nome.toLowerCase().includes(filtros.value.categoria.toLowerCase())
-      const setorOk = !filtros.value.setor || s.setor === filtros.value.setor
-      const nomeOk = !filtros.value.nome_item || s.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
-      const fichaOk = !filtros.value.ficha_clinica || s.ficha_clinica.toLowerCase().includes(filtros.value.ficha_clinica.toLowerCase())
-      const dataInicioOk = !filtros.value.data_inicio || new Date(s.data_saida) >= new Date(filtros.value.data_inicio)
-      const dataFimOk = !filtros.value.data_fim || new Date(s.data_saida) <= new Date(filtros.value.data_fim)
-      return categoriaOk && setorOk && nomeOk && fichaOk && dataInicioOk && dataFimOk
+  async function buscar() {
+    if (!filtros.value.data_inicio || !filtros.value.data_fim) {
+      alert('Data Inicial e Data Final são obrigatórias para a busca.')
+      return
+    }
+  
+    const { success, data } = await apiRelatorio.getRelatorioSaidas({
+      data_inicio: formatarDataParaApi(filtros.value.data_inicio),
+      data_fim: formatarDataParaApi(filtros.value.data_fim),
+      setor_id: filtros.value.setor_id,
+      nome_item: filtros.value.nome_item,
+      ficha_clinica: filtros.value.ficha_clinica
     })
+  
+    if (success && data) {
+      saidas.value = data.map((item: any) => ({
+        item_nome: item.nome_item,
+        quantidade: item.quantidade_retirada,
+        data_saida: item.data_saida,
+        setor: item.setor,
+        ficha_clinica: item.ficha_clinica,
+        valor_total: item.valor_total ?? 0
+      }))
+  
+      saidasFiltradas.value = [...saidas.value]
+    } else {
+      saidas.value = []
+      saidasFiltradas.value = []
+    }
   }
   
   function limparFiltros() {
     filtros.value = {
-      categoria: '',
-      setor: '',
-      nome_item: '',
-      ficha_clinica: '',
-      data_inicio: '',
-      data_fim: ''
+        setor: '',
+        categoria: '',
+        tipoSaida: '',
+        setor_id: '',
+        nome_item: '',
+        ficha_clinica: '',
+        data_inicio: '',
+        data_fim: ''
     }
-    saidasFiltradas.value = [...saidas.value]
+    saidas.value = []
+    saidasFiltradas.value = []
   }
   
   function exportarPDF() {
+    const dataHoje = new Date().toISOString().split('T')[0] 
     const doc = new jsPDF()
     doc.setFontSize(18)
     doc.text('Relatório - Saídas de Estoque', 14, 22)
-    const tableColumn = ['Item', 'Qtd', 'Data', 'Setor', 'Responsável', 'Ficha', 'V.Unit', 'V.Total']
+    const tableColumn = ['Item', 'Qtd', 'Data', 'Setor', 'Ficha', 'V.Total']
     const tableRows = saidasFiltradas.value.map(item => [
       item.item_nome,
       item.quantidade,
-      new Date(item.data_saida).toLocaleDateString(),
+      item.data_saida,
       item.setor,
-      item.responsavel,
       item.ficha_clinica,
-      item.valor_unitario.toFixed(2),
       item.valor_total.toFixed(2)
     ])
     autoTable(doc, {
@@ -219,27 +237,38 @@
       body: tableRows,
       startY: 30
     })
-    doc.save('relatorio_saidas_estoque.pdf')
+    doc.save(`relatorio_saidas_estoque_${dataHoje}.pdf`)
   }
   
   function exportarPlanilha() {
+    const dataHoje = new Date().toISOString().split('T')[0] 
     const data = saidasFiltradas.value.map(item => ({
       'Item': item.item_nome,
       'Quantidade Retirada': item.quantidade,
-      'Data da Saída': new Date(item.data_saida).toLocaleDateString(),
+      'Data da Saída': item.data_saida,
       'Setor de Saída': item.setor,
-      'Responsável': item.responsavel,
       'Ficha Clínica': item.ficha_clinica,
-      'Valor Unitário': item.valor_unitario,
       'Valor da Saída': item.valor_total
     }))
     const worksheet = XLSX.utils.json_to_sheet(data)
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Saídas')
-    XLSX.writeFile(workbook, 'relatorio_saidas_estoque.xlsx')
+    XLSX.writeFile(workbook, `relatorio_saidas_estoque_${dataHoje}.xlsx`)
   }
   
-  onMounted(() => carregarSaidas())
+  async function fetchSectors() {
+    const res = await apiSector.getSectors()
+    setorList.value = res.map((sector: any) => ({
+      id: sector.codigo,
+      name: sector.nome
+    }))
+    setores.value = setorList.value.map((s: any) => s.name)
+  }
+  
+  onMounted(() => {
+    fetchSectors()
+    buscar()
+  })
   </script>
   
   <style scoped>
