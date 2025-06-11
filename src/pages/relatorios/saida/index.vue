@@ -23,13 +23,14 @@
           <v-autocomplete
             v-model="filtros.setor"
             :items="setores"
+            item-title="nome"
+            item-value="codigo"
             label="Setor de Saída"
             outlined
             dense
             :no-data-text="'Nenhum setor encontrado'"
             @update:modelValue="val => {
-              const setorEncontrado = setorList.find(s => s.name === val)
-              filtros.setor_id = setorEncontrado ? setorEncontrado.id : ''
+              filtros.setor_id = val || ''
             }"
           />
         </v-col>
@@ -37,9 +38,12 @@
           <v-select
             v-model="filtros.tipoSaida"
             :items="tipoSaidas"
-            label="Categoria"
+            label="Tipo de Saída"
             outlined
             dense
+            @update:modelValue="val => {
+              filtros.tipoSaida = val === 'TODOS' ? '' : val
+            }"
           />
         </v-col>
         <v-col cols="12" md="3">
@@ -134,6 +138,7 @@
     data_saida: string
     setor: string
     ficha_clinica: string
+    valor_unitario: number
     valor_total: number
   }
   
@@ -141,7 +146,7 @@
   const saidasFiltradas = ref<SaidaEstoque[]>([])
   
   const filtros = ref({
-    setor: '',
+    setor: '',        
     categoria: '',
     tipoSaida: '',
     setor_id: '',
@@ -151,19 +156,20 @@
     data_fim: ''
   })
   
-  const setores = ref<string[]>([])
+  const setores = ref<any[]>([])
   const setorList = ref<any[]>([])
-
-  const tipoSaidas = ['Consumo FAMEZ', 'Empréstimo']
+  
+  const tipoSaidas = ['TODOS', 'Consumo FAMEZ', 'Empréstimo']
   const categorias = ['Humano', 'Veterinário', 'Material']
   
   const headers = [
     { title: 'Nome do Item', key: 'item_nome' },
+    { title: 'Valor Unitário', key: 'valor_unitario' }, 
     { title: 'Quantidade Retirada', key: 'quantidade' },
     { title: 'Data da Saída', key: 'data_saida' },
     { title: 'Setor de Saída', key: 'setor' },
     { title: 'Ficha do Animal', key: 'ficha_clinica' },
-    { title: 'Valor da Saída', key: 'valor_total' }
+    { title: 'Valor Total de Saída', key: 'valor_total' }
   ]
   
   function formatarDataParaApi(data: string): string {
@@ -184,7 +190,7 @@
       setor_id: filtros.value.setor_id,
       nome_item: filtros.value.nome_item,
       ficha_clinica: filtros.value.ficha_clinica, 
-      tipo_saida: filtros.value.tipoSaida,   
+      tipo_saida: filtros.value.tipoSaida || null, // null se for TODOS
       categoria: filtros.value.categoria 
     })
   
@@ -195,10 +201,16 @@
         data_saida: item.data_saida,
         setor: item.setor,
         ficha_clinica: item.ficha_clinica,
+        valor_unitario: item.valor_unitario,
         valor_total: item.valor_total ?? 0
       }))
   
-      saidasFiltradas.value = [...saidas.value]
+      // ordenação defensiva (garante mesmo se backend não devolver ordenado)
+      saidasFiltradas.value = [...saidas.value].sort((a, b) => {
+        const dateA = a.data_saida.split('-').reverse().join('-')
+        const dateB = b.data_saida.split('-').reverse().join('-')
+        return dateA.localeCompare(dateB)
+      })
     } else {
       saidas.value = []
       saidasFiltradas.value = []
@@ -207,14 +219,14 @@
   
   function limparFiltros() {
     filtros.value = {
-        setor: '',
-        categoria: '',
-        tipoSaida: '',
-        setor_id: '',
-        nome_item: '',
-        ficha_clinica: '',
-        data_inicio: '',
-        data_fim: ''
+      setor: '',
+      categoria: '',
+      tipoSaida: '',
+      setor_id: '',
+      nome_item: '',
+      ficha_clinica: '',
+      data_inicio: '',
+      data_fim: ''
     }
     saidas.value = []
     saidasFiltradas.value = []
@@ -225,9 +237,10 @@
     const doc = new jsPDF()
     doc.setFontSize(18)
     doc.text('Relatório - Saídas de Estoque', 14, 22)
-    const tableColumn = ['Item', 'Qtd', 'Data', 'Setor', 'Ficha', 'V.Total']
+    const tableColumn = ['Item', 'V.Unitário', 'Qtd', 'Data', 'Setor', 'Ficha', 'V.Total']
     const tableRows = saidasFiltradas.value.map(item => [
       item.item_nome,
+      item.valor_unitario?.toFixed(2) ?? '',
       item.quantidade,
       item.data_saida,
       item.setor,
@@ -246,11 +259,12 @@
     const dataHoje = new Date().toISOString().split('T')[0] 
     const data = saidasFiltradas.value.map(item => ({
       'Item': item.item_nome,
+      'Valor Unitário': item.valor_unitario,
       'Quantidade Retirada': item.quantidade,
       'Data da Saída': item.data_saida,
       'Setor de Saída': item.setor,
       'Ficha Clínica': item.ficha_clinica,
-      'Valor da Saída': item.valor_total
+      'Valor Total de Saída': item.valor_total
     }))
     const worksheet = XLSX.utils.json_to_sheet(data)
     const workbook = XLSX.utils.book_new()
@@ -261,10 +275,10 @@
   async function fetchSectors() {
     const res = await apiSector.getSectors()
     setorList.value = res.map((sector: any) => ({
-      id: sector.codigo,
-      name: sector.nome
+      codigo: sector.codigo,
+      nome: sector.nome
     }))
-    setores.value = setorList.value.map((s: any) => s.name)
+    setores.value = setorList.value
   }
   
   onMounted(() => {
