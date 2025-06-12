@@ -19,6 +19,7 @@ declare module 'vue' {
     MovementDetails: typeof import('./src/components/dialogs/MovementDetails.vue')['default']
     MovementHelper: typeof import('./src/components/dialogs/MovementHelper.vue')['default']
     MovimentacaoLoteViewer: typeof import('./src/components/forms/MovimentacaoLoteViewer.vue')['default']
+    MovimentacaoStepper: typeof import('./src/components/forms/MovimentacaoStepper.vue')['default']
     RegisterMovDue: typeof import('./src/components/forms/RegisterMovDue.vue')['default']
     RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
     RegisterMovLoss: typeof import('./src/components/forms/RegisterMovLoss.vue')['default']

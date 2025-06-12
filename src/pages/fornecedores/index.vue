@@ -40,18 +40,17 @@
               </thead>
               <tbody>
                 <tr v-for="(supplier, index) in pageSuppliers" :key="supplier.id" :data-cy="'supplier-row-' + supplier.id" class="text-center">
-  <td>{{ supplier.fornecedor_id }}</td>
-  <td>{{ supplier.nome }}</td>
-  <td>{{ supplier.telefone }}</td>
-  <td>{{ supplier.cnpj }}</td>
-  <td>{{ supplier.email }}</td>
-  <td>
-    <div class="d-flex justify-center">
-      <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
-    </div>
-  </td>
-</tr>
-
+                  <td>{{ supplier.fornecedor_id }}</td>
+                  <td>{{ supplier.nome }}</td>
+                  <td>{{ supplier.telefone }}</td>
+                  <td>{{ supplier.cnpj }}</td>
+                  <td>{{ supplier.email }}</td>
+                  <td>
+                    <div class="d-flex justify-center">
+                      <v-btn icon="mdi-pencil-box" variant="text"></v-btn>
+                    </div>
+                  </td>
+                </tr>
               </tbody>
             </v-table>
             <p v-else-if="errorMessage" class="mt-4 text-center text-body-1">Um erro ocorreu no sistema, tente novamente
@@ -93,12 +92,10 @@ export default {
         cnpj: '',
         email: '',
       },
-
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: '',
       errorMessage: false,
-
       suppliers: [],
       pageSuppliers: [],
       page: 1,
@@ -115,37 +112,47 @@ export default {
 
     async addSupplier(supplier) {
       this.loading = true;
-
-      const res = await apiSupplier.addSupplier(supplier)
-      if (res && res.success == true) {
-        this.dialog = false;
-        this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
-        this.snackMessage = 'Fornecedor adicionado com sucesso!';
-        this.snackbarSuccess = true;
-      } else {
-        this.snackMessage = '';
-        for (const field in res.errors) {
-          if (res.errors.hasOwnProperty(field)) {
-            const fieldErrors = res.errors[field];
-            for (const errorKey in fieldErrors) {
-              if (fieldErrors.hasOwnProperty(errorKey)) {
-                this.snackMessage = fieldErrors[errorKey];
+      try {
+        const res = await apiSupplier.addSupplier(supplier);
+        if (res && res.success === true) {
+          this.dialog = false;
+          this.newSupplier = { name: '', phone: '', email: '', cnpj: '' };
+          this.snackMessage = 'Fornecedor adicionado com sucesso!';
+          this.snackbarSuccess = true;
+          this.page = 1;
+          await this.loadData(this.query, this.page, 1);
+        } else {
+          this.snackMessage = '';
+          if (res && res.errors) {
+            for (const field in res.errors) {
+              if (res.errors.hasOwnProperty(field)) {
+                const fieldErrors = res.errors[field];
+                for (const errorKey in fieldErrors) {
+                  if (fieldErrors.hasOwnProperty(errorKey)) {
+                    this.snackMessage += `${fieldErrors[errorKey]} `;
+                  }
+                }
               }
             }
           }
+          this.snackMessage = this.snackMessage || 'Erro ao adicionar o fornecedor.';
+          this.snackbarError = true;
         }
-        this.snackMessage ? null : this.snackMessage = 'Erro ao adicionar o fornecedor.';
+      } catch (error) {
+        console.error('Error adding supplier:', error);
+        this.snackMessage = 'Ocorreu um erro inesperado ao adicionar o fornecedor.';
         this.snackbarError = true;
+      } finally {
+        this.loading = false;
       }
-      this.loading = false;
     },
 
     async loadData(query, page, isSearch) {
-      const apiPage = Math.ceil(page / 6);
-      if (this.apiPage != apiPage || isSearch) {
+      const apiPage = Math.ceil(page / 10);
+      const newMaxPage = Math.ceil((this.suppliers.length + 1) / 10);
+      if (this.apiPage !== apiPage || isSearch || this.suppliers.length === 0) {
         this.errorMessage = false;
         this.loading = true;
-
         try {
           const res = await apiSupplier.searchSupplier(query, apiPage);
           this.apiPage = apiPage;
@@ -153,14 +160,15 @@ export default {
           this.maxPage = Math.ceil(res.pagination.total_fornecedor / 10);
         } catch (error) {
           this.errorMessage = true;
+          console.error('Error loading data:', error);
           this.loading = false;
         }
         this.loading = false;
       }
       this.page = page;
-
-      const startIdx = ((page - 1) % 6) * 10;
-      this.pageSuppliers = this.suppliers.slice(startIdx, startIdx + 10);
+      const itemsPerPage = 10;
+      const startIdx = ((page - 1) % (this.maxPage > 0 ? this.maxPage : 1)) * itemsPerPage;
+      this.pageSuppliers = this.suppliers.slice(startIdx, startIdx + itemsPerPage);
     },
 
     pageChange(page) {
@@ -168,7 +176,7 @@ export default {
     },
   },
   mounted() {
-    this.loadData(this.query, this.page);
+    this.loadData(this.query, this.page, 0);
   }
 }
 </script>
