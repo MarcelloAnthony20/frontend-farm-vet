@@ -17,6 +17,8 @@
     "roboto-fontface": "*",
     "vue": "^3.4.31",
     "vuetify": "^3.6.11",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

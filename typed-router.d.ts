@@ -26,7 +26,9 @@ declare module 'vue-router/auto-routes' {
     '/movimentacao/': RouteRecordInfo<'/movimentacao/', '/movimentacao', Record<never, never>, Record<never, never>>,
     '/movimentacao/adicionar/': RouteRecordInfo<'/movimentacao/adicionar/', '/movimentacao/adicionar', Record<never, never>, Record<never, never>>,
     '/relatorios/': RouteRecordInfo<'/relatorios/', '/relatorios', Record<never, never>, Record<never, never>>,
+    '/relatorios/entrada/': RouteRecordInfo<'/relatorios/entrada/', '/relatorios/entrada', Record<never, never>, Record<never, never>>,
     '/relatorios/estoque/': RouteRecordInfo<'/relatorios/estoque/', '/relatorios/estoque', Record<never, never>, Record<never, never>>,
+    '/relatorios/saida/': RouteRecordInfo<'/relatorios/saida/', '/relatorios/saida', Record<never, never>, Record<never, never>>,
     '/setores/': RouteRecordInfo<'/setores/', '/setores', Record<never, never>, Record<never, never>>,
   }
 }
