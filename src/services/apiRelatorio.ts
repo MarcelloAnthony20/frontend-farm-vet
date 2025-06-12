@@ -53,6 +53,36 @@ export default {
     }
   }, 
 
+  async getRelatorioEntradas(filtros: Record<string, any> = {}): Promise<ApiResponse<any[]>> {
+    try {
+      const params = {
+        tipo: 'entrada',
+        data_inicio: filtros.data_inicio,
+        data_fim: filtros.data_fim,
+        subtipo: filtros.origem,
+        categoria: filtros.categoria,
+        nome_item: filtros.nome_item,
+      };
+  
+      const resp: AxiosResponse<ApiResponse<any[]>> =
+        await axios.get(`${API_URL}/relatorio/movimentacao`, { params });
+  
+      if (resp.status === 204) {
+        return { success: true, data: [], message: 'Sem conteúdo' };
+      }
+  
+      return resp.data;
+    } catch (e: any) {
+      if (e.response) {
+        console.error('Resposta de erro da API:', e.response.data);
+        return e.response.data;
+      } else {
+        console.error('Erro no getRelatorioEntradas (sem response):', e);
+        return { success: false, message: e.message };
+      }
+    }
+  }, 
+
   async getRelatorioSaidas(filtros: Record<string, any> = {}): Promise<ApiResponse<any[]>> {
     try {
       const params = {
@@ -83,5 +113,6 @@ export default {
       return { success: false, message: e.message };
     }
   }
+  
   
 }

@@ -21,7 +21,7 @@
 
       <v-col cols="12" sm="6" md="3">
         <v-btn color="success" block @click="this.$router.push('/relatorios/saida')">
-          Movimentação de Saída
+          Movimentações de Saída
         </v-btn>
       </v-col>
 

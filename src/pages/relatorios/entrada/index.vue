@@ -47,30 +47,33 @@
             dense
           />
         </v-col>
-  
       </v-row>
   
       <v-row>
         <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
-            label="Data Inicial"
+            label="Data Inicial *"
             type="date"
             outlined
             dense
+            :error="erros.data_inicio"
+            :error-messages="erros.data_inicio ? 'Campo obrigatório' : ''"
           />
         </v-col>
   
         <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_fim"
-            label="Data Final"
+            label="Data Final *"
             type="date"
             outlined
             dense
+            :error="erros.data_fim"
+            :error-messages="erros.data_fim ? 'Campo obrigatório' : ''"
           />
         </v-col>
-
+  
         <v-col cols="12" md="6">
           <v-text-field
             v-model="filtros.documento_origem"
@@ -80,14 +83,13 @@
           />
         </v-col>
       </v-row>
-
+  
       <v-row justify="center">
         <v-col cols="auto">
-            <v-btn class="mr-2" @click="limparFiltros">Limpar</v-btn>
-            <v-btn color="primary" @click="buscar">Buscar</v-btn>
+          <v-btn class="mr-2" @click="limparFiltros">Limpar</v-btn>
+          <v-btn color="primary" @click="buscar">Buscar</v-btn>
         </v-col>
       </v-row>
-
   
       <!-- Tabela -->
       <v-row>
@@ -100,7 +102,7 @@
             :sort-by="[{ key: 'data_entrada', order: 'asc' }]"
           >
             <template #item.data_entrada="{ item }">
-              {{ new Date(item.data_entrada).toLocaleDateString() }}
+              {{ item.data_entrada }}
             </template>
             <template #no-data>
               <div class="text-center pa-4">
@@ -114,12 +116,13 @@
   </template>
   
   <script setup lang="ts">
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted, watch } from 'vue'
   import pdfIcon from '@/assets/icon_pdf.png'
   import excelIcon from '@/assets/icon_planilha.png'
   import jsPDF from 'jspdf'
   import autoTable from 'jspdf-autotable'
   import * as XLSX from 'xlsx'
+  import apiRelatorio from '@/services/apiRelatorio'
   
   interface EntradaEstoque {
     item_nome: string
@@ -127,6 +130,8 @@
     data_entrada: string
     origem: string
     documento_origem: string
+    validade: string
+    lote: string
   }
   
   const entradas = ref<EntradaEstoque[]>([])
@@ -141,36 +146,69 @@
     documento_origem: ''
   })
   
-  const categorias = ['Humano', 'Veterinário', 'Material']
-  const origens = ['compra', 'empréstimo', 'devolução']
+  const erros = ref({
+    data_inicio: false,
+    data_fim: false
+  })
+  
+  const categorias = ['Material', 'Farmacológico', 'Medicamento Veterinário']
+  const origens = ['compra', 'devolucao', 'emprestimo']
   
   const headers = [
     { title: 'Nome do Item', key: 'item_nome' },
     { title: 'Quantidade Entrada', key: 'quantidade' },
+    { title: 'Lote Correspondente', key: 'lote' },
     { title: 'Data da Entrada', key: 'data_entrada' },
+    { title: 'Vencimento', key: 'validade' },
     { title: 'Origem da Entrada', key: 'origem' },
     { title: 'Documento de Origem', key: 'documento_origem' }
   ]
   
-  function carregarEntradas() {
-    entradas.value = [
-      { item_nome: 'Vacina X', quantidade: 10, data_entrada: '2025-05-01', origem: 'compra', documento_origem: 'NF12345' },
-      { item_nome: 'Seringa', quantidade: 50, data_entrada: '2025-05-03', origem: 'empréstimo', documento_origem: 'PROTO456' },
-      { item_nome: 'Luvas', quantidade: 20, data_entrada: '2025-05-04', origem: 'devolução', documento_origem: 'DEV789' }
-    ]
-    entradasFiltradas.value = [...entradas.value]
-  }
+  async function buscar() {
+    // Validação campos obrigatórios
+    erros.value.data_inicio = !filtros.value.data_inicio
+    erros.value.data_fim = !filtros.value.data_fim
   
-  function buscar() {
-    entradasFiltradas.value = entradas.value.filter(e => {
-      const dentroCategoria = !filtros.value.categoria || e.item_nome.toLowerCase().includes(filtros.value.categoria.toLowerCase())
-      const dentroOrigem = !filtros.value.origem || e.origem === filtros.value.origem
-      const dentroDataInicio = !filtros.value.data_inicio || new Date(e.data_entrada) >= new Date(filtros.value.data_inicio)
-      const dentroDataFim = !filtros.value.data_fim || new Date(e.data_entrada) <= new Date(filtros.value.data_fim)
-      const contemNomeItem = !filtros.value.nome_item || e.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
-      const contemDocumento = !filtros.value.documento_origem || e.documento_origem.toLowerCase().includes(filtros.value.documento_origem.toLowerCase())
-      return dentroCategoria && dentroOrigem && dentroDataInicio && dentroDataFim && contemNomeItem && contemDocumento
+    if (erros.value.data_inicio || erros.value.data_fim) {
+      return
+    }
+  
+    let tipo_item: 'material' | 'farmacologico' | 'medicamento_vet' | undefined
+    switch (filtros.value.categoria) {
+      case 'Material': tipo_item = 'material'; break
+      case 'Farmacológico': tipo_item = 'farmacologico'; break
+      case 'Medicamento Veterinário': tipo_item = 'medicamento_vet'; break
+      default: tipo_item = undefined
+    }
+  
+    const { success, data } = await apiRelatorio.getRelatorioEntradas({
+      data_inicio: formatarDataParaApi(filtros.value.data_inicio),
+      data_fim: formatarDataParaApi(filtros.value.data_fim),
+      subtipo: filtros.value.origem,
+      categoria: tipo_item,
+      nome_item: filtros.value.nome_item
     })
+  
+    if (success && data) {
+      entradas.value = data.map((item: any) => ({
+        item_nome: item.nome_item,
+        quantidade: item.quantidade_entrada,
+        data_entrada: item.data_entrada,
+        origem: item.tipo_entrada,
+        validade: item.validade,
+        lote: item.lote,
+        documento_origem: item.documento_origem
+      }))
+  
+      entradasFiltradas.value = entradas.value.filter(e => {
+        const contemDocumento = !filtros.value.documento_origem ||
+          e.documento_origem.toLowerCase().includes(filtros.value.documento_origem.toLowerCase())
+        return contemDocumento
+      })
+    } else {
+      entradas.value = []
+      entradasFiltradas.value = []
+    }
   }
   
   function limparFiltros() {
@@ -182,18 +220,24 @@
       nome_item: '',
       documento_origem: ''
     }
-    entradasFiltradas.value = [...entradas.value]
+    entradas.value = []
+    entradasFiltradas.value = []
+    erros.value.data_inicio = false
+    erros.value.data_fim = false
   }
   
   function exportarPDF() {
+    const dataHoje = new Date().toISOString().split('T')[0]
     const doc = new jsPDF()
     doc.setFontSize(18)
     doc.text('Relatório - Entradas de Estoque', 14, 22)
-    const tableColumn = ['Item', 'Qtd', 'Data', 'Origem', 'Documento']
+    const tableColumn = ['Item', 'Qtd', 'Lote', 'Data', 'Vencimento', 'Origem', 'Documento']
     const tableRows = entradasFiltradas.value.map(item => [
       item.item_nome,
       item.quantidade,
-      new Date(item.data_entrada).toLocaleDateString(),
+      item.lote,
+      item.data_entrada,
+      item.validade,
       item.origem,
       item.documento_origem
     ])
@@ -202,24 +246,42 @@
       body: tableRows,
       startY: 30
     })
-    doc.save('relatorio_entradas_estoque.pdf')
+    doc.save(`relatorio_entradas_estoque_${dataHoje}.pdf`)
   }
   
   function exportarPlanilha() {
+    const dataHoje = new Date().toISOString().split('T')[0]
     const data = entradasFiltradas.value.map(item => ({
       'Item': item.item_nome,
       'Quantidade Entrada': item.quantidade,
-      'Data da Entrada': new Date(item.data_entrada).toLocaleDateString(),
+      'Lote Correspondente': item.lote,
+      'Data da Entrada': item.data_entrada,
+      'Vencimento': item.validade,
       'Origem da Entrada': item.origem,
       'Documento de Origem': item.documento_origem
     }))
     const worksheet = XLSX.utils.json_to_sheet(data)
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Entradas')
-    XLSX.writeFile(workbook, 'relatorio_entradas_estoque.xlsx')
+    XLSX.writeFile(workbook, `relatorio_entradas_estoque_${dataHoje}.xlsx`)
   }
   
-  onMounted(() => carregarEntradas())
+  function formatarDataParaApi(data: string): string {
+    if (!data) return ''
+    const [ano, mes, dia] = data.split('-')
+    return `${dia}-${mes}-${ano}`
+  }
+  
+  // watch para limpar erros automaticamente
+  watch(() => filtros.value.data_inicio, (newVal) => {
+    if (newVal) erros.value.data_inicio = false
+  })
+  
+  watch(() => filtros.value.data_fim, (newVal) => {
+    if (newVal) erros.value.data_fim = false
+  })
+  
+  onMounted(() => buscar())
   </script>
   
   <style scoped>
