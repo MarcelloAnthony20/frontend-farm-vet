@@ -284,12 +284,11 @@
       async submitForm() {
         this.loading = true;
         const isValid = await this.$refs.form.validate();
-        if (!isValid.valid) { // Access the 'valid' property of the validation result
+        if (!isValid.valid) {
           this.loading = false;
           return;
         }
 
-        // Ensure setorId is up-to-date right before submitting
         this.updateSetorId(this.items[0]);
 
         const head = this.items[0] || {};
@@ -299,7 +298,7 @@
           subtipo_movimentacao: 'saida_item',
           observacao: head.note,
           nome_animal: head.animalName,
-          setor: head.setorId, // This is the crucial part that needs to be correctly populated
+          setor: head.setorId,
           requerimento: head.request,
           lote: this.items.map(i => ({
             quantidade: i.quantity,
@@ -309,19 +308,9 @@
           requerente: head.requester,
         };
 
-        try {
-          const res = await apiMovement.addMovement(payload);
-          if (res.status === 'success') {
-            this.$root.$emit('show-snackbar', { message: 'Saídas registradas com sucesso!', color: 'green' });
-            this.$router.go();
-          } else {
-            throw new Error(res.message || 'Erro ao registrar Saídas');
-          }
-        } catch (e) {
-          this.$root.$emit('show-snackbar', { message: e.message, color: 'red' });
-        } finally {
-          this.loading = false;
-        }
+        // Emite o evento para o componente pai tratar o submit e o snackbar
+        this.$emit('submitForm', payload);
+        this.loading = false;
       },
 
       async updateBatch(item) {
