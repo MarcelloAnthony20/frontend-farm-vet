@@ -176,23 +176,21 @@ export default {
 
             if (valid && loteId) {
                 this.loading = true;
-
                 const payload = {
-                tipo_movimentacao: "saida",
-                subtipo_movimentacao: "vencimento",
-                data: this.outDate,
-                observacao: this.observation,
-                lote: [
-                    {
-                        lote_id: loteId
-                    }
-                ]
+                    tipo_movimentacao: "saida",
+                    subtipo_movimentacao: "vencimento",
+                    data: this.outDate,
+                    observacao: this.observation,
+                    lote: [
+                        {
+                            lote_id: loteId
+                        }
+                    ]
                 };
-
-                console.log("Payload de vencimento:", payload);
                 this.$emit('submitForm', payload);
                 this.loading = false;
             } else {
+                this.loading = false;
                 console.warn('Erro na validação do formulário ou lote não selecionado.');
             }
       }

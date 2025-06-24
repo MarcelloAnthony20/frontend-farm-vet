@@ -194,27 +194,16 @@
           }))
         };
 
-        try {
-                const res = await apiMovement.addMovement(payload);
-                if (res.status === 'success') {
-                  this.$root.$emit('show-snackbar', { message: 'Perdas registradas com sucesso!', color: 'green' });
-                  setTimeout(() => this.$router.go(), 1500);
-                } else {
-                  throw new Error(res.message || 'Erro ao registrar perdas');
-                }
-              } catch (e) {
-                this.$root.$emit('show-snackbar', { message: e.message, color: 'red' });
-              } finally {
-                this.loading = false;
-              }
-            }
-          },
-          mounted() {
-            this.fetchItems('');
-          }
-        };
+        // Emite o evento para o componente pai tratar o submit e o snackbar
+        this.$emit('submitForm', payload);
+        this.loading = false;
+      },
+    },
+    mounted() {
+      this.fetchItems('');
+    }
+  };
 
   
         
   </script>
-  
