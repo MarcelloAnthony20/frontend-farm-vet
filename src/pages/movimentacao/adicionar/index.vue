@@ -67,6 +67,19 @@ export default {
       tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"],
     };
   },
+  mounted() {
+    // Mapeia o valor do query param para o label do select
+    const map = {
+      entrada: "Entrada",
+      saida: "Saída",
+      vencimento: "Vencimento",
+      perda: "Perda"
+    };
+    const tipo = this.$route.query.tipo;
+    if (tipo && map[tipo.toLowerCase()]) {
+      this.tipoMovimentacao = map[tipo.toLowerCase()];
+    }
+  },
   methods: {
     async movementSubmit(movimentacaoData) {
       try {
