@@ -48,5 +48,12 @@ export default {
         throw new Error('Erro ao criar setor: ' + error.message);
       }
     }
-
+    ,
+    async deleteSector(id: string): Promise<void> {
+      try {
+        await axios.delete(`${API_URL}/setor/delete/${id}`);
+      } catch (error: any) {
+        throw new Error('Erro ao deletar setor: ' + error.message);
+      }
+    }
 }

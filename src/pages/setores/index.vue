@@ -182,7 +182,17 @@ export default {
         this.snackbarError = true;
       }
     },
-
+    async removerSetor(id) {
+      try {
+        await apiSector.deleteSector(id);
+        this.snackMessage = 'Setor removido com sucesso!';
+        this.snackbarSuccess = true;
+        await this.loadSetores(this.search, this.page, true);
+      } catch (error) {
+        this.snackMessage = 'Erro ao remover setor.';
+        this.snackbarError = true;
+      }
+    },
   },
     watch: {
     search: debounce(function () {
