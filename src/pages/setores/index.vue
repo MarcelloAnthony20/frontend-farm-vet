@@ -4,7 +4,11 @@
       <v-container>
         <v-row justify="center">
           <v-col cols="12" sm="8" md="6" align-self="center">
-            <v-text-field v-model="search" label="Pesquisar" hide-details></v-text-field>
+            <v-text-field
+              v-model="search"
+              label="Pesquisar"
+              hide-details
+            />
           </v-col>
           <v-col cols="12" sm="4" md="3" align-self="center">
             <v-btn class="text-none" @click="openForm" color="green" text="Adicionar Setor" variant="flat"
@@ -23,11 +27,22 @@
           <tr v-for="setor in setores" :key="setor.id" class="text-center">
             <td>{{ setor.codigo }}</td>
             <td>{{ setor.nome }}</td>
+         
           </tr>
         </tbody>
       </v-table>
+      <v-col v-if="items && items.length !== 0" cols="12">
+            <v-pagination
+              v-model="page"
+              active-color="blue"
+              :length="maxPage"
+              @update:model-value="onPageChange"
+            />
+          </v-col>
     </v-col>
   </v-row>
+
+
 
   <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
     {{ snackMessage }}
@@ -40,6 +55,14 @@
 <script>
 import apiSector from '@/services/apiSector';
 
+function debounce(fn, delay) {
+  let timeout;
+  return function (...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
 export default {
   data() {
     return {
@@ -47,9 +70,16 @@ export default {
       loading: false,
       search: '',
       setores: [],
+      items: [],
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: '',
+      totalPages: 1,
+      page: 1,
+      dialog: false,
+      novoSetor: { codigo: '', nome: '' },
+      btnSize: Math.max(32, Math.min(32, window.innerWidth / 40)),
+      iconSize:  Math.max(12, Math.min(20, window.innerWidth / 40))
     };
   },
   created() {
@@ -57,18 +87,85 @@ export default {
   },
   methods: {
     openForm() {
+      this.novoSetor = { codigo: '', nome: '' };
       this.dialog = true;
     },
-    async loadSetores() {
+    async salvarSetor() {
       try {
-        const response = await apiSector.getSectors();
-        this.setores = response;
+      await apiSector.createSector(this.novoSetor);
+      this.dialog = false;
+      await this.loadSetores(this.search, this.page, true);
+      this.snackMessage = 'Setor adicionado com sucesso!';
+      this.snackbarSuccess = true;
       } catch (error) {
-        console.error('Erro na requisição para carregar setores:', error);
-        this.snackMessage = 'Erro ao conectar com o servidor.';
+      this.snackMessage = 'Erro ao adicionar setor.';
+      this.snackbarError = true;
+      }
+    },
+    async loadSetores(query = '', page = 1, isSearch = false) {
+      const apiPage = Math.ceil(page / 6);
+      if (this.apiPage !== apiPage || isSearch) {
+        this.errorMessage = false;
+        this.loading = true;
+        let res;
+        if (query) {
+          res = await apiSector.searchSectors({ query, page: apiPage, limit: 60 });
+        } else {
+          res = await apiSector.searchSectors({ page: apiPage, limit: 60 });
+        }
+        if (res.error) {
+          this.errorMessage = true;
+          this.setores = [];
+          this.maxPage = 1;
+          this.totalPages = 1;
+        } else {
+          this.apiPage = apiPage;
+          this.items = res.data;
+          const total = res.pagination?.total_itens || res.data.length;
+          this.maxPage = Math.ceil(total / 10);
+          this.totalPages = this.maxPage;
+        }
+        this.loading = false;
+      }
+      this.page = page;
+      const startIdx = ((page - 1) % 6) * 10;
+      this.setores = this.items.slice(startIdx, startIdx + 10).map((item, idx) => ({
+        id: startIdx + idx,
+        codigo: item.codigo,
+        nome: item.nome
+      }));
+    },
+      onPageChange(page) {
+    this.loadSetores(this.search, page);
+  },
+    async onSearch(page = 1) {
+      if (!this.search.trim()) {
+        await this.loadSetores(page);
+        return;
+      }
+      try {
+        const response = await apiSector.searchSectors({
+          query: this.search,
+          page: String(page),
+          limit: '60'
+        });
+        this.setores = response.data;
+        this.totalPages = response.totalPages || 1;
+        this.page = page;
+        // Atualiza a listagem após buscar
+        await this.loadSetores(this.search, this.page, true);
+      } catch (error) {
+        console.error('Erro na requisição de busca:', error);
+        this.snackMessage = 'Erro ao buscar setores.';
         this.snackbarError = true;
       }
-    }
-  }
+    },
+
+  },
+    watch: {
+    search: debounce(function () {
+      this.loadSetores(this.search, 1, true);
+    }, 250)
+  },
 };
 </script>

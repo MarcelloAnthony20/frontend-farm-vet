@@ -20,4 +20,21 @@ export default {
       throw new Error('Erro ao buscar setores: ' + error.message);
     }
   }
+  ,
+    async searchSectors(filters: { query?: string; page?: string; limit?: string }): Promise<SectorData[]> {
+      try {
+      const params: any = {};
+      if (filters.query) params.query = filters.query;
+      if (filters.page) params.page = filters.page;
+      if (filters.limit) params.limit = filters.limit;
+
+      const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(
+        `${API_URL}/setor/search`,
+        { params }
+      );
+      return response.data.data;
+      } catch (error: any) {
+      throw new Error('Erro ao buscar setores: ' + error.message);
+      }
+    }
 }
