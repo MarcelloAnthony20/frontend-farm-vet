@@ -36,5 +36,17 @@ export default {
       } catch (error: any) {
       throw new Error('Erro ao buscar setores: ' + error.message);
       }
+    },
+    async createSector(sector: { codigo: string; nome: string }): Promise<SectorData> {
+      try {
+        const response: AxiosResponse<ApiResponse<SectorData>> = await axios.post(
+          `${API_URL}/setor/add`,
+          sector
+        );
+        return response.data.data;
+      } catch (error: any) {
+        throw new Error('Erro ao criar setor: ' + error.message);
+      }
     }
+
 }
