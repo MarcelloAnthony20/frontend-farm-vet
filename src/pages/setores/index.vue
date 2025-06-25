@@ -27,7 +27,14 @@
           <tr v-for="setor in setores" :key="setor.id" class="text-center">
             <td>{{ setor.codigo }}</td>
             <td>{{ setor.nome }}</td>
-         
+            <td>
+              <v-btn :size="btnSize" icon color="blue" @click="editarSetor(setor)">
+                <v-icon :size="iconSize">mdi-eye</v-icon>
+              </v-btn>
+                <v-btn :size="btnSize" icon color="red" @click="removerSetor(setor.codigo)">
+                <v-icon :size="iconSize">mdi-delete</v-icon>
+                </v-btn>
+            </td>
           </tr>
         </tbody>
       </v-table>
@@ -42,7 +49,22 @@
     </v-col>
   </v-row>
 
-
+  <v-dialog v-model="dialog" max-width="500">
+    <v-card>
+      <v-card-title>
+        <span class="text-h6">Adicionar Setor</span>
+      </v-card-title>
+      <v-card-text>
+        <v-text-field v-model="novoSetor.codigo" label="Código" />
+        <v-text-field v-model="novoSetor.nome" label="Nome" />
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn color="grey" @click="dialog = false" @keyup.esc="dialog = false">Cancelar</v-btn>
+        <v-btn color="green" @click="salvarSetor" @keyup.enter="salvarSetor">Salvar</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
   <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
     {{ snackMessage }}
