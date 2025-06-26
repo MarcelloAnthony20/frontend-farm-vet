@@ -24,8 +24,27 @@
       <v-tabs-window-item :value="2">
         <v-card flat>
           <v-card-text>
-            <h2>Itens Próximos ao Vencimento</h2>
+            <h2 class="mb-4">Itens Próximos ao Vencimento</h2>
 
+            <v-data-table
+              :headers="expiringItemsHeaders"
+              :items="[]"
+              class="elevation-1"
+              item-value="name"
+              disable-pagination
+              hide-default-footer
+            >
+              <template #body.prepend>
+                <tr>
+                  <td class="text-center grey--text"><em>Item</em></td>
+                  <td class="text-center grey--text"><em>Lote</em></td>
+                  <td class="text-center grey--text"><em>Validade</em></td>
+                </tr>
+              </template>
+              <template #no-data>
+                Nenhum dado disponível ainda.
+              </template>
+            </v-data-table>
           </v-card-text>
         </v-card>
       </v-tabs-window-item>
@@ -39,7 +58,6 @@ import apiItem from '@/services/apiItem';
 import Dashboard from '@/components/Dashboard.vue';
 import LowStock from '@/components/LowStock.vue';
 
-
 export default {
   components: {
     Dashboard,
@@ -49,17 +67,21 @@ export default {
   data() {
     return {
       activeTab: 0,
+      expiringItemsHeaders: [
+        { text: 'Item', value: 'item' },
+        { text: 'Lote', value: 'lote' },
+        { text: 'Validade', value: 'validade' },
+      ],
     };
-
   },
 
   methods: {
     changeTab(tab) {
-      console.log("miau")
+      console.log("miau");
       this.activeTab = tab;
     }
   }
-}  
+};
 </script>
 
 <style scoped></style>
