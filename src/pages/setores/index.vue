@@ -28,12 +28,12 @@
             <td>{{ setor.codigo }}</td>
             <td>{{ setor.nome }}</td>
             <td>
-              <v-btn :size="btnSize" icon color="blue" @click="editarSetor(setor)">
-                <v-icon :size="iconSize">mdi-eye</v-icon>
-              </v-btn>
-                <v-btn :size="btnSize" icon color="red" @click="removerSetor(setor.codigo)">
-                <v-icon :size="iconSize">mdi-delete</v-icon>
-                </v-btn>
+                <div @click="editarSetor(setor)" style="cursor: pointer; display: inline-block;">
+                <v-icon :color="'primary'" :size="iconSize">mdi-eye</v-icon>
+                </div>
+                <div @click="removerSetor(setor.codigo)" style="cursor: pointer; display: inline-block; margin-left: 8px;">
+                  <v-icon :color="'red'" :size="iconSize">mdi-delete</v-icon>
+                </div>
             </td>
           </tr>
         </tbody>
@@ -106,7 +106,7 @@ export default {
       editando: false,
       novoSetor: { codigo: '', nome: '' },
       btnSize: Math.max(32, Math.min(32, window.innerWidth / 40)),
-      iconSize:  Math.max(12, Math.min(20, window.innerWidth / 40)),
+      iconSize:  Math.max(13, Math.min(23, window.innerWidth / 40)),
       codigoRules: [
         v => !!v && v.trim().length > 0 || 'O campo Código é obrigatório',
         v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
