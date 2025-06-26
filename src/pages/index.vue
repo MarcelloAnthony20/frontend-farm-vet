@@ -28,7 +28,7 @@
 
             <v-data-table
               :headers="expiringItemsHeaders"
-              :items="[]"
+              :items="expiringItems"
               class="elevation-1"
               item-value="name"
               disable-pagination
@@ -66,6 +66,7 @@ export default {
 
   data() {
     return {
+      expiringItems: [],
       activeTab: 0,
       expiringItemsHeaders: [
         { text: 'Item', value: 'item' },
@@ -79,8 +80,24 @@ export default {
     changeTab(tab) {
       console.log("miau");
       this.activeTab = tab;
+    },
+    async fetchExpiringItems() {
+      try {
+        const response = await apiLote.getExpiringItems();
+        this.expiringItems = response;
+      } catch (error) {
+        console.error("Erro ao buscar itens próximos ao vencimento:", error);
+      }
+    },
+  },
+  watch: {
+    activeTab(newVal) {
+      if (newVal === 2) {
+        console.log("miau");
+        this.fetchExpiringItems();
+      }
     }
-  }
+  },
 };
 </script>
 
