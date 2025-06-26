@@ -47,13 +47,23 @@ export default {
       } catch (error: any) {
         throw new Error('Erro ao criar setor: ' + error.message);
       }
-    }
-    ,
+    },
     async deleteSector(id: string): Promise<void> {
       try {
         await axios.delete(`${API_URL}/setor/delete/${id}`);
       } catch (error: any) {
         throw new Error('Erro ao deletar setor: ' + error.message);
+      }
+    },
+    async editSector(id: string,  codigo: string, nome: string ): Promise<SectorData> {
+      try { 
+        const response: AxiosResponse<ApiResponse<SectorData>> = await axios.post(
+          `${API_URL}/setor/edit/${id}`,
+          {codigo, nome}
+        );
+        return response.data.data;
+      } catch (error: any) {
+        throw new Error('Erro ao editar setor: ' + error.message);
       }
     }
 }

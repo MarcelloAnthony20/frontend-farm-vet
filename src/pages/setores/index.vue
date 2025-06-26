@@ -52,17 +52,19 @@
   <v-dialog v-model="dialog" max-width="500">
     <v-card>
       <v-card-title>
-        <span class="text-h6">Adicionar Setor</span>
+        <span class="text-h6">{{ editando ? 'Editar Setor' : 'Adicionar Setor' }}</span>
       </v-card-title>
-      <v-card-text>
-        <v-text-field v-model="novoSetor.codigo" label="Código" />
-        <v-text-field v-model="novoSetor.nome" label="Nome" />
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer />
-        <v-btn color="grey" @click="dialog = false" @keyup.esc="dialog = false">Cancelar</v-btn>
-        <v-btn color="green" @click="salvarSetor" @keyup.enter="salvarSetor">Salvar</v-btn>
-      </v-card-actions>
+      <v-form @submit.prevent="salvarSetor">
+        <v-card-text>
+          <v-text-field :rules="codigoRules" v-model="novoSetor.codigo" label="Código" :disabled="editando" />
+          <v-text-field :rules="nomeRules" v-model="novoSetor.nome" label="Nome" />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn color="grey" @click="dialog = false">Cancelar</v-btn>
+          <v-btn color="green" :loading="saving" :disabled="saving" type="submit">Salvar</v-btn>
+        </v-card-actions>
+      </v-form>
     </v-card>
   </v-dialog>
 
@@ -91,17 +93,28 @@ export default {
       dialog: false,
       loading: false,
       search: '',
+      codigoOriginal: '',
       setores: [],
       items: [],
       snackbarError: false,
       snackbarSuccess: false,
+      saving: false,
       snackMessage: '',
       totalPages: 1,
       page: 1,
       dialog: false,
+      editando: false,
       novoSetor: { codigo: '', nome: '' },
       btnSize: Math.max(32, Math.min(32, window.innerWidth / 40)),
-      iconSize:  Math.max(12, Math.min(20, window.innerWidth / 40))
+      iconSize:  Math.max(12, Math.min(20, window.innerWidth / 40)),
+      codigoRules: [
+        v => !!v && v.trim().length > 0 || 'O campo Código é obrigatório',
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
+      ],
+      nomeRules: [
+        v => !!v && v.trim().length > 0 || 'O campo Nome é obrigatório',
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
+      ],
     };
   },
   created() {
@@ -111,17 +124,39 @@ export default {
     openForm() {
       this.novoSetor = { codigo: '', nome: '' };
       this.dialog = true;
+      this.editando = false;
+    },
+    editarSetor(setor) {
+      this.novoSetor = { ...setor };
+      this.codigoOriginal = setor.codigo;
+      this.editando = true;
+      this.dialog = true;
     },
     async salvarSetor() {
+      if (this.saving) return;
+      this.saving = true;
       try {
-      await apiSector.createSector(this.novoSetor);
-      this.dialog = false;
-      await this.loadSetores(this.search, this.page, true);
-      this.snackMessage = 'Setor adicionado com sucesso!';
-      this.snackbarSuccess = true;
+        if (this.editando) {
+          await apiSector.editSector(this.codigoOriginal, this.novoSetor.codigo, this.novoSetor.nome);
+          this.snackMessage = 'Setor atualizado com sucesso!';
+        } else {
+          if (!this.novoSetor.codigo || !this.novoSetor.nome) {
+            this.snackMessage = 'Código e Nome são obrigatórios.';
+            this.snackbarError = true;
+            this.saving = false;
+            return;
+          }
+          await apiSector.createSector(this.novoSetor);
+          this.snackMessage = 'Setor adicionado com sucesso!';
+        }
+        this.dialog = false;
+        await this.loadSetores(this.search, this.page, true);
+        this.snackbarSuccess = true;
       } catch (error) {
-      this.snackMessage = 'Erro ao adicionar setor.';
-      this.snackbarError = true;
+        this.snackMessage = this.editando ? 'Erro ao editar setor.' : 'Erro ao adicionar setor.';
+        this.snackbarError = true;
+      } finally {
+        this.saving = false;
       }
     },
     async loadSetores(query = '', page = 1, isSearch = false) {
