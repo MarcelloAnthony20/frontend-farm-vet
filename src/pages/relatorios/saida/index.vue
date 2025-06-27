@@ -204,7 +204,7 @@ async function buscar() {
   })
 
   if (success && data) {
-    saidas.value = data.map((item: any) => ({
+    const mapped = data.map((item: any) => ({
       item_nome: item.nome_item,
       quantidade: item.quantidade_retirada,
       data_saida: item.data_saida,
@@ -213,6 +213,12 @@ async function buscar() {
       valor_unitario: item.valor_unitario,
       valor_total: item.valor_total ?? 0
     }))
+
+    // Filtro apenas por nome do item (local)
+    saidas.value = mapped.filter(item => {
+      return !filtros.value.nome_item ||
+        item.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
+    })
 
     saidasFiltradas.value = [...saidas.value].sort((a, b) => {
       const dateA = a.data_saida.split('-').reverse().join('-')
