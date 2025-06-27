@@ -1,6 +1,5 @@
 <template>
   <v-container>
-    <!-- Título e Exportação -->
     <v-row class="mb-1">
       <v-col cols="6">
         <h2 class="text-h5 font-weight-bold">Histórico de Saídas</h2>
@@ -17,7 +16,6 @@
       </v-col>
     </v-row>
 
-    <!-- Filtros -->
     <v-row>
       <v-col cols="12" md="3">
         <v-autocomplete
@@ -42,7 +40,7 @@
           outlined
           dense
           @update:modelValue="val => {
-            filtros.tipoSaida = val 
+            filtros.tipoSaida = val
           }"
         />
       </v-col>
@@ -91,6 +89,8 @@
         <v-select
           v-model="filtros.categoria"
           :items="categorias"
+          item-title="text"
+          item-value="value"
           label="Categoria"
           outlined
           dense
@@ -102,7 +102,6 @@
       </v-col>
     </v-row>
 
-    <!-- Tabela -->
     <v-row>
       <v-col cols="12">
         <v-data-table
@@ -169,7 +168,12 @@ const setores = ref<any[]>([])
 const setorList = ref<any[]>([])
 
 const tipoSaidas = ['TODOS', 'Consumo FAMEZ', 'Empréstimo']
-const categorias = ['Humano', 'Veterinário', 'Material']
+
+const categorias = [
+  { text: 'Medicamento Veterinário', value: 'medicamento_vet' },
+  { text: 'Medicamento Humano', value: 'farmacologico' },
+  { text: 'Material', value: 'material' }
+]
 
 const headers = [
   { title: 'Nome do Item', key: 'item_nome' },
@@ -195,7 +199,7 @@ async function buscar() {
     setor_id: filtros.value.setor_id,
     nome_item: filtros.value.nome_item,
     ficha_clinica: filtros.value.ficha_clinica,
-    tipo_saida: filtros.value.tipoSaida || null,
+    tipo_saida: filtros.value.tipoSaida === 'TODOS' ? null : filtros.value.tipoSaida,
     categoria: filtros.value.categoria
   })
 

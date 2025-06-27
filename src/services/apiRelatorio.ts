@@ -92,7 +92,8 @@ export default {
         tipo_saida: filtros.tipo_saida,
         setor_id: filtros.setor_id,
         nome_item: filtros.nome_item,
-        ficha_clinica: filtros.ficha_clinica
+        ficha_clinica: filtros.ficha_clinica,
+        categoria: filtros.categoria 
       };
   
       const resp: AxiosResponse<ApiResponse<any[]>> =
