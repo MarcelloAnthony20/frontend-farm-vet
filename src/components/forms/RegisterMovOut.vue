@@ -295,7 +295,7 @@
         const payload = {
           data: head.outDate,
           tipo_movimentacao: 'saida',
-          subtipo_movimentacao: 'saida_item',
+            subtipo_movimentacao: head.type.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
           observacao: head.note,
           nome_animal: head.animalName,
           setor: head.setorId,
