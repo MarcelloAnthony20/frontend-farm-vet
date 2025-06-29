@@ -30,7 +30,7 @@
         :no-data-text="'Nenhum item encontrado'">
       </v-autocomplete>
 
-      <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule, ...numberRule]" label="Número do Lote"
+      <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule]" label="Número do Lote"
         variant="outlined"></v-text-field>
 
       <v-row>
