@@ -140,7 +140,21 @@ export default {
       ],
       requiredRule: [v => !!v || 'Este campo é obrigatório'],
       maxLengthRule: [v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres'],
-      futureDateRule: [v => new Date(v) > new Date() || 'A data deve ser futura'],
+      futureDateRule: [v => {
+        const parts = v.split(' ')[0].split('-');
+
+        const inputDateForComparison = new Date(
+          parseInt(parts[0]),
+          parseInt(parts[1]) - 1,
+          parseInt(parts[2])
+        );
+        inputDateForComparison.setHours(0, 0, 0, 0);
+
+        const todayForComparison = new Date();
+        todayForComparison.setHours(0, 0, 0, 0);
+
+        return inputDateForComparison >= todayForComparison || 'A data deve ser futura';
+      }],
 
       loading: false
     };
