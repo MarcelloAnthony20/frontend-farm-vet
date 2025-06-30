@@ -40,7 +40,7 @@
                 >
                   <td>{{ supplier.fornecedor_id }}</td>
                   <td>{{ supplier.nome }}</td>
-                  <td>{{ supplier.telefone }}</td>
+                  <td>{{ formatPhone(supplier.telefone) }}</td>
                   <td>{{ supplier.cnpj }}</td>
                   <td>{{ supplier.email }}</td>
                   <td class="text-center">
@@ -225,7 +225,15 @@ export default {
 
     pageChange(page) {
       this.loadData(this.query, page, false)
-    }
+    },
+
+    formatPhone(phone) {
+      if (!phone) return ''
+      // Remove tudo que não for número
+      const cleaned = phone.replace(/\D/g, '')
+      // Formato para (xx) xxxxx-xxxx
+      return cleaned.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3')
+    },
   },
 
   mounted() {
