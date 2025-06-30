@@ -36,7 +36,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="mov in lote" :key="mov.movimentacao_id" @click="abrirDetalhes(mov)">
+                    <tr v-for="mov in lote" :key="mov.movimentacao_id">
                         <td class="text-center">{{ mov.item_nome || '—' }}</td>
                         <td class="text-center">{{ mov.lote?.numero_lote || '—' }}</td>
                         <td class="text-center">{{ mov.quantidade || '—' }}</td>

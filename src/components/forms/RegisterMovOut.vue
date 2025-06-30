@@ -270,15 +270,23 @@ export default {
       });
     },
 
-    fetchSetores() {
-      apiSector.getSectors().then(res => {
-        this.setorList = res.map(setor => ({ id: setor.codigo, name: setor.nome }));
-        this.setorNames = res.map(setor => setor.nome);
-        if (this.items[0].setor) {
-          this.updateSetorId(this.items[0]);
-        }
-      });
-    },
+    fetchItems(query) {
+        apiItem.getSearchItems(query).then(res => {
+          this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
+          this.itemNames = res.map(item => item.nome);
+        });
+      },
+
+      fetchSetores() {
+        apiSector.getSectors().then(res => {
+          this.setorList = res.map(setor => ({ id: setor.codigo, name: setor.nome }));
+          this.setorNames = res.map(setor => setor.nome);
+          // After fetching setores, ensure the initial setorId is set if setor is already defined
+          if (this.items[0].setor) {
+            this.updateSetorId(this.items[0]);
+          }
+        });
+      },
 
     async submitForm() {
       this.loading = true;

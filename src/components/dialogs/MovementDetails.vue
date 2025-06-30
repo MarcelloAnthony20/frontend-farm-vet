@@ -37,8 +37,14 @@
 
                 <p v-if="type === 'Entrada'">
                   <strong>Fornecedor:</strong>
-                  {{ movement.fornecedor && movement.fornecedor.length > 0
-                    ? movement.fornecedor[0].nome + ' { ID: ' + movement.fornecedor[0].fornecedor_id + '}'
+                  {{ movement.fornecedor
+                    ? movement.fornecedor.nome
+                    : 'Não informado' }}
+                </p>
+                <p v-if="type === 'Entrada'">
+                  <strong>Fornecedor CNPJ:</strong>
+                  {{ movement.fornecedor
+                    ? formatCNPJ(movement.fornecedor.cnpj)
                     : 'Não informado' }}
                 </p>
                 <p v-if="type === 'Saída'"><strong>Setor:</strong> {{ movement.setor.nome }}</p>
@@ -62,9 +68,9 @@
       </v-card-text>
        <v-divider />
      <v-card-actions class="justify-end">
+        <v-btn color="primary" @click="fecharDialog">Fechar</v-btn>
         <v-btn v-if="activeStep > 1" variant="text" @click="activeStep--">Voltar</v-btn>
         <v-btn v-if="activeStep < totalSteps" color="primary" @click="activeStep++">Próximo</v-btn>
-        <v-btn color="primary" @click="fecharDialog">Fechar</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -132,6 +138,7 @@ export default {
       this.loteSelecionado = lote;
       this.dialogLoteViewer = true;
   },
+
   watch: {
     movement: {
       immediate: true,
@@ -154,6 +161,15 @@ export default {
 
       
       this.loading = false;
+    },
+      formatCNPJ(cnpj) {
+      if (!cnpj) return '';
+      const digits = cnpj.replace(/\D/g, '');
+      if (digits.length !== 14) return cnpj; // retorna original se não for CNPJ válido
+      return digits.replace(
+        /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,
+        '$1.$2.$3/$4-$5'
+      );
     },
     fecharDialog() {
         this.dialog = false;
@@ -184,9 +200,12 @@ export default {
     },
 
     async getItem() {
+      this.lotesMovimentados = [];
+      this.itens = [];
+
       const loteResponse = await apiMovement.getBatchByBatchId(this.movement.id);
       const dataArray = Array.isArray(loteResponse.data) ? loteResponse.data : [loteResponse.data];
-      this.lotesMovimentados = dataArray.map(data => ({ ...data })); // Cria cópia para não mutar original
+      this.lotesMovimentados = dataArray.map(data => ({ ...data }));
       this.itens = [];
       if (dataArray.length > 0) {
       this.movedQuantity = dataArray[0].quantidade;
@@ -194,7 +213,6 @@ export default {
         const data = dataArray[i];
         const itemData = await apiItem.getItemById(data.lote.item_id).then(res => res.data);
         this.itens.push(itemData);
-        // Salva o nome do item dentro do lote movimentado correspondente
         this.lotesMovimentados[i].item_nome = itemData.nome;
       }
       this.item = this.itens[0];

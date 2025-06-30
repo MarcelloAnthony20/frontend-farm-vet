@@ -96,11 +96,11 @@ export default {
         Vencimento: ['Movimentação ID', 'Lote']
       },
       placeholdersByType: {
-        Entrada: 'Pesquisar por fornecedor ou Id de Lote',
+        Entrada: 'Pesquisar por fornecedor, CNPJ ou Id de Lote',
         Perda: 'Pesquisar por lote',
         Saída: 'Pesquisar por setor',
         Vencimento: 'Pesquisar por lote'
-      }
+      },
     };
   },
   computed: {
@@ -124,6 +124,15 @@ export default {
         this.errorMessage = false;
         this.loading = true;
         let res;
+
+            let searchQuery = query;
+            if (this.type === 'Entrada' && searchQuery) {
+              const digits = searchQuery.replace(/\D/g, '');
+              console.log('CNPJ digits:', digits.length);
+              if (digits.length==14) {
+              query = digits;
+              }
+            }
 
         if (this.type === 'Entrada') {
           res = await apiMovement.searchMovementEntry(query, apiPage);
