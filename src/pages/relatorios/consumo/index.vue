@@ -5,11 +5,14 @@
       <v-col cols="6">
         <h2 class="text-h5 font-weight-bold">Estatísticas de Consumo</h2>
       </v-col>
-
       <v-col cols="6" class="d-flex justify-end">
         <v-btn class="btn-exportar" @click="exportarPDF">
           <img :src="pdfIcon" class="icon-img" alt="PDF" />
           Exportar PDF
+        </v-btn>
+        <v-btn class="btn-exportar" @click="exportarExcel">
+          <img :src="excelIcon" class="icon-img" alt="Excel" />
+          Exportar Excel
         </v-btn>
       </v-col>
     </v-row>
@@ -21,38 +24,39 @@
           v-model="filtros.data_inicio"
           label="Data Inicial *"
           type="date"
-          outlined dense
+          outlined
+          dense
           :error="erros.data_inicio"
           :error-messages="erros.data_inicio ? 'Campo obrigatório' : ''"
         />
       </v-col>
-
       <v-col cols="12" md="3">
         <v-text-field
           v-model="filtros.data_fim"
           label="Data Final *"
           type="date"
-          outlined dense
+          outlined
+          dense
           :error="erros.data_fim"
           :error-messages="erros.data_fim ? 'Campo obrigatório' : ''"
         />
       </v-col>
-
       <v-col cols="12" md="3">
         <v-select
           v-model="filtros.categoria"
           :items="categorias"
           label="Categoria"
-          outlined dense
+          outlined
+          dense
         />
       </v-col>
-
       <v-col cols="12" md="3">
         <v-select
           v-model="filtros.unidade"
           :items="units"
           label="Unidade"
-          outlined dense
+          outlined
+          dense
           :menu-props="{ maxHeight: '300px' }"
         />
       </v-col>
@@ -66,7 +70,6 @@
           density="compact"
         />
       </v-col>
-
       <v-col cols="auto" class="d-flex align-end">
         <v-btn class="mr-2" @click="limparFiltros">Limpar</v-btn>
         <v-btn color="primary" @click="buscar">Buscar</v-btn>
@@ -94,9 +97,9 @@
 </template>
 
 <script setup lang="ts">
-/* ------------------ imports / tipos ------------------- */
 import { ref, computed, watch, onMounted } from 'vue'
 import pdfIcon from '@/assets/icon_pdf.png'
+import excelIcon from '@/assets/icon_planilha.png'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import apiRelatorio from '@/services/apiRelatorio'
@@ -111,32 +114,28 @@ interface EstatisticaConsumo {
   tempo_utilizacao: string
 }
 
-/* ------------------ mapper categoria -> API ----------- */
+// Mapeamento front → API de categoria
 const categoriaApiMap = {
-  Material:                 'material',
-  Farmacológico:            'farmacologico',
+  Material: 'material',
+  Farmacológico: 'farmacologico',
   'Medicamento Veterinário': 'medicamento_vet'
 } as const
-
 type TipoItemApi = typeof categoriaApiMap[keyof typeof categoriaApiMap]
 
-/* ------------------ estado --------------------------- */
+// Estado reativo
 const estatisticas = ref<EstatisticaConsumo[]>([])
-
 const filtros = ref({
   data_inicio: '',
-  data_fim:    '',
-  categoria:   '',
-  unidade:     ''
+  data_fim: '',
+  categoria: '',
+  unidade: ''
 })
-
 const erros = ref({ data_inicio: false, data_fim: false })
 const mostrarCompleto = ref(false)
 
-/* selects */
-const categorias = ['Material', 'Farmacológico', 'Medicamento Veterinário']
-
-const units = [
+// Opções de selects
+const categorias = Object.keys(categoriaApiMap)
+const units: string[] = [
   'AM 1.00 ML','AM 10.00 ML','AM 2.00 ML','AM 2.50 ML','AM 20.00 ML','AM 3.00 ML','AM 4.00 ML','AM 5.00 ML',
   'BIS 15.00 G','BOL 100.00 ML','BOL 250.00 ML','BOL 500.00 ML','CX 100.00 UN','CX 3.00 UN','CX 50',
   'EMB 100.00 UN','EMB 4.50 KG','EMB 500.00 G','ENV',
@@ -148,7 +147,7 @@ const units = [
   'SAC 8.00 G','SER 30.00 G','TAB','UN'
 ]
 
-/* ------------------ cabeçalhos dinâmicos -------------- */
+// Cabeçalhos da tabela
 const headersBase = [
   { title: 'Item',             key: 'item_nome' },
   { title: 'Qtd. Consumida',   key: 'quantidade_consumida' },
@@ -156,127 +155,150 @@ const headersBase = [
   { title: 'Tempo Utilização', key: 'tempo_utilizacao' }
 ]
 const headersExtras = [
-  { title: 'CATMAT',             key: 'catmat' },
-  { title: 'Descrição Completa', key: 'descricao' },
-  { title: 'Unidade',            key: 'unidade' }
+  { title: 'CATMAT',            key: 'catmat' },
+  { title: 'Descrição Completa',key: 'descricao' },
+  { title: 'Unidade',           key: 'unidade' }
 ]
-
 const headersVisiveis = computed(() =>
-  mostrarCompleto.value ? [...headersExtras, ...headersBase] : headersBase
+  mostrarCompleto.value
+    ? [...headersExtras, ...headersBase]
+    : headersBase
 )
 
-/* ------------------ ordenação alpha ------------------- */
+// Ordenação alfabética
 const estatisticasOrdenadas = computed(() =>
   [...estatisticas.value].sort((a, b) =>
     a.item_nome.localeCompare(b.item_nome, 'pt-BR', { sensitivity: 'base' })
   )
 )
 
-/* ------------------ helpers --------------------------- */
-function formatarDataParaApi(dataStr: string) {
-  return dataStr || ''
-}
-
 function formatarTempo(dias: number | null): string {
   if (dias === null) return '-'
   const meses = Math.floor(dias / 30)
-  if (meses >= 1) return `${meses} mês${meses > 1 ? 'es' : ''}`
-  return `${dias} dia${dias > 1 ? 's' : ''}`
+  return meses >= 1
+    ? `${meses} mês${meses > 1 ? 'es' : ''}`
+    : `${dias} dia${dias > 1 ? 's' : ''}`
 }
 
-/* ------------------ ações ----------------------------- */
+// Busca dados do relatório
 async function buscar() {
   erros.value.data_inicio = !filtros.value.data_inicio
   erros.value.data_fim    = !filtros.value.data_fim
   if (erros.value.data_inicio || erros.value.data_fim) return
 
-  const inicio = formatarDataParaApi(filtros.value.data_inicio)
-  const fim    = formatarDataParaApi(filtros.value.data_fim)
-
+  const inicio = filtros.value.data_inicio
+  const fim    = filtros.value.data_fim
   const tipo_item = filtros.value.categoria
     ? (categoriaApiMap[filtros.value.categoria as keyof typeof categoriaApiMap] as TipoItemApi)
     : undefined
-
   const unidade = filtros.value.unidade || undefined
 
-  const payload: {
-    periodo_inicio: string
-    periodo_fim:    string
-    tipo_item?:     TipoItemApi
-    unidade?:       string
-    completo:       boolean
-  } = {
+  const resp = await apiRelatorio.getEstatisticaConsumo({
     periodo_inicio: inicio,
     periodo_fim:    fim,
     completo:       mostrarCompleto.value,
-    ...(tipo_item   !== undefined && { tipo_item }),
-    ...(unidade     !== undefined && { unidade })
-  }
+    ...(tipo_item   && { tipo_item }),
+    ...(unidade     && { unidade })
+  })
 
-  const resp = await apiRelatorio.getEstatisticaConsumo(payload)
-
-  if (resp.success && resp.data) {
-    estatisticas.value = resp.data.itens.map(item => ({
-      item_nome:            item.nome,
-      quantidade_consumida: item.quantidade_consumida,
-      quantidade_estoque:   item.estoque_atual,
-      tempo_utilizacao:     formatarTempo(item.tempo_estimado_uso_dias),
-      ...(mostrarCompleto.value && {
-        catmat:    item.codigo_catmat,
-        descricao: item.descricao_completa,
-        unidade:   item.unidade
-      })
-    }))
-  } else {
-    estatisticas.value = []
-  }
+  estatisticas.value = resp.success && resp.data
+    ? resp.data.itens.map(item => ({
+        item_nome:            item.nome,
+        quantidade_consumida: item.quantidade_consumida,
+        quantidade_estoque:   item.estoque_atual,
+        tempo_utilizacao:     formatarTempo(item.tempo_estimado_uso_dias),
+        ...(mostrarCompleto.value && {
+          catmat:    item.codigo_catmat,
+          descricao: item.descricao_completa,
+          unidade:   item.unidade
+        })
+      }))
+    : []
 }
 
+// Limpa filtros e dados
 function limparFiltros() {
   filtros.value = { data_inicio: '', data_fim: '', categoria: '', unidade: '' }
   estatisticas.value = []
-  erros.value.data_inicio = false
-  erros.value.data_fim    = false
+  erros.value = { data_inicio: false, data_fim: false }
 }
 
-/* ------------------ exportação PDF -------------------- */
+// Exporta como PDF
 function exportarPDF() {
   const dataHoje = new Date().toISOString().split('T')[0]
   const doc = new jsPDF()
   doc.setFontSize(18)
   doc.text('Relatório – Estatísticas de Consumo', 14, 22)
-
   const head = [headersVisiveis.value.map(h => h.title)]
   const body = estatisticasOrdenadas.value.map(item =>
     headersVisiveis.value.map(h => {
       const val = (item as any)[h.key]
-      return typeof val === 'number' ? val.toLocaleString('pt-BR') : val ?? ''
+      return typeof val === 'number'
+        ? val.toLocaleString('pt-BR')
+        : val ?? ''
     })
   )
-
   autoTable(doc, { head, body, startY: 30 })
   doc.save(`estatistica_consumo_${dataHoje}.pdf`)
 }
 
-/* watchers -> limpam erros visualmente */
+// Exporta como Excel
+async function exportarExcel() {
+  const dataHoje = new Date().toISOString().split('T')[0]
+  erros.value.data_inicio = !filtros.value.data_inicio
+  erros.value.data_fim    = !filtros.value.data_fim
+  if (erros.value.data_inicio || erros.value.data_fim) return
+
+  const inicio = filtros.value.data_inicio
+  const fim    = filtros.value.data_fim
+  const tipo_item = filtros.value.categoria
+    ? categoriaApiMap[filtros.value.categoria as keyof typeof categoriaApiMap]
+    : undefined
+  const unidade = filtros.value.unidade || undefined
+
+  try {
+    const blob = await apiRelatorio.exportarEstatisticasConsumoExcel({
+      periodo_inicio: inicio,
+      periodo_fim:    fim,
+      ...(tipo_item && { tipo_item }),
+      ...(unidade   && { unidade })
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `relatorio_consumo_${dataHoje}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    console.error('Erro ao exportar Excel:', e)
+  }
+}
+
+// Watchers
 watch(() => filtros.value.data_inicio, v => { if (v) erros.value.data_inicio = false })
 watch(() => filtros.value.data_fim,    v => { if (v) erros.value.data_fim    = false })
-
-// Re-busca quando o usuário marca/desmarca "Relatório completo"
 watch(mostrarCompleto, completo => {
-  if (filtros.value.data_inicio && filtros.value.data_fim) {
-    buscar()
-  }
+  if (filtros.value.data_inicio && filtros.value.data_fim) buscar()
 })
 
 onMounted(buscar)
 </script>
 
 <style scoped>
+.btn-exportar {
+  background-color: #26a69a;
+  color: #fff;
+  margin-left: 8px;
+}
+.icon-img {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+}
 ::v-deep(.custom-table thead th) {
   background-color: #0088b7 !important;
   color: #fff !important;
 }
-.icon-img     { width: 20px; height: 20px; margin-right: 8px }
-.btn-exportar { background-color: #26a69a; color: #fff }
 </style>

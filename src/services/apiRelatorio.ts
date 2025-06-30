@@ -153,7 +153,21 @@ export default {
       console.error('Erro no getEstatisticaConsumo:', e)
       return { success: false, message: e.message }
     }
+  }, 
+
+  async exportarEstatisticasConsumoExcel(params: {
+    periodo_inicio: string
+    periodo_fim: string
+    tipo_item?: string | null
+    unidade?: string | null
+  }): Promise<Blob> {
+    const resp: AxiosResponse<Blob> = await axios.get(
+      `${API_URL}/relatorio/consumo/export/excel`,  
+      {
+        params,
+        responseType: 'blob'
+      }
+    )
+    return resp.data
   }
-  
-  
 }
