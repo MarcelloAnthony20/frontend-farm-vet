@@ -51,7 +51,7 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle class="mt-4 text-align-justify">
-                    <br>
+                    {{ totalExiringItems ? totalExiringItems : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
                     <h2>Vencidos</h2>
@@ -123,13 +123,16 @@ export default {
       totalInventoryValue: null,
       lowStockItems: [],
       totalLowStockItems: [],
+      expiringItems: [],
       allItems: "",
+      totalExiringItems: 0,
     };
   },
 
   async mounted() {
     await this.fetchTotalInventoryValue();
     await this.fetchLowStockItems();
+    await this.fetchExpiringItems();
     await this.fetchAllItems();
   },
 
@@ -151,6 +154,16 @@ export default {
         console.error("Erro ao buscar itens com estoque baixo:", error);
       }
     },
+
+    async fetchExpiringItems() {
+      try {
+        const response = await apiLote.getExpiringItems();
+        this.expiringItems = response;
+        this.totalExiringItems = response.length;
+      } catch (error) {
+        console.error("Erro ao buscar itens próximos ao vencimento:", error);
+      }
+    },  
 
     async fetchAllItems() {
       try {
@@ -184,6 +197,9 @@ export default {
   },
 
   computed: {
+    totalExpiringItems() {
+      return this.totalExiringItems;
+    },
     lowStockItemCount() {
       return this.totalLowStockItems.length;
     },
