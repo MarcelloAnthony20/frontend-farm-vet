@@ -26,8 +26,8 @@
       </v-col>
 
       <v-col cols="12" sm="6" md="3">
-        <v-btn color="error" block @click="this.$router.push('/relatorios/vencimentos')">
-          Vencimentos
+        <v-btn color="error" block @click="this.$router.push('/relatorios/consumo')">
+          Relatorio de Consumo
         </v-btn>
       </v-col>
     </v-row>
