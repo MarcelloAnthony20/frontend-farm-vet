@@ -29,6 +29,22 @@ export interface ApiResponse<T> {
   message?: string
 }
 
+export interface ConsumoItem {
+  nome: string
+  quantidade_consumida: number
+  estoque_atual: number
+  tempo_estimado_uso_dias: number | null
+  codigo_catmat?: string
+  descricao_completa?: string
+  unidade?: string
+}
+
+export interface ConsumoData {
+  itens: ConsumoItem[]
+  maior_consumo: { nome: string; quantidade: number } | null
+  menor_consumo: { nome: string; quantidade: number } | null
+}
+
 export default {
   async getPosicaoEstoque(
     tipo_item?: 'material' | 'farmacologico' | 'medicamento_vet',
@@ -111,6 +127,31 @@ export default {
     } catch (e: any) {
       console.error('Erro no getRelatorioSaidas:', e);
       return { success: false, message: e.message };
+    }
+  }, 
+
+  async getEstatisticaConsumo(params: {
+    periodo_inicio: string
+    periodo_fim: string
+    tipo_item?: 'material' | 'farmacologico' | 'medicamento_vet' | null
+    unidade?: string | null
+    completo: boolean
+  }): Promise<ApiResponse<ConsumoData>> {
+    try {
+      const resp: AxiosResponse<ApiResponse<ConsumoData>> =
+        await axios.get(`${API_URL}/relatorio/consumo`, { params })
+
+      if (resp.status === 204) {
+        return {
+          success: true,
+          data: { itens: [], maior_consumo: null, menor_consumo: null },
+          message: resp.data.message
+        }
+      }
+      return resp.data
+    } catch (e: any) {
+      console.error('Erro no getEstatisticaConsumo:', e)
+      return { success: false, message: e.message }
     }
   }
   
