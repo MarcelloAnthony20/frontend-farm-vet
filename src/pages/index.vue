@@ -9,14 +9,14 @@
     <v-tabs-window v-model="activeTab">
       <v-tabs-window-item :value="0">
         <v-card flat>
-          <Dashboard @redirectTo="changeTab"></Dashboard>
+          <Dashboard @redirectTo="changeTab" />
         </v-card>
       </v-tabs-window-item>
 
       <v-tabs-window-item :value="1">
         <v-card flat>
           <v-card-text>
-            <LowStock></LowStock>
+            <LowStock />
           </v-card-text>
         </v-card>
       </v-tabs-window-item>
@@ -25,24 +25,16 @@
         <v-card flat>
           <v-card-text>
             <h2 class="mb-4">Itens Próximos ao Vencimento</h2>
-
             <v-data-table
               :headers="expiringItemsHeaders"
               :items="expiringItems"
-              class="elevation-1"
-              item-value="name"
-              disable-pagination
-              hide-default-footer
+              :items-per-page="5"
+              class="elevation-1 custom-table"
             >
-              <template #body.prepend>
-                <tr>
-                  <td class="text-center grey--text"><em>Item</em></td>
-                  <td class="text-center grey--text"><em>Lote</em></td>
-                  <td class="text-center grey--text"><em>Validade</em></td>
-                </tr>
-              </template>
               <template #no-data>
-                Nenhum dado disponível ainda.
+                <div class="text-center pa-4">
+                  Nenhum dado disponível ainda.
+                </div>
               </template>
             </v-data-table>
           </v-card-text>
@@ -54,7 +46,6 @@
 
 <script>
 import apiLote from '@/services/apiLote';
-import apiItem from '@/services/apiItem';
 import Dashboard from '@/components/Dashboard.vue';
 import LowStock from '@/components/LowStock.vue';
 
@@ -63,28 +54,29 @@ export default {
     Dashboard,
     LowStock,
   },
-
   data() {
     return {
       expiringItems: [],
       activeTab: 0,
       expiringItemsHeaders: [
-        { text: 'Item', value: 'item' },
-        { text: 'Lote', value: 'lote' },
-        { text: 'Validade', value: 'validade' },
+        { title: 'Item', key: 'item', sortable: false },
+        { title: 'Lote', key: 'lote', sortable: false },
+        { title: 'Validade', key: 'validade', sortable: false },
       ],
     };
   },
-
   methods: {
     changeTab(tab) {
-      console.log("miau");
       this.activeTab = tab;
     },
     async fetchExpiringItems() {
       try {
         const response = await apiLote.getExpiringItems();
-        this.expiringItems = response;
+        this.expiringItems = response.map(entry => ({
+          item: entry.nome || entry.item || 'Desconhecido',
+          lote: entry.lote || entry.codigo || 'N/A',
+          validade: entry.validade || 'Data inválida',
+        }));
       } catch (error) {
         console.error("Erro ao buscar itens próximos ao vencimento:", error);
       }
@@ -93,12 +85,30 @@ export default {
   watch: {
     activeTab(newVal) {
       if (newVal === 2) {
-        console.log("miau");
         this.fetchExpiringItems();
       }
-    }
+    },
   },
 };
 </script>
 
-<style scoped></style>
+<style>
+.custom-table thead th {
+  background-color: #0088b7 !important;
+  color: white !important;
+  text-align: center !important;
+  width: 33.33%;
+  vertical-align: middle !important;
+}
+
+.custom-table thead th .v-data-table-header__content {
+  justify-content: center !important;
+  display: flex !important;
+  width: 100%;
+}
+
+.custom-table tbody td {
+  text-align: center;
+  width: 33.33%;
+}
+</style>
