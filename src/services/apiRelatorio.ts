@@ -40,7 +40,7 @@ export default {
       if (unidade)    params.unidade   = unidade
 
       const resp: AxiosResponse<ApiResponse<PosicaoEstoqueData>> =
-        await axios.get(`${API_URL}/estoque/posicao`, { params })
+        await axios.get(`${API_URL}/relatorio/estoque/posicao`, { params })
 
       if (resp.status === 204) {
         return { success: true, data: null, message: 'Sem conteúdo' }
