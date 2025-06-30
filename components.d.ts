@@ -25,6 +25,7 @@ declare module 'vue' {
     RegisterMovOut: typeof import('./src/components/forms/RegisterMovOut.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SectorForm: typeof import('./src/components/forms/SectorForm.vue')['default']
     SupplierForm: typeof import('./src/components/forms/SupplierForm.vue')['default']
   }
 }
