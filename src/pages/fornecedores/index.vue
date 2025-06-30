@@ -93,6 +93,7 @@
     v-model="dialog"
     :loading="loading"
     :newSupplier="currentSupplier"
+    :isEdit="!!editingId"
     @submitForm="onSubmitForm"
   />
 
