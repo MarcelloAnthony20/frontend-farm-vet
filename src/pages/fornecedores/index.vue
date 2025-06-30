@@ -1,4 +1,3 @@
-```vue
 <template>
   <v-row class="ma-0" justify="center">
     <v-col class="ma-3 pa-0" cols="12" sm="10">
@@ -30,7 +29,7 @@
                   <th class="text-center">Telefone</th>
                   <th class="text-center">CNPJ</th>
                   <th class="text-center">Email</th>
-                  <th class="text-center">Ação</th>
+                  <th class="text-center">Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -44,13 +43,29 @@
                   <td>{{ supplier.telefone }}</td>
                   <td>{{ supplier.cnpj }}</td>
                   <td>{{ supplier.email }}</td>
-                  <td>
-                    <v-btn icon @click="onEdit(supplier)">
-                      <v-icon>mdi-pencil</v-icon>
-                    </v-btn>
-                    <v-btn icon @click="onDelete(supplier.fornecedor_id)">
-                      <v-icon color="red">mdi-delete</v-icon>
-                    </v-btn>
+                  <td class="text-center">
+                    <v-tooltip text="Editar">
+                      <template #activator="{ props }">
+                        <v-btn
+                          icon="mdi-pencil-box"
+                          variant="text"
+                          v-bind="props"
+                          @click="onEdit(supplier)"
+                        />
+                      </template>
+                    </v-tooltip>
+
+                    <v-tooltip text="Excluir">
+                      <template #activator="{ props }">
+                        <v-btn
+                          icon="mdi-delete"
+                          variant="text"
+                          color="error"
+                          v-bind="props"
+                          @click="onDelete(supplier.fornecedor_id)"
+                        />
+                      </template>
+                    </v-tooltip>
                   </td>
                 </tr>
               </tbody>
@@ -217,4 +232,3 @@ export default {
   }
 }
 </script>
-```
