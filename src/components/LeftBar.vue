@@ -69,8 +69,8 @@ const items = [
   { title: 'Fornecedores',            route: '/fornecedores',          icon: mdiAccountGroup },
   { title: 'Setores',                 route: '/setores',               icon: mdiHomeGroup },
   { title: 'Posição de Estoque',      route: '/relatorios/estoque',    icon: mdiWarehouse },
-  { title: 'Movimentação de Entrada', route: '/relatorios/entrada',    icon: mdiArrowDownBoldBox },
-  { title: 'Movimentação de Saída',   route: '/relatorios/saida',      icon: mdiArrowUpBoldBox },
+  { title: 'Relatório de Entrada', route: '/relatorios/entrada',    icon: mdiArrowDownBoldBox },
+  { title: 'Relatório de Saída',   route: '/relatorios/saida',      icon: mdiArrowUpBoldBox },
   { title: 'Relatório de Consumo',    route: '/relatorios/consumo',    icon: mdiChartLineVariant },
 ]
 

@@ -175,11 +175,21 @@ const estatisticasOrdenadas = computed(() =>
 function formatarTempo(dias: number | null): string {
   if (dias === null) return '-'
   const meses = Math.floor(dias / 30)
-  return meses >= 1
-    ? `${meses} mês${meses > 1 ? 'es' : ''}`
-    : `${dias} dia${dias > 1 ? 's' : ''}`
-}
 
+  if (meses >= 12) {
+    const anos = Math.floor(meses / 12)
+    const mesesRestantes = meses % 12
+    let resultado = `${anos} ano${anos > 1 ? 's' : ''}`
+    if (mesesRestantes > 0) {
+      resultado += ` e ${mesesRestantes} ${mesesRestantes === 1 ? 'mês' : 'meses'}`
+    }
+    return resultado
+  } else if (meses >= 1) {
+    return `${meses} ${meses === 1 ? 'mês' : 'meses'}`
+  } else {
+    return `${dias} dia${dias > 1 ? 's' : ''}`
+  }
+}
 // Busca dados do relatório
 async function buscar() {
   erros.value.data_inicio = !filtros.value.data_inicio
