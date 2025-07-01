@@ -302,7 +302,7 @@ export default {
       const payload = {
         data: head.outDate,
         tipo_movimentacao: 'saida',
-        subtipo_movimentacao: 'saida_item',
+        subtipo_movimentacao: head.type,
         observacao: head.note,
         nome_animal: head.animalName,
         setor: head.setorId,
