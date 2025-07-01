@@ -1,81 +1,95 @@
 <template>
   <div>
-    <v-app-bar app color="blue">
-      <v-app-bar-nav-icon @click="drawer = !drawer" />
-      <v-toolbar-title>Sistema FarmVet</v-toolbar-title>
-      <v-spacer></v-spacer>
-      <v-btn icon>
-        <v-icon>mdi-help-circle</v-icon>
-      </v-btn>
-      <v-btn icon>
-        <v-icon>mdi-account</v-icon>
-      </v-btn>
-    </v-app-bar>
+    <VAppBar app color="blue">
+      <VAppBarNavIcon @click="drawer = !drawer" />
+      <VToolbarTitle class="white--text">Sistema FarmVet</VToolbarTitle>
+      <VSpacer />
+      <VBtn icon><VIcon class="white--text">mdi-help-circle</VIcon></VBtn>
+      <VBtn icon><VIcon class="white--text">mdi-account</VIcon></VBtn>
+    </VAppBar>
 
-    <!--Menu Lateral-->
-    <v-navigation-drawer v-model="drawer" app>
-      <v-list class="d-flex flex-column h-100">
-        <div class="ma-2 pa-2 text-white">
-          <v-list-item v-for="(item, index) in items" :key="index" @click="this.$router.push(item.route)">
-            <v-row align="center" no-gutters>
-              <!-- Ícone à esquerda -->
-              <v-col cols="auto">
-                <svg-icon type="mdi" :path="item.icon" class="mr-2" />
-              </v-col>
-              <!-- Texto à direita -->
-              <v-col>
-                <v-list-item-title>{{ item.title }}</v-list-item-title>
-              </v-col>
-            </v-row>
-          </v-list-item>
-        </div>
+    <VNavigationDrawer v-model:opened="drawer" app class="drawer">
+      <VList nav dense class="white--text">
 
-        <div class="ma-2 pa-2 mt-auto">
-          <v-divider class="my-4"></v-divider>
-          <v-row justify="center" class="">
-            <v-col cols="8">
-              <v-img src="@/assets/logo-agetic.png" alt="Logo 1" max-width="150" />
-            </v-col>
-            <v-col align-self="center" cols="4">
-              <v-img src="@/assets/logo-ufms.png" alt="Logo 2" max-width="30" />
-            </v-col>
-          </v-row>
-        </div>
-      </v-list>
-    </v-navigation-drawer>
+        <VListItem
+          v-for="(item, i) in items"
+          :key="i"
+          link
+          @click="goTo(item.route)"
+        >
+          <VListItemIcon class="me-3">
+            <!-- reduzimos o tamanho pra 24px -->
+            <SvgIcon type="mdi" :path="item.icon" size="24" class="white--text" />
+          </VListItemIcon>
+          <VListItemContent>
+            <VListItemTitle class="white--text">{{ item.title }}</VListItemTitle>
+          </VListItemContent>
+        </VListItem>
+
+      </VList>
+
+      <div class="mt-auto pa-4">
+        <VDivider class="my-4" />
+        <VRow justify="center">
+          <VCol cols="8">
+            <VImg src="@/assets/logo-agetic.png" max-width="150" />
+          </VCol>
+          <VCol cols="4" class="d-flex align-center">
+            <VImg src="@/assets/logo-ufms.png" max-width="30" />
+          </VCol>
+        </VRow>
+      </div>
+    </VNavigationDrawer>
   </div>
 </template>
 
-<script>
-import SvgIcon from '@jamescoyle/vue-icon';
-import { mdiViewDashboard, mdiArchiveArrowDown, mdiBookOpenVariant, mdiAccountGroup, mdiHomeGroup, mdiFileChart, mdiExitToApp } from '@mdi/js';
-import { components } from 'vuetify/dist/vuetify-labs.js';
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import SvgIcon from '@jamescoyle/vue-icon'
+import {
+  mdiViewDashboard,
+  mdiArchiveArrowDown,
+  mdiBookOpenVariant,
+  mdiAccountGroup,
+  mdiHomeGroup,
+  mdiWarehouse,          // posição de estoque
+  mdiArrowDownBoldBox,   // entrada
+  mdiArrowUpBoldBox,     // saída
+  mdiChartLineVariant    // consumo
+} from '@mdi/js'
 
-export default {
-  components: {
-    SvgIcon,
-  },
-  data() {
-    return {
-      drawer: true,
-      // Itens do menu
-      items: [
-        { title: "Dashboard", route: "/", icon: mdiViewDashboard },
-        { title: "Movimentação", route: "/movimentacao", icon: mdiArchiveArrowDown },
-        { title: "Inventário", route: "/inventario", icon: mdiBookOpenVariant },
-        { title: "Fornecedores", route: "/fornecedores", icon: mdiAccountGroup },
-        { title: "Setores", route: "/setores", icon: mdiHomeGroup },
-        { title: "Relatórios", route: "/relatorios", icon: mdiFileChart },
-      ],
-    };
-  },
-};
+const drawer = ref(true)
+const router = useRouter()
+
+const items = [
+  { title: 'Dashboard',               route: '/',                      icon: mdiViewDashboard },
+  { title: 'Movimentação',            route: '/movimentacao',          icon: mdiArchiveArrowDown },
+  { title: 'Inventário',              route: '/inventario',            icon: mdiBookOpenVariant },
+  { title: 'Fornecedores',            route: '/fornecedores',          icon: mdiAccountGroup },
+  { title: 'Setores',                 route: '/setores',               icon: mdiHomeGroup },
+  { title: 'Posição de Estoque',      route: '/relatorios/estoque',    icon: mdiWarehouse },
+  { title: 'Relatório de Entrada', route: '/relatorios/entrada',    icon: mdiArrowDownBoldBox },
+  { title: 'Relatório de Saída',   route: '/relatorios/saida',      icon: mdiArrowUpBoldBox },
+  { title: 'Relatório de Consumo',    route: '/relatorios/consumo',    icon: mdiChartLineVariant },
+]
+
+function goTo(route) {
+  router.push(route)
+  drawer.value = false
+}
 </script>
 
 <style scoped>
-.v-navigation-drawer {
+.drawer {
   width: 250px;
-  background-color: #0088B7;
-  background-image: linear-gradient(to bottom, #0083B0 60%, #003C51 100%);
+  background: linear-gradient(to bottom, #0083B0 60%, #003C51 100%);
+}
+.white--text {
+  color: white !important;
+}
+
+.me-3 {
+  margin-inline-end: 12px;
 }
 </style>
