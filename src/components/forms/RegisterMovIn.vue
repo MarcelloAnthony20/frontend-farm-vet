@@ -24,7 +24,7 @@
         class="mb-2"
         v-model="lote.itemName"
         :items="itemNames"
-        :rules="[...requiredRule, ...maxLengthRule, ...itemValidationRule(lote)]"
+        :rules="[...requiredRule, ...maxLengthRule, ...itemValidationRule(lote), duplicateLoteRule(index)]"
         label="Nome do Item"
         variant="outlined"
         :no-data-text="'Nenhum item encontrado'"
@@ -32,8 +32,8 @@
         @update:model-value="updateItemId(lote)">
       </v-autocomplete>
 
-      <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule]" label="Número do Lote"
-                    variant="outlined"></v-text-field>
+      <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule, duplicateLoteRule(index)]"
+                    label="Número do Lote" variant="outlined"></v-text-field>
 
       <v-row>
         <v-col cols="12" md="6">
@@ -144,20 +144,11 @@ export default {
       maxLengthRule: [v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres'],
       futureDateRule: [v => {
         const parts = v.split(' ')[0].split('-');
-
-        const inputDateForComparison = new Date(
-          parseInt(parts[0]),
-          parseInt(parts[1]) - 1,
-          parseInt(parts[2])
-        );
-        inputDateForComparison.setHours(0, 0, 0, 0);
-
-        const todayForComparison = new Date();
-        todayForComparison.setHours(0, 0, 0, 0);
-
-        return inputDateForComparison >= todayForComparison || 'A data deve ser futura';
+        const inputDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return inputDate >= today || 'A data deve ser futura';
       }],
-
       loading: false
     };
   },
@@ -181,25 +172,20 @@ export default {
 
   methods: {
     fetchItems(query) {
-      // Busca dinâmica por nome de item com query
       if (query && query.length > 0) {
         apiItem.getSearchItems(query).then(res => {
           this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
           this.itemNames = res.map(item => item.nome);
-          // Atualiza os IDs dos itens já selecionados
           this.updateAllItemIds();
         });
       } else {
-        // Busca todos os itens ativos quando não há query
         apiItem.getSearchItems().then(res => {
           this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
           this.itemNames = res.map(item => item.nome);
-          // Atualiza os IDs dos itens já selecionados
           this.updateAllItemIds();
         });
       }
 
-      // Busca fornecedores apenas uma vez
       if (this.supplierList.length === 0) {
         apiSupplier.getSupplier().then(res => {
           this.supplierList = res.map(s => ({ id: s.fornecedor_id, name: s.nome }));
@@ -220,14 +206,9 @@ export default {
     },
 
     updateItemId(lote) {
-      // Atualiza o ID do item imediatamente quando o nome é selecionado
       if (lote.itemName) {
         const match = this.itemList.find(i => i.name === lote.itemName);
-        if (match) {
-          lote.itemId = match.id;
-        } else {
-          lote.itemId = null;
-        }
+        lote.itemId = match ? match.id : null;
       } else {
         lote.itemId = null;
       }
@@ -242,6 +223,22 @@ export default {
           return true;
         }
       ];
+    },
+
+    duplicateLoteRule(index) {
+      return v => {
+        const current = this.lotes[index];
+        if (!current.itemName || !current.numero_lote) return true;
+
+        const currentItem = current.itemName.trim().toLowerCase();
+        const currentLote = current.numero_lote.trim().toLowerCase();
+
+        return !this.lotes.some((l, i) =>
+          i !== index &&
+          l.itemName.trim().toLowerCase() === currentItem &&
+          l.numero_lote.trim().toLowerCase() === currentLote
+        ) || 'Item e Lote já adicionados!';
+      };
     },
 
     updateFornecedorId(name) {
@@ -282,7 +279,6 @@ export default {
 
       if (!valid) return;
 
-      // Validação adicional para garantir que todos os lotes têm item_id válido
       const invalidLotes = this.lotes.filter(lote => !lote.itemId);
       if (invalidLotes.length > 0) {
         alert('Todos os lotes devem ter um item válido selecionado.');
@@ -299,7 +295,7 @@ export default {
         via_compra: this.purchase,
         documento_origem: this.documentOrigin,
         lote: this.lotes.map(lote => ({
-          item_id: lote.itemId, // Usa diretamente o itemId que já foi validado
+          item_id: lote.itemId,
           numero_lote: lote.numero_lote,
           data_vencimento: lote.data_vencimento,
           data_de_recebimento: lote.data_de_recebimento,
