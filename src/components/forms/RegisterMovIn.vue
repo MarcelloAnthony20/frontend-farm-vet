@@ -20,15 +20,16 @@
     <div v-for="(lote, index) in lotes" :key="index" class="mt-4 mb-4 pa-4" style="border: 1px solid #ccc; border-radius: 8px;">
       <h4>Lote {{ index + 1 }}</h4>
 
-      <v-autocomplete
-        class="mb-2"
-        v-model="lote.itemName"
-        :items="itemNames"
-        :rules="[...requiredRule, ...maxLengthRule]"
-        label="Nome do Item"
-        variant="outlined"
-        :no-data-text="'Nenhum item encontrado'">
-      </v-autocomplete>
+            <v-autocomplete
+              v-model="item.name"
+              :items="itemNames"
+              label="Nome do Item"
+              variant="outlined"
+              :no-data-text="'Nenhum item encontrado'"
+              @update:search="fetchItems"
+              @blur="updateBatch(item)"
+              :rules="requiredRule"
+            />
 
       <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule]" label="Número do Lote"
         variant="outlined"></v-text-field>
@@ -210,6 +211,15 @@ export default {
         valor_total: '',
         valor_unitario: ''
       });
+    },
+
+    async updateBatch(item) {
+      if (item.name && item.quantity) {
+        item.itemId = this.itemList.find(i => i.name === item.name)?.id || 0;
+        const [limit, batchNumber] = await this.fetchBatch(item.itemId, item.quantity);
+        item.batch = batchNumber || 'Não há lotes ativos do item';
+        item.quantityLimit = limit;
+      }
     },
 
     removeLote(index) {

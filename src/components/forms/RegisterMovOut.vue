@@ -185,7 +185,7 @@ export default {
           requester: '',
           setor: '',
           setorId: '',
-          type: 'Consumo FAMEZ',
+          type: '',
           animalName: '',
           outDate: '',
         }
@@ -238,7 +238,7 @@ export default {
         requester: firstItem.requester || '',
         setor: firstItem.setor || '',
         setorId: firstItem.setorId || '',
-        type: firstItem.type || 'Consumo FAMEZ',
+        type: firstItem.type,
         animalName: firstItem.animalName || '',
         outDate: firstItem.outDate || '',
       };
@@ -288,36 +288,36 @@ export default {
         });
       },
 
-    async submitForm() {
-      this.loading = true;
-      const isValid = await this.$refs.form.validate();
-      if (!isValid.valid) {
-        this.loading = false;
-        return;
-      }
+async submitForm() {
+  this.loading = true;
+  const isValid = await this.$refs.form.validate();
+  if (!isValid.valid) {
+    this.loading = false;
+    return;
+  }
 
-      this.updateSetorId(this.items[0]);
+  this.updateSetorId(this.items[0]);
 
-      const head = this.items[0] || {};
-      const payload = {
-        data: head.outDate,
-        tipo_movimentacao: 'saida',
-        subtipo_movimentacao: head.type,
-        observacao: head.note,
-        nome_animal: head.animalName,
-        setor: head.setorId,
-        requerimento: head.request,
-        lote: this.items.map(i => ({
-          quantidade: i.quantity,
-          item_id: i.itemId
-        })),
-        ficha_clinica: head.record,
-        requerente: head.requester,
-      };
+  const head = this.items[0] || {};
+  const payload = {
+    data: head.outDate,
+    tipo_movimentacao: 'saida',
+    subtipo_movimentacao: (head.type || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
+    observacao: head.note,
+    nome_animal: head.animalName,
+    setor: head.setorId,
+    requerimento: head.request,
+    lote: this.items.map(i => ({
+      quantidade: i.quantity,
+      item_id: i.itemId
+    })),
+    ficha_clinica: head.record,
+    requerente: head.requester,
+  };
 
-      this.$emit('submitForm', payload);
-      this.loading = false;
-    },
+  this.$emit('submitForm', payload);
+  this.loading = false;
+},
 
     async updateBatch(item) {
       if (item.name && item.quantity) {
