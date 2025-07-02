@@ -54,7 +54,7 @@
                     {{ totalExiringItems ? totalExiringItems : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
-                    <h2>Próximo ao Vencimento</h2>
+                    <h2>Vencimento</h2>
                   </v-card-title>
                   <v-card-text class="text-align-justify">
                     Quantidade de itens que já venceram.
