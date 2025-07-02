@@ -1,20 +1,20 @@
 <template>
   <v-form ref="form" @submit.prevent="submitForm">
     <v-select class="mb-2 mt-8" v-model="typeInput" :items="typeInputOptions"
-      :rules="[...requiredRule]" label="Tipo de Entrada" variant="outlined">
+              :rules="[...requiredRule]" label="Tipo de Entrada" variant="outlined">
     </v-select>
 
     <v-autocomplete class="mb-2 mt-8" v-model="supplier.name" :items="supplierNames"
-      :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor" variant="outlined"
-      :no-data-text="'Nenhum fornecedor encontrado'"
-      @update:search="updateFornecedorId(supplier.name)">
+                    :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor" variant="outlined"
+                    :no-data-text="'Nenhum fornecedor encontrado'"
+                    @update:search="updateFornecedorId(supplier.name)">
     </v-autocomplete>
 
     <v-text-field class="mb-2" v-model="purchase" :rules="[...requiredRule, ...maxLengthRule]" label="Via de Compra"
-      variant="outlined"></v-text-field>
+                  variant="outlined"></v-text-field>
 
     <v-text-field class="mb-2" v-model="documentOrigin" :rules="[...requiredRule, ...maxLengthRule]"
-      label="Documento de Origem" variant="outlined"></v-text-field>
+                  label="Documento de Origem" variant="outlined"></v-text-field>
 
     <!-- Lotes Dinâmicos -->
     <div v-for="(lote, index) in lotes" :key="index" class="mt-4 mb-4 pa-4" style="border: 1px solid #ccc; border-radius: 8px;">
@@ -24,36 +24,38 @@
         class="mb-2"
         v-model="lote.itemName"
         :items="itemNames"
-        :rules="[...requiredRule, ...maxLengthRule]"
+        :rules="[...requiredRule, ...maxLengthRule, ...itemValidationRule(lote)]"
         label="Nome do Item"
         variant="outlined"
-        :no-data-text="'Nenhum item encontrado'">
+        :no-data-text="'Nenhum item encontrado'"
+        @update:search="fetchItems"
+        @update:model-value="updateItemId(lote)">
       </v-autocomplete>
 
       <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule]" label="Número do Lote"
-        variant="outlined"></v-text-field>
+                    variant="outlined"></v-text-field>
 
       <v-row>
         <v-col cols="12" md="6">
           <v-text-field class="mb-2" v-model="lote.data_vencimento" :rules="[...requiredRule, ...futureDateRule]"
-            label="Data de Vencimento" variant="outlined" type="date"></v-text-field>
+                        label="Data de Vencimento" variant="outlined" type="date"></v-text-field>
         </v-col>
 
         <v-col cols="12" md="6">
           <v-text-field class="mb-2" v-model="lote.data_de_recebimento" :rules="[...requiredRule, ...receiptDateRule(lote)]"
-            label="Data de Recebimento" variant="outlined" type="date"></v-text-field>
+                        label="Data de Recebimento" variant="outlined" type="date"></v-text-field>
         </v-col>
       </v-row>
 
       <v-row>
         <v-col cols="12" md="6">
           <v-text-field class="mb-2" v-model="lote.quantidade" :rules="[...requiredRule, ...numberRule]" label="Quantidade"
-            variant="outlined"></v-text-field>
+                        variant="outlined"></v-text-field>
         </v-col>
 
         <v-col cols="12" md="6">
           <v-text-field class="mb-2" v-model="lote.valor_total" :rules="[...requiredRule, ...priceRule]" label="Valor Total"
-            variant="outlined" prefix="R$"></v-text-field>
+                        variant="outlined" prefix="R$"></v-text-field>
         </v-col>
       </v-row>
 
@@ -179,19 +181,67 @@ export default {
 
   methods: {
     fetchItems(query) {
-      apiItem.getSearchItems(query).then(res => {
-        this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
-        this.itemNames = res.map(item => item.nome);
-        this.lotes.forEach(lote => {
-          const match = this.itemList.find(i => i.name === lote.itemName);
-          if (match) lote.itemId = match.id;
+      // Busca dinâmica por nome de item com query
+      if (query && query.length > 0) {
+        apiItem.getSearchItems(query).then(res => {
+          this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
+          this.itemNames = res.map(item => item.nome);
+          // Atualiza os IDs dos itens já selecionados
+          this.updateAllItemIds();
         });
-      });
+      } else {
+        // Busca todos os itens ativos quando não há query
+        apiItem.getSearchItems().then(res => {
+          this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
+          this.itemNames = res.map(item => item.nome);
+          // Atualiza os IDs dos itens já selecionados
+          this.updateAllItemIds();
+        });
+      }
 
-      apiSupplier.getSupplier().then(res => {
-        this.supplierList = res.map(s => ({ id: s.fornecedor_id, name: s.nome }));
-        this.supplierNames = res.map(s => s.nome);
+      // Busca fornecedores apenas uma vez
+      if (this.supplierList.length === 0) {
+        apiSupplier.getSupplier().then(res => {
+          this.supplierList = res.map(s => ({ id: s.fornecedor_id, name: s.nome }));
+          this.supplierNames = res.map(s => s.nome);
+        });
+      }
+    },
+
+    updateAllItemIds() {
+      this.lotes.forEach(lote => {
+        if (lote.itemName) {
+          const match = this.itemList.find(i => i.name === lote.itemName);
+          if (match) {
+            lote.itemId = match.id;
+          }
+        }
       });
+    },
+
+    updateItemId(lote) {
+      // Atualiza o ID do item imediatamente quando o nome é selecionado
+      if (lote.itemName) {
+        const match = this.itemList.find(i => i.name === lote.itemName);
+        if (match) {
+          lote.itemId = match.id;
+        } else {
+          lote.itemId = null;
+        }
+      } else {
+        lote.itemId = null;
+      }
+    },
+
+    itemValidationRule(lote) {
+      return [
+        () => {
+          if (lote.itemName && !lote.itemId) {
+            return 'Item selecionado não é válido. Por favor, selecione um item da lista.';
+          }
+          return true;
+        }
+      ];
     },
 
     updateFornecedorId(name) {
@@ -232,6 +282,13 @@ export default {
 
       if (!valid) return;
 
+      // Validação adicional para garantir que todos os lotes têm item_id válido
+      const invalidLotes = this.lotes.filter(lote => !lote.itemId);
+      if (invalidLotes.length > 0) {
+        alert('Todos os lotes devem ter um item válido selecionado.');
+        return;
+      }
+
       this.loading = true;
 
       const payload = {
@@ -242,7 +299,7 @@ export default {
         via_compra: this.purchase,
         documento_origem: this.documentOrigin,
         lote: this.lotes.map(lote => ({
-          item_id: this.itemList.find(i => i.name === lote.itemName)?.id || null,
+          item_id: lote.itemId, // Usa diretamente o itemId que já foi validado
           numero_lote: lote.numero_lote,
           data_vencimento: lote.data_vencimento,
           data_de_recebimento: lote.data_de_recebimento,
