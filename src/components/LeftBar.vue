@@ -8,7 +8,7 @@
       <VBtn icon><VIcon class="white--text">mdi-account</VIcon></VBtn>
     </VAppBar>
 
-    <VNavigationDrawer v-model:opened="drawer" app class="drawer">
+    <VNavigationDrawer v-model="drawer" app class="drawer">
       <VList nav dense class="white--text">
 
         <VListItem
