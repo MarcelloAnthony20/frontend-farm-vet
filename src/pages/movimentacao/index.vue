@@ -23,13 +23,13 @@
             <v-table v-if="movements.length != 0">
               <thead>
                 <tr>
-                  <th class="text-center" v-for="col in columns" :key="col">
+                  <th class="text-center" v-for="col in columns" :key="col" scope="col">
                     {{ col }}
                   </th>
-                  <th class="text-center">
+                  <th class="text-center" scope="col">
                     Data
                   </th>
-                  <th class="text-center">
+                  <th class="text-center" scope="col">
                     Ações
                   </th>
                 </tr>
@@ -38,11 +38,13 @@
                 <tr v-for="mov in pageMovements" :key="mov.id">
                   <td class="text-center">{{ mov.id }}</td>
 
-                  <td class="text-center" v-if="type === 'Saída'">{{ mov.setor.nome }}</td>
-                  <td class="text-center" v-else-if="type === 'Entrada'">{{ mov.fornecedor.nome }}</td>
-                  <td class="text-center" v-else>{{ mov?.lote.numero_lote || '' }}</td>
+                  <td class="text-center" v-if="type === 'Saída'">{{ mov?.setor?.nome || mov.setor_id }}</td>
+                  <td class="text-center" v-else-if="type === 'Entrada'">
+                    {{ mov.fornecedor?.nome || mov.fornecedor_id || 'Nome não renderizado' }}
+                  </td>
+                  <td class="text-center" v-else>{{ mov?.id || '' }}</td>
 
-                  <td class="text-center" v-if="type === 'Entrada'">{{ formatDate(mov.data_de_recebimento) }}</td>
+                  <td class="text-center" v-if="type === 'Entrada'">{{ formatDate(mov.data) }}</td>
                   <td class="text-center" v-else>{{ formatDate(mov.data) }}</td>
 
                   <td class="text-center">
@@ -68,8 +70,6 @@
 </template>
 
 <script>
-import MovementDetails from '@/components/dialogs/MovementDetails.vue';
-import apiLote from '@/services/apiLote';
 import apiMovement from '@/services/apiMovement';
 import apiSupplier from '@/services/apiSupplier';
 
@@ -90,17 +90,17 @@ export default {
       supplierList: {},
 
       columnsByType: {
-        Entrada: ['Lote ID', 'Fornecedor'],
+        Entrada: ['Movimentação ID', 'Fornecedor'],
         Perda: ['Movimentação ID', 'Lote'],
         Saída: ['Movimentação ID', 'Setor'],
         Vencimento: ['Movimentação ID', 'Lote']
       },
       placeholdersByType: {
-        Entrada: 'Pesquisar por fornecedor',
+        Entrada: 'Pesquisar por fornecedor, CNPJ ou Id de Lote',
         Perda: 'Pesquisar por lote',
         Saída: 'Pesquisar por setor',
         Vencimento: 'Pesquisar por lote'
-      }
+      },
     };
   },
   computed: {
@@ -125,8 +125,17 @@ export default {
         this.loading = true;
         let res;
 
+            let searchQuery = query;
+            if (this.type === 'Entrada' && searchQuery) {
+              const digits = searchQuery.replace(/\D/g, '');
+              console.log('CNPJ digits:', digits.length);
+              if (digits.length==14) {
+              query = digits;
+              }
+            }
+
         if (this.type === 'Entrada') {
-          res = await apiLote.getBatchBySupplier(query, apiPage);
+          res = await apiMovement.searchMovementEntry(query, apiPage);
         } else if (this.type === 'Perda') {
           res = await apiMovement.searchMovementLoss(query, apiPage);
         } else if (this.type === 'Saída') {

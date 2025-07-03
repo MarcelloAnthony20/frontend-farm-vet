@@ -3,7 +3,7 @@ import axios, { AxiosResponse } from "axios";
 const API_URL = 'http://localhost:8000';
 
 interface ApiResponse {
-  status: boolean;
+  status: string;
   message?: string;
   data?: any;
 }
@@ -100,6 +100,17 @@ export default {
       return response.data.data; 
     } catch (error: any) {
       throw new Error('Erro ao buscar itens com estoque baixo: ' + error.message);
+    }
+  },
+
+  async getExpiringItems(): Promise<Array<{ item: string; lote: string; validade: string }>> {
+    try {
+      const response: AxiosResponse<{ data: Array<{ item: string; lote: string; validade: string }> }> =
+        await axios.get(`${API_URL}/lote/proximos-vencimento`);
+      console.log("Aqui ó: ", response.data);
+      return response.data.data;
+    } catch (error: any) {
+      throw new Error('Erro ao buscar itens próximos ao vencimento: ' + error.message);
     }
   },
 };

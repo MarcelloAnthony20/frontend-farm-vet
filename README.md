@@ -11,35 +11,147 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
   
 ## Estrutura do Código
 ``` bash
-+---cypress : Contém os testes funcionais E2E 
-ª   +---downloads
-ª   +---E2E
-ª   +---fixtures
-ª   +---support
-+---public
-+---src
-    +---assets : Contém logos e imagens
-    +---components : Contém os componentes reutilizáveis da aplicação, como dialogs, formulários, botões e menus.
-    ª   +---dialogs
-    ª   +---forms
-    +---pages : Contém cada página acessível pelo menu lateral 
-    ª   +---fornecedores
-    ª   +---inventario
-    ª   ª   +---adicionar
-    ª   ª   +---editar
-    ª   ª       +---[id]
-    ª   +---movimentacao
-    ª   ª   +---adicionar
-    ª   +---relatorios
-    ª   +---setores
-    +---plugins
-    +---router : Configuração para rotas automáticas
-    +---services : Contém APIs de serviço
-    +---styles
+.
+├── .browserslistrc
+├── .editorconfig
+├── .eslintrc.js
+├── .gitignore
+├── components.d.ts
+├── cypress.config.ts
+├── estrutura.txt
+├── index.html
+├── package-lock.json
+├── package.json
+├── README.md
+├── tsconfig.json
+├── tsconfig.node.json
+├── tsconfig.cypress.json
+├── typed-router.d.ts
+├── vite.config.mts
+│
+├── cypress
+│   ├── downloads
+│   │   └── downloads.htm
+│   ├── E2E
+│   │   ├── fornecedores
+│   │   │   ├── cadastro-dadosJaCadastradosF010.cy.ts
+│   │   │   ├── cadastro-fornecedor-campos-ausentesF005.cy.ts
+│   │   │   ├── cadastro-fornecedorF001.cy.ts
+│   │   │   ├── editar-fornecedor.cy.ts
+│   │   │   ├── excluir-fornecedor.cy.ts
+│   │   │   ├── fornecedo-dados-invalido.cy.ts
+│   │   │   ├── fornecedor-dados-invalidosF008.cy.ts
+│   │   │   ├── fornecedor-metodo-invalidoF006.cy.ts
+│   │   │   ├── fornecedor-sem-campos-obrF002.cy.ts
+│   │   │   ├── fornecedor-submissao-sem-campos-obrigatoriosF007.cy.ts
+│   │   │   └── pesquisa-fornecedorF009.cy.ts
+│   │   ├── inventario
+│   │   │   ├── cadastro-catmat-existenteI005.cy.ts
+│   │   │   ├── cadastro-item-campos-obrI001.cy.ts
+│   │   │   ├── cadastro-item-corretamenteI003.cy.ts
+│   │   │   ├── cadastro-item-limite-charI004.cy.ts
+│   │   │   ├── catmat_nuloI002.cy.ts
+│   │   │   ├── dashbord-total-itens-valor.cy.ts
+│   │   │   ├── editar-itemI007.cy.ts
+│   │   │   ├── paginacao-correta-itens.cy.ts
+│   │   │   ├── requisicao-paginacao.cy.ts
+│   │   │   ├── soft-delete-item.cy.ts
+│   │   │   └── validacao-catmat-9digI009.cy.ts
+│   │   ├── movimentacao
+│   │   │   ├── movimentacoes.cy.ts
+│   │   │   └── stepper-movimentacao-visualizacao.cy.ts
+│   │   ├── relatorios
+│   │   │   ├── posicao-estoque.cy.ts
+│   │   │   └── Relatorio-de-saida.cy.ts
+│   │   └── setor
+│   │       ├── setor.cy.ts
+│   │       └── testando.ts
+│   ├── fixtures
+│   │   └── example.json
+│   └── support
+│       ├── commands.ts
+│       └── e2e.ts
+│
+├── public
+│   └── favicon.ico
+│
+├── src
+│   ├── App.vue
+│   ├── main.ts
+│   ├── vite-env.d.ts
+│   ├── assets
+│   │   ├── icon_pdf.png
+│   │   ├── icon_planilha.png
+│   │   ├── logo-agetic.png
+│   │   ├── logo-ufms.png
+│   │   ├── logo.png
+│   │   ├── logo.svg
+│   │   └── ufms_logo_negativo_rgb.png
+│   ├── components
+│   │   ├── dialogs
+│   │   │   ├── MovementDetails.vue
+│   │   │   └── MovementHelper.vue
+│   │   └── forms
+│   │       ├── ItemForm.vue
+│   │       ├── ItemLoteViewer.vue
+│   │       ├── ItemStepper.vue
+│   │       ├── ItemViewer.vue
+│   │       ├── MovimentacaoLoteViewer.vue
+│   │       ├── RegisterMovDue.vue
+│   │       ├── RegisterMovIn.vue
+│   │       ├── RegisterMovLoss.vue
+│   │       ├── RegisterMovOut.vue
+│   │       ├── SectorForm.vue
+│   │       ├── SupplierForm.vue
+│   │       ├── CancelBtn.vue
+│   │       ├── Dashboard.vue
+│   │       ├── HelloWorld.vue
+│   │       ├── LeftBar.vue
+│   │       └── LowStock.vue
+│   ├── pages
+│   │   ├── fornecedores
+│   │   │   └── index.vue
+│   │   ├── inventario
+│   │   │   ├── adicionar
+│   │   │   │   └── index.vue
+│   │   │   └── editar
+│   │   │       └── [id]
+│   │   │           └── index.vue
+│   │   ├── movimentacao
+│   │   │   ├── adicionar
+│   │   │   │   └── index.vue
+│   │   │   └── index.vue
+│   │   ├── relatorios
+│   │   │   ├── entrada
+│   │   │   │   └── index.vue
+│   │   │   ├── estoque
+│   │   │   │   └── index.vue
+│   │   │   └── saida
+│   │   │       └── index.vue
+│   │   └── setores
+│   │       └── index.vue
+│   ├── plugins
+│   │   ├── index.ts
+│   │   ├── README.md
+│   │   └── vuetify.ts
+│   ├── router
+│   │   └── index.ts
+│   ├── services
+│   │   ├── apiItem.ts
+│   │   ├── apiLote.ts
+│   │   ├── apiMov.ts
+│   │   ├── apiMovement.ts
+│   │   ├── apiRelatorio.ts
+│   │   ├── apiSector.ts
+│   │   └── apiSupplier.ts
+│   └── styles
+│       ├── README.md
+│       └── settings.scss
+
 ```
 ## Funcionalidades
 
-As seguintes funcionalodades estão implementadas no sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.1`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.1)).
+As seguintes funcionalodades foram implementadas na primeira iteração do sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.1`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.1)).
 
 - [ ] Cadastro de item de inventário
 - [ ] Listagem de itens
@@ -53,6 +165,21 @@ As seguintes funcionalodades estão implementadas no sistema. As marcadas foram 
 - [x] Listagem de movimentações
 - [x] Listagem de setores
 
+As seguintes funcionalodades estão implementadas no sistema ao final da segunda iteração. As marcadas foram implementadas na última versão (e.g. branch [`release/2.0.0`](https://github.com/FarmVet-UFMS/FarmVet-Front/tree/release/v2.0.0)).
+
+- [x] Cadastro de item de inventário
+- [x] Listagem de itens
+- [x] Edição de itens
+- [ ] Alerta de estoque baixo
+- [x] Cadastro de fornecedor
+- [x] Listagem de fornecedores
+- [x] Menu lateral
+- [x] Cadastro de lotes
+- [x] Cadastro de saída de itens
+- [x] Listagem de movimentações
+- [x] Cadastro de Setores
+- [x] Listagem de setores
+      
 ## Requisitos
 
 Esse sistema foi desenvolvido e amplamente testado am ambiente Windows. É necessário que o seguinte programa esteja instalado para o sistema funcionar.
@@ -72,12 +199,19 @@ O sistema estará funcionando na url http://localhost:3000/.
 
 ## Autores
 
-Esse sistema foi desenvolvido pela seguinte equipe:
+Esse sistema foi proposto por Elza Domingues e Mayara Rodrigues. 
 
+E foi orientado durante a primeira iteração pela professora [Maria Istela Cagnin Machado](https://github.com/istela) e contou com a seguinte equipe: 
 - [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) (alice.s@ufms.br)
 - [Enzo Haruo França Okita](https://github.com/enzookita) (enzo.okita@ufms.br)
 - [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) (felipe_rocha@ufms.br)
 - [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) (freitas.costa@ufms.br)
 - [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) (kelvisck.cabral@ufms.br)
 
-Orientado pela professora [Maria Istela Cagnin Machado](https://github.com/istela) e proposto por Elza Domingues e Mayara Rodrigues.
+E foi orientado durante a segunda iteração pelo professor [Hudson Silva Borges](https://github.com/hsborges) e contou com a seguinte equipe: 
+- [Pedro Henrique Weber Carvalhaes](https://github.com/PedroWC) (henrique.carvalhaes@ufms.br)
+- [Wagner Rodrigues da Silva](https://github.com/WagnerRdeV) (wagner_r@ufms.br)
+- [Lucas Ulbrecht Patrizi](https://github.com/LucasUlbrecht) (l_ulbrecht@ufms.br)
+- [Felipe Franco Pellissari](https://github.com/FeliPellissari) (felipe.pellissari@ufms.br)
+- [Lucas César Ken Hakoma](https://github.com/Lucashokama) (lucas.hokama@ufms.br)
+- [Vinicius Feitosa Gonçalves](https://github.com/viniEng) (goncalves.feitosa@ufms.br)

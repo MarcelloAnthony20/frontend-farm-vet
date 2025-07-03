@@ -1,16 +1,43 @@
 <template>
-  <v-dialog v-model="show" max-width="500">
-    <v-card title="Cadastrar Fornecedor">
+  <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="500">
+    <v-card :title="isEdit ? 'Editar Fornecedor' : 'Cadastrar Fornecedor'">
       <v-form ref="form" @submit.prevent="submitForm">
         <v-card-text class="pt-0">
-          <v-text-field class="mb-2" v-model="newSupplier.name" label="Nome do Fornecedor" variant="outlined"
-            :rules="requiredRule" required></v-text-field>
-          <v-text-field class="mb-2" v-model="newSupplier.phone" label="Telefone" variant="outlined" :rules="phoneRule"
-            @input="formatPhone" required></v-text-field>
-          <v-text-field class="mb-2" v-model="newSupplier.email" label="E-mail" variant="outlined" :rules="emailRule"
-            required></v-text-field>
-          <v-text-field v-model="newSupplier.cnpj" label="CNPJ" maxlength="18" variant="outlined"
-            :rules="[...requiredRule, ...cnpjRule]" @input="formatCNPJ" required></v-text-field>
+          <v-text-field
+            class="mb-2"
+            v-model="newSupplier.name"
+            label="Nome do Fornecedor"
+            variant="outlined"
+            :rules="requiredRule"
+            required
+          />
+          <v-text-field
+            class="mb-2"
+            v-model="newSupplier.phone"
+            label="Telefone"
+            variant="outlined"
+            :rules="phoneRule"
+            @input="formatPhone"
+            required
+          />
+          <v-text-field
+            class="mb-2"
+            v-model="newSupplier.email"
+            label="E-mail"
+            variant="outlined"
+            :rules="emailRule"
+            required
+          />
+          <v-text-field
+            v-model="newSupplier.cnpj"
+            label="CNPJ"
+            maxlength="18"
+            variant="outlined"
+            :rules="[...requiredRule, ...cnpjRule]"
+            @input="formatCNPJ"
+            required
+            :disabled="isEdit"
+          />
         </v-card-text>
 
         <v-card-actions class="pb-4 pt-0 px-4">
@@ -31,10 +58,10 @@
 <script>
 export default {
   props: {
-    loading: false,
-    value: {
+    loading: Boolean,
+    modelValue: {
       type: Boolean,
-      required: true,
+      required: true
     },
     newSupplier: {
       type: Object,
@@ -45,10 +72,14 @@ export default {
         cnpj: '',
       }),
     },
+    isEdit: {
+      type: Boolean,
+      default: false
+    }
   },
+
   data() {
     return {
-      show: this.value,
       emailRule: [
         v => {
           if (!v) return true;
@@ -70,6 +101,7 @@ export default {
       ],
     };
   },
+
   methods: {
     formatCNPJ() {
       let cnpj = this.newSupplier.cnpj.replace(/\D/g, '')
@@ -79,6 +111,7 @@ export default {
         .replace(/(\d{4})(\d)/, "$1-$2");
       this.newSupplier.cnpj = cnpj;
     },
+
     formatPhone() {
       let phone = this.newSupplier.phone.replace(/\D/g, '');
       if (phone.length <= 10) {
@@ -88,6 +121,7 @@ export default {
       }
       this.newSupplier.phone = phone;
     },
+
     isValidCNPJ(cnpj) {
       cnpj = cnpj.replace(/\D/g, '');
       if (cnpj.length != 14 || /^(\d)\1+$/.test(cnpj))
@@ -98,10 +132,12 @@ export default {
       let d2 = this.calcCheckDigit(cnpj.substring(0, t + 1));
       return d === d1.toString() + d2.toString();
     },
+
     isValidPhone(phone) {
       phone = phone.replace(/\D/g, '');
       return /^(\d{10}|\d{11})$/.test(phone);
     },
+
     calcCheckDigit(num) {
       let s = 0, pos = num.length - 7;
       for (let i = num.length; i >= 1; i--) {
@@ -110,9 +146,11 @@ export default {
       }
       return (s % 11 < 2 ? 0 : 11 - s % 11);
     },
+
     closeDialog() {
-      this.show = false;
+      this.$emit('update:modelValue', false);
     },
+
     async submitForm() {
       const { valid } = await this.$refs.form.validate();
       if (valid) {

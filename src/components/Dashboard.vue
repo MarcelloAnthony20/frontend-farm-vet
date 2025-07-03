@@ -51,10 +51,10 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle class="mt-4 text-align-justify">
-                    <br>
+                    {{ totalExiringItems ? totalExiringItems : "Carregando..." }}
                   </v-card-subtitle>
                   <v-card-title class="text-align-justify">
-                    <h2>Vencidos</h2>
+                    <h2>Vencimento</h2>
                   </v-card-title>
                   <v-card-text class="text-align-justify">
                     Quantidade de itens que já venceram.
@@ -79,30 +79,35 @@
             </v-col>
           </div>
 
-
           <v-col cols="12" md="12">
             <v-card class="mt-2 ml-8 mr-8 md-8" variant="outlined"
               style="border-color: #D1DBE5; background-color: #F7FAFA">
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="12" md="6">
                   <v-card-title>
-                    Adicionar ao inventário
+                    Adicionar Movimentação
                   </v-card-title>
 
                   <v-card-subtitle class="mb-2">
-                    Adicione itens rápidamente ao inventário.
+                    Registre movimentações de entrada ou saída no inventário.
                   </v-card-subtitle>
                 </v-col>
 
-                <v-col justify="end" align="end">
-                  <v-btn class="ma-2 mr-6 mt-6" color="primary" rounded="xl" @click="goToAddItem">Adicionar Item</v-btn>
+                <v-col cols="12" md="6" class="text-right">
+                  <v-btn class="ma-2 mr-2" color="green" rounded="xl" @click="goToAddMovement('entrada')">
+                    <v-icon left>mdi-arrow-down</v-icon>
+                    Movimentação de Entrada
+                  </v-btn>
+                  <v-btn class="ma-2 mr-6" color="red" rounded="xl" @click="goToAddMovement('saida')">
+                    <v-icon left>mdi-arrow-up</v-icon>
+                    Movimentação de Saída
+                  </v-btn>
                 </v-col>
               </v-row>
             </v-card>
           </v-col>
         </v-card>
       </v-tabs-window-item>
-
     </v-tabs-window>
   </v-container>
 </template>
@@ -118,22 +123,20 @@ export default {
       totalInventoryValue: null,
       lowStockItems: [],
       totalLowStockItems: [],
+      expiringItems: [],
       allItems: "",
-
-
+      totalExiringItems: 0,
     };
-
   },
 
   async mounted() {
-
     await this.fetchTotalInventoryValue();
     await this.fetchLowStockItems();
+    await this.fetchExpiringItems();
     await this.fetchAllItems();
   },
 
   methods: {
-
     async fetchTotalInventoryValue() {
       try {
         this.totalInventoryValue = await apiLote.getTotalValue();
@@ -152,6 +155,16 @@ export default {
       }
     },
 
+    async fetchExpiringItems() {
+      try {
+        const response = await apiLote.getExpiringItems();
+        this.expiringItems = response;
+        this.totalExiringItems = response.length;
+      } catch (error) {
+        console.error("Erro ao buscar itens próximos ao vencimento:", error);
+      }
+    },  
+
     async fetchAllItems() {
       try {
         const response = await apiItem.searchItemsByName('', 1);
@@ -166,12 +179,27 @@ export default {
       this.$emit('redirectTo', 1);
     },
 
-    goToAddItem() {
-      this.$router.push('/inventario/adicionar')
+    /**
+     * Redireciona para a página de adicionar movimentação com o tipo pré-selecionado.
+     * @param {string} type - O tipo de movimentação ('entrada', 'saida', 'vencimento', 'perda').
+     */
+    goToAddMovement(type) {
+      // Garante que o tipo está em minúsculo e sem acentos
+      const map = {
+        entrada: 'entrada',
+        saida: 'saida',
+        vencimento: 'vencimento',
+        perda: 'perda'
+      };
+      const tipo = map[type.toLowerCase()] || 'entrada';
+      this.$router.push({ path: '/movimentacao/adicionar', query: { tipo } });
     },
   },
 
   computed: {
+    totalExpiringItems() {
+      return this.totalExiringItems;
+    },
     lowStockItemCount() {
       return this.totalLowStockItems.length;
     },

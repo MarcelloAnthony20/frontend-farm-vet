@@ -1,71 +1,83 @@
 <template>
   <v-form ref="form" @submit.prevent="submitForm">
-    
     <v-select class="mb-2 mt-8" v-model="typeInput" :items="typeInputOptions"
-      :rules="[...requiredRule]" label="Tipo de Entrada" variant="outlined">
+              :rules="[...requiredRule]" label="Tipo de Entrada" variant="outlined">
     </v-select>
 
-    <v-autocomplete class="mb-2 mt-8" v-model="item.name" :items="itemNames"
-      :rules="[...requiredRule, ...maxLengthRule]" label="Nome do Item" variant="outlined"
-      :no-data-text="'Nenhum item encontrado'" @update:search="fetchItems">
-    </v-autocomplete>  
+    <v-autocomplete class="mb-2 mt-8" v-model="supplier.name" :items="supplierNames"
+                    :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor" variant="outlined"
+                    :no-data-text="'Nenhum fornecedor encontrado'"
+                    @update:search="updateFornecedorId(supplier.name)">
+    </v-autocomplete>
 
-    <v-text-field class="mb-2" v-model="lotNumber" :rules="[...requiredRule, ...numberRule]" label="Número do Lote"
-      variant="outlined"></v-text-field>
-    <v-row>
-      <v-col cols="12" md="6" style="">
-        <v-text-field class="mb-2" v-model="dueDate" :rules="[...requiredRule, ...futureDateRule]"
-          label="Data de Vencimento" variant="outlined" type="date"></v-text-field>
-      </v-col>
+    <v-text-field class="mb-2" v-model="purchase" :rules="[...requiredRule, ...maxLengthRule]" label="Via de Compra"
+                  variant="outlined"></v-text-field>
 
-      <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="receiptDate" :rules="[...requiredRule, ...receiptDateRule]"
-          label="Data de Recebimento" variant="outlined" type="date"></v-text-field>
-      </v-col>
-    </v-row>
+    <v-text-field class="mb-2" v-model="documentOrigin" :rules="[...requiredRule, ...maxLengthRule]"
+                  label="Documento de Origem" variant="outlined"></v-text-field>
 
-    <v-row>
-      <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="quantity" :rules="[...requiredRule, ...numberRule]" label="Quantidade"
-          variant="outlined"></v-text-field>
-      </v-col>
+    <!-- Lotes Dinâmicos -->
+    <div v-for="(lote, index) in lotes" :key="index" class="mt-4 mb-4 pa-4" style="border: 1px solid #ccc; border-radius: 8px;">
+      <h4>Lote {{ index + 1 }}</h4>
 
-      <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="totalValue" :rules="[...requiredRule, ...priceRule]" label="Valor Total"
-          variant="outlined" prefix="R$"></v-text-field>
-      </v-col>
-    </v-row>
+      <v-autocomplete
+        class="mb-2"
+        v-model="lote.itemName"
+        :items="itemNames"
+        :rules="[...requiredRule, ...maxLengthRule, ...itemValidationRule(lote), duplicateLoteRule(index)]"
+        label="Nome do Item"
+        variant="outlined"
+        :no-data-text="'Nenhum item encontrado'"
+        @update:search="fetchItems"
+        @update:model-value="updateItemId(lote)">
+      </v-autocomplete>
 
-    <v-row>
-      <v-col cols="12" md="6">
-        <v-text-field disabled class="mb-2" v-model="unitValue" 
-          label="Valor Unitário" variant="outlined" prefix="R$"></v-text-field>
-      </v-col>
+      <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule, duplicateLoteRule(index)]"
+                    label="Número do Lote" variant="outlined"></v-text-field>
 
-      <v-col cols="12" md="6">
-        <v-autocomplete class="mb-2" v-model="supplier.name" :items="supplierNames"
-          :rules="[...requiredRule, ...maxLengthRule]" label="Fornecedor" variant="outlined"
-          :no-data-text="'Nenhum item encontrado'"
-          @update:search="supplier.supplierId = this.supplierList.find(a => a.name === supplier.name).id"></v-autocomplete>
-      </v-col>
-    </v-row>
+      <v-row>
+        <v-col cols="12" md="6">
+          <v-text-field class="mb-2" v-model="lote.data_vencimento" :rules="[...requiredRule, ...futureDateRule]"
+                        label="Data de Vencimento" variant="outlined" type="date"></v-text-field>
+        </v-col>
 
-    <v-row>
-      <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="purchase" :rules="[...requiredRule, ...maxLengthRule]" label="Via de Compra"
-          variant="outlined"></v-text-field>
-      </v-col>
+        <v-col cols="12" md="6">
+          <v-text-field class="mb-2" v-model="lote.data_de_recebimento" :rules="[...requiredRule, ...receiptDateRule(lote)]"
+                        label="Data de Recebimento" variant="outlined" type="date"></v-text-field>
+        </v-col>
+      </v-row>
 
-      <v-col cols="12" md="6">
-        <v-text-field class="mb-2" v-model="documentOrigin" :rules="[...requiredRule, ...maxLengthRule]"
-          label="Documento de Origem" variant="outlined"></v-text-field>
-      </v-col>
-    </v-row>
+      <v-row>
+        <v-col cols="12" md="6">
+          <v-text-field class="mb-2" v-model="lote.quantidade" :rules="[...requiredRule, ...numberRule]" label="Quantidade"
+                        variant="outlined"></v-text-field>
+        </v-col>
 
+        <v-col cols="12" md="6">
+          <v-text-field class="mb-2" v-model="lote.valor_total" :rules="[...requiredRule, ...priceRule]" label="Valor Total"
+                        variant="outlined" prefix="R$"></v-text-field>
+        </v-col>
+      </v-row>
 
+      <v-text-field
+        disabled
+        class="mb-2"
+        v-model="lote.valor_unitario"
+        label="Valor Unitário"
+        variant="outlined"
+        prefix="R$"
+      />
 
+      <v-btn color="red" variant="outlined" @click="removeLote(index)" class="mt-2" v-if="lotes.length > 1">
+        Remover Lote
+      </v-btn>
+    </div>
 
-    <v-row justify="space-between">
+    <v-btn color="secondary" variant="outlined" @click="addLote">
+      Adicionar Lote
+    </v-btn>
+
+    <v-row justify="space-between" class="mt-6">
       <v-col cols="12" md="2" sm="3">
         <v-btn color="grey" @click="cancel" block>
           Cancelar
@@ -78,42 +90,22 @@
       </v-col>
     </v-row>
   </v-form>
-
 </template>
 
 <script>
-
 import apiItem from '@/services/apiItem';
 import apiSupplier from '@/services/apiSupplier';
 
 export default {
-  props: {
-    initialData: {
-      type: Object,
-      default: () => ({
-        dueDate: '',
-        receiptDate: '',
-        lotNumber: '',
-        quantity: '',
-        totalValue: '',
-        unitValue: '',
-        purchase: '',
-        documentOrigin: '',
-      })
-    },
-
-  },
   data() {
     return {
-
-      typeInput: '', 
-      typeInputOptions: ['Concessão', 'Empréstimo', 'Devolução'],
+      typeInput: '',
+      typeInputOptions: ['Compra', 'Empréstimo', 'Devolução'],
       typeInputMap: {
-        'Concessão': 'Entrada',
+        'Compra': 'Compra',
         'Empréstimo': 'Emprestimo',
         'Devolução': 'Devolucao',
       },
-
 
       supplier: {
         name: '',
@@ -122,15 +114,24 @@ export default {
       supplierNames: [],
       supplierList: [],
 
-      item: {
-        name: '',
-        itemId: null 
-      },
-      itemNames: [],  
+      itemNames: [],
       itemList: [],
 
+      purchase: '',
+      documentOrigin: '',
+      lotes: [
+        {
+          itemName: '',
+          itemId: null,
+          numero_lote: '',
+          data_vencimento: '',
+          data_de_recebimento: '',
+          quantidade: '',
+          valor_total: '',
+          valor_unitario: ''
+        }
+      ],
 
-      ...this.initialData,
       priceRule: [
         v => /^(\d+([.,]\d{0,2})?)?$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => (v ? v.replace(',', '.').length <= 12 : true) || 'O máximo permitido são 9 dígitos',
@@ -139,122 +140,179 @@ export default {
         v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
       ],
-      requiredRule: [
-        v => !!v || 'Este campo é obrigatório',
-      ],
-      maxLengthRule: [
-        v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
-      ],
-      futureDateRule: [
-        v => new Date(v) > new Date() || 'A data deve ser futura',
-      ],
-      receiptDateRule: [
-        v => new Date(v) < new Date(this.dueDate) || 'A data de recebimento deve ser anterior à data de vencimento',
-      ],
+      requiredRule: [v => !!v || 'Este campo é obrigatório'],
+      maxLengthRule: [v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres'],
+      futureDateRule: [v => {
+        const parts = v.split(' ')[0].split('-');
+        const inputDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return inputDate >= today || 'A data deve ser futura';
+      }],
       loading: false
     };
   },
 
-
   watch: {
-    quantity(val) {
-      this.calculateUnitValue();
-    },
-    totalValue(val) {
-      this.calculateUnitValue();
+    lotes: {
+      deep: true,
+      handler(newLotes) {
+        newLotes.forEach(lote => {
+          const q = parseFloat(lote.quantidade);
+          const total = parseFloat(lote.valor_total);
+          if (!isNaN(q) && !isNaN(total) && q > 0) {
+            lote.valor_unitario = (total / q).toFixed(2);
+          } else {
+            lote.valor_unitario = '';
+          }
+        });
+      }
     }
   },
 
   methods: {
-
     fetchItems(query) {
-      apiItem.getSearchItems(query).then(res => {
-        this.itemList = res.map(item => ({
-          id: item.id,
-          name: item.nome,
-        }));
-        this.itemNames = res.map(item => item.nome);
-        
-        this.item.name = query;
-        this.item.itemId = this.itemList.find(i => i.name === query).id;
-      });
+      if (query && query.length > 0) {
+        apiItem.getSearchItems(query).then(res => {
+          this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
+          this.itemNames = res.map(item => item.nome);
+          this.updateAllItemIds();
+        });
+      } else {
+        apiItem.getSearchItems().then(res => {
+          this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
+          this.itemNames = res.map(item => item.nome);
+          this.updateAllItemIds();
+        });
+      }
 
-      apiSupplier.getSupplier().then(res => {
-        this.supplierList = res.map(supplier => ({
-          id: supplier.fornecedor_id,
-          name: supplier.nome,
-        }));
-        this.supplierNames = res.map(supplier => supplier.nome);
-      });
-    },
-
-    updateFornecedorId(selectedSupplierName) {
-      const selectedSupplier = this.supplierList.find(s => s.name === selectedSupplierName);
-      if (selectedSupplier) {
-        this.supplier.supplierId = selectedSupplier.id;
+      if (this.supplierList.length === 0) {
+        apiSupplier.getSupplier().then(res => {
+          this.supplierList = res.map(s => ({ id: s.fornecedor_id, name: s.nome }));
+          this.supplierNames = res.map(s => s.nome);
+        });
       }
     },
 
-    calculateUnitValue() {
-      if (this.quantity && this.totalValue) {
-        const quantity = parseFloat(this.quantity);
-        const totalValue = parseFloat(this.totalValue);
-
-
-        if (!isNaN(quantity) && !isNaN(totalValue) && quantity > 0) {
-          this.unitValue = (totalValue / quantity).toFixed(2);
-        } else {
-          this.unitValue = '';
+    updateAllItemIds() {
+      this.lotes.forEach(lote => {
+        if (lote.itemName) {
+          const match = this.itemList.find(i => i.name === lote.itemName);
+          if (match) {
+            lote.itemId = match.id;
+          }
         }
+      });
+    },
+
+    updateItemId(lote) {
+      if (lote.itemName) {
+        const match = this.itemList.find(i => i.name === lote.itemName);
+        lote.itemId = match ? match.id : null;
+      } else {
+        lote.itemId = null;
       }
     },
 
+    itemValidationRule(lote) {
+      return [
+        () => {
+          if (lote.itemName && !lote.itemId) {
+            return 'Item selecionado não é válido. Por favor, selecione um item da lista.';
+          }
+          return true;
+        }
+      ];
+    },
+
+    duplicateLoteRule(index) {
+      return v => {
+        const current = this.lotes[index];
+        if (!current.itemName || !current.numero_lote) return true;
+
+        const currentItem = current.itemName.trim().toLowerCase();
+        const currentLote = current.numero_lote.trim().toLowerCase();
+
+        return !this.lotes.some((l, i) =>
+          i !== index &&
+          l.itemName.trim().toLowerCase() === currentItem &&
+          l.numero_lote.trim().toLowerCase() === currentLote
+        ) || 'Item e Lote já adicionados!';
+      };
+    },
+
+    updateFornecedorId(name) {
+      const selected = this.supplierList.find(s => s.name === name);
+      if (selected) this.supplier.supplierId = selected.id;
+    },
+
+    addLote() {
+      this.lotes.push({
+        itemName: '',
+        itemId: null,
+        numero_lote: '',
+        data_vencimento: '',
+        data_de_recebimento: '',
+        quantidade: '',
+        valor_total: '',
+        valor_unitario: ''
+      });
+    },
+
+    removeLote(index) {
+      this.lotes.splice(index, 1);
+    },
+
+    receiptDateRule(lote) {
+      return [
+        v => new Date(v) < new Date(lote.data_vencimento) || 'Data de recebimento deve ser anterior à de vencimento'
+      ];
+    },
 
     cancel() {
-      this.$router.push('/movimentacao')
+      this.$router.push('/movimentacao');
     },
+
     async submitForm() {
       const backendTypeInput = this.typeInputMap[this.typeInput];
       const { valid } = await this.$refs.form.validate();
 
-      if (valid) {
-        this.loading = true;
-        const baseData = {
+      if (!valid) return;
 
-          numero_lote: this.lotNumber,
-          item_id: this.item.itemId,
-          quantidade: this.quantity,
-          valor_unitario: this.unitValue,
-          valor_total: this.totalValue,
-          data_vencimento: this.dueDate,
-          data_de_recebimento: this.receiptDate,
-          fornecedor_id: this.supplier.supplierId,
-          via_compra: this.purchase,
-          documento_de_origem: this.documentOrigin,
-          tipo_entrada: backendTypeInput,
-        }
-
-        console.log(baseData);
-
-        this.$emit('submitForm', Object.entries(baseData)
-          .reduce((acc, [key, value]) => {
-            if (value) acc[key] = value;
-            return acc;
-          }, {}));
-      } else {
-        console.log('Erro na validação do formulário.');
+      const invalidLotes = this.lotes.filter(lote => !lote.itemId);
+      if (invalidLotes.length > 0) {
+        alert('Todos os lotes devem ter um item válido selecionado.');
+        return;
       }
 
-      this.loading = false;
+      this.loading = true;
 
+      const payload = {
+        tipo_movimentacao: 'entrada',
+        subtipo_movimentacao: backendTypeInput.toLowerCase(),
+        data: this.lotes[0].data_de_recebimento,
+        fornecedor_id: this.supplier.supplierId,
+        via_compra: this.purchase,
+        documento_origem: this.documentOrigin,
+        lote: this.lotes.map(lote => ({
+          item_id: lote.itemId,
+          numero_lote: lote.numero_lote,
+          data_vencimento: lote.data_vencimento,
+          data_de_recebimento: lote.data_de_recebimento,
+          quantidade: parseInt(lote.quantidade),
+          valor_unitario: parseFloat(lote.valor_unitario),
+          valor_total: parseFloat(lote.valor_total),
+          is_ativo: true
+        }))
+      };
 
-
+      console.log('Payload final:', payload);
+      this.$emit('submitForm', payload);
     }
   },
 
   mounted() {
     this.fetchItems();
   }
-
-}
+};
 </script>
