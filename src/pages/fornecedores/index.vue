@@ -41,7 +41,7 @@
                   <td>{{ supplier.fornecedor_id }}</td>
                   <td>{{ supplier.nome }}</td>
                   <td>{{ formatPhone(supplier.telefone) }}</td>
-                  <td>{{ supplier.cnpj }}</td>
+                  <td>{{ formatCNPJ(supplier.cnpj) }}</td>
                   <td>{{ supplier.email }}</td>
                   <td class="text-center">
                     <v-tooltip text="Editar">
@@ -116,9 +116,8 @@ export default {
     return {
       dialog: false,
       loading: false,
-      // usado tanto para criação quanto para edição
       currentSupplier: { name: '', phone: '', cnpj: '', email: '' },
-      editingId: null,          // id do fornecedor em edição
+      editingId: null,
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: '',
@@ -202,20 +201,33 @@ export default {
     },
 
     async loadData(query, page, isSearch) {
-      const apiPage = Math.ceil(page / 10)
-      if (this.apiPage !== apiPage || isSearch || !this.suppliers.length) {
-        this.errorMessage = false
-        this.loading = true
-        try {
-          const res = await apiSupplier.searchSupplier(query, apiPage)
-          this.apiPage = apiPage
-          this.suppliers = res.data
-          this.maxPage = Math.ceil(res.pagination.total_fornecedor / 10)
-        } catch {
-          this.errorMessage = true
-        } finally {
-          this.loading = false
+      this.errorMessage = false
+      this.loading = true
+      try {
+        const firstRes = await apiSupplier.searchSupplier(query, 1)
+        const total = firstRes.pagination.total_fornecedor
+        const perApiPage = 60
+        const totalApiPages = Math.ceil(total / perApiPage)
+        let allSuppliers = [...firstRes.data]
+
+        if (totalApiPages > 1) {
+          const requests = []
+          for (let i = 2; i <= totalApiPages; i++) {
+            requests.push(apiSupplier.searchSupplier(query, i))
+          }
+          const results = await Promise.all(requests)
+          results.forEach(res => {
+            allSuppliers = allSuppliers.concat(res.data)
+          })
         }
+
+        this.suppliers = allSuppliers
+        this.maxPage = Math.ceil(allSuppliers.length / 10)
+        this.apiPage = 1
+      } catch {
+        this.errorMessage = true
+      } finally {
+        this.loading = false
       }
       this.page = page
       const perPage = 10
@@ -229,10 +241,14 @@ export default {
 
     formatPhone(phone) {
       if (!phone) return ''
-      // Remove tudo que não for número
       const cleaned = phone.replace(/\D/g, '')
-      // Formato para (xx) xxxxx-xxxx
       return cleaned.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3')
+    },
+
+    formatCNPJ(cnpj) {
+      if (!cnpj) return ''
+      const cleaned = cnpj.replace(/\D/g, '')
+      return cleaned.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/, '$1.$2.$3/$4-$5')
     },
   },
 
