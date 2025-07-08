@@ -1,6 +1,5 @@
 import axios, { AxiosResponse } from 'axios';
-
-const API_URL = 'http://localhost:8000';
+import API_URL from './api'; 
 
 interface MovData {
   data: string; 

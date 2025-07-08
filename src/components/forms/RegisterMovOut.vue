@@ -316,7 +316,6 @@ async submitForm() {
   };
 
   this.$emit('submitForm', payload);
-  this.loading = false;
 },
 
     async updateBatch(item) {
