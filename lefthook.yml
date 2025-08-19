@@ -3,6 +3,7 @@
 # 1. Branches devem seguir: <tipo>/<descrição>
 # 2. Commits devem seguir padrão semântico
 # 3. Não pode commitar direto na main e develop
+# 4. Compatível com Windows, Linux e macOS
 
 colors: true
 assert_lefthook_installed: true
@@ -148,3 +149,10 @@ output:
   - success
   - failure
   - skips
+
+# Configurações específicas por sistema operacional
+# No Windows, usar Git Bash ou WSL para melhor compatibilidade
+source_dir: "."
+skip_output:
+  - meta
+  - execution_time
