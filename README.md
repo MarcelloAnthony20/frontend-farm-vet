@@ -7,10 +7,12 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 - [Funcionalidades](#funcionalidades)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação--implantação)
+- [Git Hooks](#git-hooks)
 - [Autores](#autores)
-  
+
 ## Estrutura do Código
-``` bash
+
+```bash
 .
 ├── .browserslistrc
 ├── .editorconfig
@@ -149,6 +151,7 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 │       └── settings.scss
 
 ```
+
 ## Funcionalidades
 
 As seguintes funcionalodades foram implementadas na primeira iteração do sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.1`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.1)).
@@ -179,12 +182,12 @@ As seguintes funcionalodades estão implementadas no sistema ao final da segunda
 - [x] Listagem de movimentações
 - [x] Cadastro de Setores
 - [x] Listagem de setores
-      
+
 ## Requisitos
 
 Esse sistema foi desenvolvido e amplamente testado am ambiente Windows. É necessário que o seguinte programa esteja instalado para o sistema funcionar.
 
-* [Node.js](https://nodejs.org/pt) (versão 20.17 ou superior)
+- [Node.js](https://nodejs.org/pt) (versão 20.17 ou superior)
 
 ## Instalação / Implantação
 
@@ -197,18 +200,32 @@ npm run dev
 
 O sistema estará funcionando na url http://localhost:3000/.
 
+## Git Hooks
+
+Este projeto utiliza [Lefthook](https://github.com/evilmartians/lefthook) para validação automática de commits e branches. Os hooks são instalados automaticamente durante `npm install`.
+
+**Comandos úteis:**
+
+```bash
+npm run hooks:reinstall  # Reinstalar após mudanças no lefthook.yml
+npm run hooks:install    # Instalar hooks
+npm run hooks:uninstall  # Remover hooks
+```
+
 ## Autores
 
-Esse sistema foi proposto por Elza Domingues e Mayara Rodrigues. 
+Esse sistema foi proposto por Elza Domingues e Mayara Rodrigues.
 
-E foi orientado durante a primeira iteração pela professora [Maria Istela Cagnin Machado](https://github.com/istela) e contou com a seguinte equipe: 
+E foi orientado durante a primeira iteração pela professora [Maria Istela Cagnin Machado](https://github.com/istela) e contou com a seguinte equipe:
+
 - [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) (alice.s@ufms.br)
 - [Enzo Haruo França Okita](https://github.com/enzookita) (enzo.okita@ufms.br)
 - [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) (felipe_rocha@ufms.br)
 - [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) (freitas.costa@ufms.br)
 - [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) (kelvisck.cabral@ufms.br)
 
-E foi orientado durante a segunda iteração pelo professor [Hudson Silva Borges](https://github.com/hsborges) e contou com a seguinte equipe: 
+E foi orientado durante a segunda iteração pelo professor [Hudson Silva Borges](https://github.com/hsborges) e contou com a seguinte equipe:
+
 - [Pedro Henrique Weber Carvalhaes](https://github.com/PedroWC) (henrique.carvalhaes@ufms.br)
 - [Wagner Rodrigues da Silva](https://github.com/WagnerRdeV) (wagner_r@ufms.br)
 - [Lucas Ulbrecht Patrizi](https://github.com/LucasUlbrecht) (l_ulbrecht@ufms.br)
