@@ -1,0 +1,150 @@
+# Configuração Lefthook
+# Regras:
+# 1. Branches devem seguir: <tipo>/<descrição>
+# 2. Commits devem seguir padrão semântico
+# 3. Não pode commitar direto na main e develop
+
+colors: true
+assert_lefthook_installed: true
+no_tty: false
+
+pre-commit:
+  commands:
+    check-branch-protection:
+      name: "🛡️ Verificar proteção de branches"
+      run: |
+        #!/bin/bash
+        set -e
+
+        current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+        if [ "$current_branch" = "main" ] || [ "$current_branch" = "develop" ]; then
+          echo "❌ ERRO: Não é permitido commitar diretamente na branch '$current_branch'"
+          echo ""
+          echo "🔧 Solução: Crie uma nova branch para suas alterações:"
+          echo "   git checkout -b feat/minha-nova-funcionalidade"
+          echo "   git checkout -b fix/correcao-bug"
+          echo "   git checkout -b docs/atualizacao-documentacao"
+          exit 1
+        fi
+
+        echo "✅ Branch '$current_branch' liberada para commit"
+      fail_text: "Commit rejeitado: não é permitido commitar diretamente em branches protegidas"
+
+    validate-branch-name:
+      name: "📝 Validar nome da branch"
+      run: |
+        #!/bin/bash
+        set -e
+
+        current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+        # Pular validação para branches especiais
+        if [ "$current_branch" = "main" ] || [ "$current_branch" = "develop" ] || [ "$current_branch" = "master" ]; then
+          exit 0
+        fi
+
+        # Padrão: <tipo>/<descrição>
+        # Tipos permitidos: feat, fix, hotfix, style, chore, docs, test, rm, refactor, perf, ci, build
+        if ! echo "$current_branch" | grep -E '^(feat|fix|hotfix|style|chore|docs|test|rm|refactor|perf|ci|build)/.+' > /dev/null; then
+          echo "❌ ERRO: Nome da branch '$current_branch' não segue o padrão requerido"
+          echo ""
+          echo "📋 Padrão aceito: <tipo>/<descrição>"
+          echo "🏷️ Tipos válidos:"
+          echo "   • feat     - Nova funcionalidade"
+          echo "   • fix      - Correção de bug"
+          echo "   • hotfix   - Correção urgente"
+          echo "   • style    - Mudanças de estilo/formatação"
+          echo "   • chore    - Tarefas de manutenção"
+          echo "   • docs     - Documentação"
+          echo "   • test     - Testes"
+          echo "   • rm       - Remoção de arquivos/código"
+          echo "   • refactor - Refatoração"
+          echo "   • perf     - Melhorias de performance"
+          echo "   • ci       - Integração contínua"
+          echo "   • build    - Build/compilação"
+          echo ""
+          echo "✅ Exemplos válidos:"
+          echo "   feat/adicionar-login"
+          echo "   fix/corrigir-validacao"
+          echo "   docs/atualizar-readme"
+          exit 1
+        fi
+
+        echo "✅ Nome da branch '$current_branch' está correto"
+      fail_text: "Branch rejeitada: nome não segue o padrão <tipo>/<descrição>"
+
+commit-msg:
+  commands:
+    validate-commit-message:
+      name: "💬 Validar mensagem do commit"
+      run: |
+        #!/bin/bash
+        set -e
+
+        commit_msg=$(cat {1})
+
+        # Padrão: <tipo>: <descrição> ou <tipo>(escopo): <descrição>
+        # Tipos permitidos: feat, fix, hotfix, style, chore, docs, test, rm, refactor, perf, ci, build
+        if ! echo "$commit_msg" | grep -E '^(feat|fix|hotfix|style|chore|docs|test|rm|refactor|perf|ci|build)(\([^)]+\))?: ' > /dev/null; then
+          echo "❌ ERRO: Mensagem de commit não segue o padrão semântico"
+          echo ""
+          echo "📥 Mensagem recebida: $commit_msg"
+          echo ""
+          echo "📋 Padrão aceito: <tipo>: <descrição> ou <tipo>(escopo): <descrição>"
+          echo "🏷️ Tipos válidos:"
+          echo "   • feat     - Nova funcionalidade"
+          echo "   • fix      - Correção de bug"
+          echo "   • hotfix   - Correção urgente"
+          echo "   • style    - Mudanças de estilo/formatação"
+          echo "   • chore    - Tarefas de manutenção"
+          echo "   • docs     - Documentação"
+          echo "   • test     - Testes"
+          echo "   • rm       - Remoção de arquivos/código"
+          echo "   • refactor - Refatoração"
+          echo "   • perf     - Melhorias de performance"
+          echo "   • ci       - Integração contínua"
+          echo "   • build    - Build/compilação"
+          echo ""
+          echo "✅ Exemplos válidos:"
+          echo "   feat: adicionar sistema de login"
+          echo "   fix(api): corrigir validação de email"
+          echo "   docs: atualizar README com instruções"
+          echo "   test(frontend): adicionar testes unitários"
+          echo "   rm: remover arquivo obsoleto"
+          exit 1
+        fi
+
+        echo "✅ Mensagem de commit está correta: $commit_msg"
+      fail_text: "Commit rejeitado: mensagem não segue o padrão semântico"
+
+pre-push:
+  commands:
+    check-branch-protection-push:
+      name: "🚫 Verificar push para branches protegidas"
+      run: |
+        #!/bin/bash
+        set -e
+
+        current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+        if [ "$current_branch" = "main" ] || [ "$current_branch" = "develop" ]; then
+          echo "❌ ERRO: Não é permitido fazer push diretamente para a branch '$current_branch'"
+          echo ""
+          echo "🔧 Solução: Use Pull/Merge Requests para integrar mudanças"
+          echo "   1. Faça push da sua branch de feature"
+          echo "   2. Abra um Pull Request para '$current_branch'"
+          echo "   3. Aguarde revisão e aprovação"
+          exit 1
+        fi
+
+        echo "✅ Push liberado para branch '$current_branch'"
+      fail_text: "Push rejeitado: não é permitido push direto em branches protegidas"
+
+# Configurações para melhor experiência
+output:
+  - execution_time
+  - summary
+  - success
+  - failure
+  - skips
