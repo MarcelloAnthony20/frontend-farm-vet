@@ -1,4 +1,16 @@
-<h1 align="center">FarmVet - Sistema de Gerenciamento Farmacêutico Veterinário</h1>
+# <p align="center">FarmVet - Sistema de Gerenciamento Farmacêutico Veterinário </p>
+
+<p align="center">
+  <img src="src/assets/README/Logo1-NES.png" height="175px" />
+  <img src="src/assets/README/farmevet-logo.png" height="175px" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/frontend-Vue.js%203-4FC08D" />
+  <img src="https://img.shields.io/badge/backend-CakePHP%205-red" />
+  <img src="https://img.shields.io/badge/database-PostgreSQL-blue" />
+  <img src="https://img.shields.io/badge/license-MIT-green" />
+</p>
 
 A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêuticos e hospitalares necessários para as atividades clínicas e acadêmicas do Hospital Veterinário, Fazenda Escola e laboratórios da Faculdade de Medicina Veterinária e Zootecnia da UFMS. Essa gestão inclui as atividades de: planejamento e previsão de consumo, solicitações de compra, pareceres técnicos, recebimento, armazenamento, controle de estoque, distribuição e dispensação.
 
