@@ -1,13 +1,6 @@
 name: Bug Report
 description: Reporte um problema ou bug encontrado
 title: "BUG-0XX: "
-assignees:
-  - theycelz
-  - jecelen
-  - GilvanFe
-  - GuilhermeCupertino
-  - Lucas
-  - marcelloAnth
 
 body:
   - type: textarea
