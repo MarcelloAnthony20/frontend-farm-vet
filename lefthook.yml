@@ -75,6 +75,54 @@ pre-commit:
         echo "✅ Nome da branch '$current_branch' está correto"
       fail_text: "Branch rejeitada: nome não segue o padrão <tipo>/<descrição>"
 
+    lint-staged-files:
+      name: "🔍 Linting arquivos staged (ESLint/TypeScript)"
+      run: |
+        #!/bin/bash
+        set -e
+
+        # Obter arquivos staged que são JS/TS/Vue
+        staged_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|ts|vue)$' || true)
+
+        if [ -n "$staged_files" ]; then
+          echo "🔍 Verificando linting em arquivos staged..."
+          echo "$staged_files" | xargs npx eslint --max-warnings 0
+          echo "✅ Linting passou para todos os arquivos staged"
+        else
+          echo "ℹ️ Nenhum arquivo JS/TS/Vue staged para linting"
+        fi
+      fail_text: "Linting falhou: corrija os erros antes de commitar"
+
+    check-file-size:
+      name: "📏 Verificar tamanho e tipo de arquivos"
+      run: |
+        #!/bin/bash
+        set -e
+
+        # Verificar arquivos grandes (>10MB)
+        large_files=$(git diff --cached --name-only | xargs ls -lh 2>/dev/null | awk '$5 > 10000000 {print $9 ": " $5 " bytes"}' || true)
+
+        if [ -n "$large_files" ]; then
+          echo "❌ ERRO: Arquivos muito grandes detectados:"
+          echo "$large_files"
+          echo ""
+          echo "🔧 Solução: Considere usar Git LFS para arquivos grandes ou remova-os do commit"
+          exit 1
+        fi
+
+        # Verificar arquivos binários não permitidos
+        binary_files=$(git diff --cached --name-only | xargs file 2>/dev/null | grep -v ":.*text" | grep -v ":.*empty" | awk -F: '{print $1}' || true)
+
+        if [ -n "$binary_files" ]; then
+          echo "⚠️ AVISO: Arquivos binários detectados:"
+          echo "$binary_files"
+          echo ""
+          echo "ℹ️ Arquivos binários são permitidos, mas verifique se são necessários no repositório"
+        fi
+
+        echo "✅ Verificação de arquivos concluída"
+      fail_text: "Arquivos rejeitados: tamanho excessivo ou tipo não permitido"
+
 commit-msg:
   commands:
     validate-commit-message:
@@ -156,3 +204,26 @@ source_dir: "."
 skip_output:
   - meta
   - execution_time
+
+post-commit:
+  commands:
+    commit-notification:
+      name: "📢 Notificação de commit"
+      run: |
+        #!/bin/bash
+
+        commit_hash=$(git rev-parse HEAD)
+        commit_msg=$(git log -1 --pretty=%B | head -1)
+        author=$(git log -1 --pretty=%an)
+        timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+
+        echo "✅ Commit realizado com sucesso!"
+        echo "📝 Hash: $commit_hash"
+        echo "💬 Mensagem: $commit_msg"
+        echo "👤 Autor: $author"
+        echo "🕒 Timestamp: $timestamp"
+        echo ""
+        echo "🔄 Próximos passos sugeridos:"
+        echo "   • git push origin $(git rev-parse --abbrev-ref HEAD)"
+        echo "   • Abra um Pull Request se necessário"
+      fail_text: "Falha na notificação de commit"
