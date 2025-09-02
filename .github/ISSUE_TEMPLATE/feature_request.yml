@@ -2,14 +2,7 @@ name: Feature Request
 description: Sugira uma nova funcionalidade ou melhoria
 title: "RF-0XX.X: "
 assignees:
-  [
-    "theycelz",
-    "jecelen",
-    "GilvanFe",
-    "GuilhermeCupertino",
-    "Lucas",
-    "marcelloAnth",
-  ]
+
 body:
   - type: textarea
     id: desired-feature
