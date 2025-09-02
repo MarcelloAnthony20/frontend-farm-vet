@@ -1,15 +1,6 @@
 name: General Request
 description: Solicitação geral para qualquer tipo de tarefa
 title: "<TIPO>-0XX: "
-assignees:
-  [
-    "theycelz",
-    "jecelen",
-    "GilvanFe",
-    "GuilhermeCupertino",
-    "Lucas",
-    "marcelloAnth",
-  ]
 body:
   - type: textarea
     id: task-description
@@ -26,10 +17,10 @@ body:
       label: 📂 Categoria
       description: Selecione a categoria da solicitação.
       options:
-        - DevOps (IF)
+        - Infra (IF)
         - Desenvolvimento (DV)
         - UX/UI (U)
-        - Improvement (I)
+        - Melhoria (ML)
         - Documentação (DO)
         - Outros (O)
     validations:

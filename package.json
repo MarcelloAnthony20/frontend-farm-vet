@@ -5,7 +5,11 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint . --fix --ignore-path .gitignore"
+    "lint": "eslint . --fix --ignore-path .gitignore",
+    "postinstall": "lefthook install",
+    "hooks:install": "lefthook install",
+    "hooks:uninstall": "lefthook uninstall",
+    "hooks:reinstall": "lefthook uninstall && lefthook install"
   },
   "dependencies": {
     "@jamescoyle/vue-icon": "^0.1.2",
@@ -36,6 +40,7 @@
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.4.0",
     "eslint-plugin-vue": "^9.27.0",
+    "lefthook": "^1.12.3",
     "sass": "1.77.6",
     "typescript": "^5.2.2",
     "unplugin-fonts": "^1.1.1",
