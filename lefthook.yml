@@ -100,7 +100,7 @@ pre-commit:
         set -e
 
         # Verificar arquivos grandes (>10MB)
-        large_files=$(git diff --cached --name-only | xargs ls -lh 2>/dev/null | awk '$5 > 10000000 {print $9 ": " $5 " bytes"}' || true)
+        large_files=$(git diff --cached --name-only | xargs ls -l 2>/dev/null | awk '$5 > 10000000 {print $9 ": " $5 " bytes"}' || true)
 
         if [ -n "$large_files" ]; then
           echo "❌ ERRO: Arquivos muito grandes detectados:"
