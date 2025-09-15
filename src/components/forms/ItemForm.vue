@@ -71,7 +71,7 @@ export default {
       ], 
       catmatRule: [
         v => !!v || 'Este campo é obrigatório',
-        v => v.toString().length === 7  || 'O valor deve ser exatamente 7',
+        v => v.toString().length === 6  || 'O valor deve ser exatamente 6 dígitos',
       ]
     };
   },
