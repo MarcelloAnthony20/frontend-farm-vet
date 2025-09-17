@@ -38,7 +38,7 @@
                 <tr v-for="mov in pageMovements" :key="mov.id">
                   <td class="text-center">{{ mov.id }}</td>
 
-                  <td class="text-center" v-if="type === 'Saída'">{{ mov?.setor?.nome || mov.setor_id }}</td>
+                  <td class="text-center" v-if="type === 'Saída'">{{ mov?.setor?.nome || mov.setor_codigo }}</td>
                   <td class="text-center" v-else-if="type === 'Entrada'">
                     {{ mov.fornecedor?.nome || mov.fornecedor_id || 'Nome não renderizado' }}
                   </td>
