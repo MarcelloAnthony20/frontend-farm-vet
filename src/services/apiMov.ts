@@ -4,7 +4,7 @@ import API_URL from './api';
 interface MovData {
   data: string; 
   item_id: number; 
-  setor_id?: string; 
+  setor_codigo?: string; 
   quantidade: number; 
   observacao?: string; 
   pessoa_requerente?: string; 
