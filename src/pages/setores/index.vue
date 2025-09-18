@@ -137,7 +137,8 @@ export default {
       this.saving = true;
       try {
         if (this.editando) {
-          await apiSector.editSector(this.codigoOriginal, this.novoSetor.codigo, this.novoSetor.nome);
+          const novoCodigo = this.novoSetor.codigo !== this.codigoOriginal ? this.novoSetor.codigo : undefined;
+          await apiSector.editSector(this.codigoOriginal, this.novoSetor.nome, novoCodigo);
           this.snackMessage = 'Setor atualizado com sucesso!';
         } else {
           if (!this.novoSetor.codigo || !this.novoSetor.nome) {
@@ -170,15 +171,15 @@ export default {
         } else {
           res = await apiSector.searchSectors({ page: apiPage, limit: 60 });
         }
-        if (res.error) {
+        if (res.success === false) {
           this.errorMessage = true;
           this.setores = [];
           this.maxPage = 1;
           this.totalPages = 1;
         } else {
           this.apiPage = apiPage;
-          this.items = res.data;
-          const total = res.pagination?.total_itens || res.data.length;
+          this.items = res.data || [];
+          const total = res.pagination?.total_setores ?? this.items.length;
           this.maxPage = Math.ceil(total / 10);
           this.totalPages = this.maxPage;
         }
@@ -217,9 +218,9 @@ export default {
         this.snackbarError = true;
       }
     },
-    async removerSetor(id) {
+    async removerSetor(codigo) {
       try {
-        await apiSector.deleteSector(id);
+        await apiSector.deleteSector(codigo);
         this.snackMessage = 'Setor removido com sucesso!';
         this.snackbarSuccess = true;
         await this.loadSetores(this.search, this.page, true);

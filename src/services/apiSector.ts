@@ -2,7 +2,15 @@ import axios, { AxiosResponse } from "axios";
 import API_URL from './api'; 
 
 interface ApiResponse<T> {
+  success?: boolean;
+  message?: string;
   data: T;
+  pagination?: {
+    current_page: number;
+    limit: number;
+    total_setores: number;
+    total_pages: number;
+  };
 }
 
 interface SectorData {
@@ -13,14 +21,14 @@ interface SectorData {
 export default {
   async getSectors(): Promise<SectorData[]> {
     try {
-      const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(`${API_URL}/setor/listagem`);
+      const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(`${API_URL}/setores`);
       return response.data.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar setores: ' + error.message);
     }
   }
   ,
-    async searchSectors(filters: { query?: string; page?: string; limit?: string }): Promise<SectorData[]> {
+    async searchSectors(filters: { query?: string; page?: string | number; limit?: string | number }): Promise<ApiResponse<SectorData[]>> {
       try {
       const params: any = {};
       if (filters.query) params.query = filters.query;
@@ -28,10 +36,10 @@ export default {
       if (filters.limit) params.limit = filters.limit;
 
       const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(
-        `${API_URL}/setor/search`,
+        `${API_URL}/setores/search`,
         { params }
       );
-      return response.data.data;
+      return response.data;
       } catch (error: any) {
       throw new Error('Erro ao buscar setores: ' + error.message);
       }
@@ -39,7 +47,7 @@ export default {
     async createSector(sector: { codigo: string; nome: string }): Promise<SectorData> {
       try {
         const response: AxiosResponse<ApiResponse<SectorData>> = await axios.post(
-          `${API_URL}/setor/add`,
+          `${API_URL}/setores`,
           sector
         );
         return response.data.data;
@@ -47,18 +55,23 @@ export default {
         throw new Error('Erro ao criar setor: ' + error.message);
       }
     },
-    async deleteSector(id: string): Promise<void> {
+    async deleteSector(codigo: string): Promise<void> {
       try {
-        await axios.delete(`${API_URL}/setor/delete/${id}`);
+        await axios.delete(`${API_URL}/setores/${codigo}`);
       } catch (error: any) {
         throw new Error('Erro ao deletar setor: ' + error.message);
       }
     },
-    async editSector(id: string,  codigo: string, nome: string ): Promise<SectorData> {
+    async editSector(codigo: string, nome: string, novoCodigo?: string ): Promise<SectorData> {
       try { 
-        const response: AxiosResponse<ApiResponse<SectorData>> = await axios.post(
-          `${API_URL}/setor/edit/${id}`,
-          {codigo, nome}
+        const payload: { codigo?: string; nome: string } = { nome };
+        if (novoCodigo) {
+          payload.codigo = novoCodigo;
+        }
+
+        const response: AxiosResponse<ApiResponse<SectorData>> = await axios.patch(
+          `${API_URL}/setores/${codigo}`,
+          payload
         );
         return response.data.data;
       } catch (error: any) {

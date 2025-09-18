@@ -27,7 +27,7 @@
           label="Setor"
           variant="outlined"
           :no-data-text="'Nenhum setor encontrado'"
-          @change="updateSetorId(items[0])"
+          @change="updateSetorCodigo(items[0])"
           :rules="requiredRule"
         />
       </v-col>
@@ -180,7 +180,7 @@ export default {
           record: '',
           requester: '',
           setor: '',
-          setorId: '',
+          setorCodigo: '',
           type: '',
           animalName: '',
           outDate: '',
@@ -204,7 +204,7 @@ export default {
   watch: {
     'items[0].setor': {
       handler() {
-        this.updateSetorId(this.items[0]);
+        this.updateSetorCodigo(this.items[0]);
       },
       immediate: true,
     },
@@ -233,7 +233,7 @@ export default {
         record: firstItem.record || '',
         requester: firstItem.requester || '',
         setor: firstItem.setor || '',
-        setorId: firstItem.setorId || '',
+        setorCodigo: firstItem.setorCodigo || '',
         type: firstItem.type,
         animalName: firstItem.animalName || '',
         outDate: firstItem.outDate || '',
@@ -265,16 +265,6 @@ export default {
       this.itemNames = res.map(item => item.nome);
     },
 
-    fetchSetores() {
-      apiSector.getSectors().then(res => {
-        this.setorList = res.map(setor => ({ id: setor.codigo, name: setor.nome }));
-        this.setorNames = res.map(setor => setor.nome);
-        if (this.items[0].setor) {
-          this.updateSetorId(this.items[0]);
-        }
-      });
-    },
-
     async submitForm() {
       this.loading = true;
       const isValid = await this.$refs.form.validate();
@@ -283,7 +273,7 @@ export default {
         return;
       }
 
-      this.updateSetorId(this.items[0]);
+      this.updateSetorCodigo(this.items[0]);
 
       const head = this.items[0] || {};
       const payload = {
@@ -292,7 +282,7 @@ export default {
         subtipo_movimentacao: (head.type || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
         observacao: head.note,
         nome_animal: head.animalName,
-        setor: head.setorId,
+        setor_codigo: head.setorCodigo,
         requerimento: head.request,
         lote: this.items.map(i => ({
           quantidade: i.quantity,
@@ -305,6 +295,17 @@ export default {
       this.$emit('submitForm', payload);
     },
 
+    fetchSetores() {
+      apiSector.getSectors().then(res => {
+        this.setorList = res.map(setor => ({ codigo: setor.codigo, name: setor.nome }));
+        this.setorNames = res.map(setor => setor.nome);
+        // After fetching setores, ensure the initial setorId is set if setor is already defined
+        if (this.items[0].setor) {
+          this.updateSetorCodigo(this.items[0]);
+        }
+      });
+    },
+
     async updateBatch(item) {
       if (item.name && item.quantity) {
         item.itemId = this.itemList.find(i => i.name === item.name)?.id || 0;
@@ -314,9 +315,9 @@ export default {
       }
     },
 
-    updateSetorId(item) {
+    updateSetorCodigo(item) {
       const setorObj = this.setorList.find(s => s.name === item.setor);
-      item.setorId = setorObj ? setorObj.id : '';
+      item.setorCodigo = setorObj ? setorObj.codigo : '';
     },
 
     removeMov(index) {
