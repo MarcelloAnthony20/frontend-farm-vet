@@ -5,7 +5,7 @@
       <v-col cols="12" md="4">
         <v-autocomplete
           v-model="items[0].type"
-          :items="['Consumo FAMEZ', 'Empréstimo']"
+          :items="['Consumo FAMEZ', 'Empréstimo', 'Devolução']"
           label="Tipo de saída"
           variant="outlined"
           :rules="requiredRule"
@@ -47,7 +47,6 @@
           v-model="items[0].animalName"
           label="Nome do Animal"
           variant="outlined"
-          :rules="requiredRule"
         />
       </v-col>
       <v-col cols="12" md="4">
@@ -55,7 +54,6 @@
           v-model="items[0].record"
           label="Ficha Clínica"
           variant="outlined"
-          :rules="requiredRule"
         />
       </v-col>
     </v-row>
@@ -160,10 +158,8 @@
 
 <script>
 import apiItem from '@/services/apiItem';
-import apiMovement from '@/services/apiMovement';
 import apiLote from '@/services/apiLote';
 import apiSector from '@/services/apiSector';
-import CancelBtn from '../CancelBtn.vue';
 
 export default {
   data() {
@@ -207,7 +203,7 @@ export default {
 
   watch: {
     'items[0].setor': {
-      handler(newVal) {
+      handler() {
         this.updateSetorCodigo(this.items[0]);
       },
       immediate: true,
@@ -216,7 +212,7 @@ export default {
 
   methods: {
     outOfStockRule(item) {
-      return v => {
+      return () => {
         const quantity = Number(item.quantity);
         const limit = Number(item.quantityLimit);
         return quantity > 0 && quantity <= limit ||
@@ -263,60 +259,52 @@ export default {
       return ['', ''];
     },
 
-    fetchItems(query) {
-      apiItem.getSearchItems(query).then(res => {
-        this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
-        this.itemNames = res.map(item => item.nome);
-      });
+    async fetchItems(query) {
+      const res = await apiItem.getSearchItems(query);
+      this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
+      this.itemNames = res.map(item => item.nome);
     },
 
-    fetchItems(query) {
-        apiItem.getSearchItems(query).then(res => {
-          this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
-          this.itemNames = res.map(item => item.nome);
-        });
-      },
+    async submitForm() {
+      this.loading = true;
+      const isValid = await this.$refs.form.validate();
+      if (!isValid.valid) {
+        this.loading = false;
+        return;
+      }
 
-      fetchSetores() {
-        apiSector.getSectors().then(res => {
-          this.setorList = res.map(setor => ({ codigo: setor.codigo, name: setor.nome }));
-          this.setorNames = res.map(setor => setor.nome);
-          // After fetching setores, ensure the initial setorId is set if setor is already defined
-          if (this.items[0].setor) {
-            this.updateSetorCodigo(this.items[0]);
-          }
-        });
-      },
+      this.updateSetorCodigo(this.items[0]);
 
-async submitForm() {
-  this.loading = true;
-  const isValid = await this.$refs.form.validate();
-  if (!isValid.valid) {
-    this.loading = false;
-    return;
-  }
+      const head = this.items[0] || {};
+      const payload = {
+        data: head.outDate,
+        tipo_movimentacao: 'saida',
+        subtipo_movimentacao: (head.type || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
+        observacao: head.note,
+        nome_animal: head.animalName,
+        setor_codigo: head.setorCodigo,
+        requerimento: head.request,
+        lote: this.items.map(i => ({
+          quantidade: i.quantity,
+          item_id: i.itemId
+        })),
+        ficha_clinica: head.record,
+        requerente: head.requester,
+      };
 
-  this.updateSetorCodigo(this.items[0]);
+      this.$emit('submitForm', payload);
+    },
 
-  const head = this.items[0] || {};
-  const payload = {
-    data: head.outDate,
-    tipo_movimentacao: 'saida',
-    subtipo_movimentacao: (head.type || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
-    observacao: head.note,
-    nome_animal: head.animalName,
-    setor_codigo: head.setorCodigo,
-    requerimento: head.request,
-    lote: this.items.map(i => ({
-      quantidade: i.quantity,
-      item_id: i.itemId
-    })),
-    ficha_clinica: head.record,
-    requerente: head.requester,
-  };
-
-  this.$emit('submitForm', payload);
-},
+    fetchSetores() {
+      apiSector.getSectors().then(res => {
+        this.setorList = res.map(setor => ({ codigo: setor.codigo, name: setor.nome }));
+        this.setorNames = res.map(setor => setor.nome);
+        // After fetching setores, ensure the initial setorId is set if setor is already defined
+        if (this.items[0].setor) {
+          this.updateSetorCodigo(this.items[0]);
+        }
+      });
+    },
 
     async updateBatch(item) {
       if (item.name && item.quantity) {
