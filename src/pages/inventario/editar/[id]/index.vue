@@ -7,11 +7,11 @@
         label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
       <v-autocomplete data-testid="unit-field" class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
 
-      <v-text-field class="mb-2" v-model="catmat" :rules="[...requiredRule, ...numberRule]" label="Código CATMAT"
+      <v-text-field class="mb-2" v-model="catmat" :rules="disabledFieldRules" label="Código CATMAT"
         variant="outlined" required :disabled="true"></v-text-field>
       <v-select data-testid="group-field" v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
       <v-switch data-testid="controlled-switch" v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
-      <v-textarea class="mb-2" v-model="completeDesc" label="Descrição Completa" variant="outlined"></v-textarea>
+      <v-textarea class="mb-2" v-model="completeDesc" :rules="requiredRule" label="Descrição Completa" variant="outlined"></v-textarea>
       <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar"
         variant="outlined"></v-textarea>
       <v-textarea class="mb-2" v-model="legislation" :rules="maxLengthRule" label="Legislação/Regulamentação"
@@ -62,7 +62,6 @@ export default {
       id: this.$route.params.id,
       name: '',
       minimumStock: '',
-      units: '',
       catmat: '',
       chosenGroup: '',
       isControlled: false,
@@ -84,6 +83,9 @@ export default {
       ],
       requiredRule: [
         v => !!v || 'Este campo é obrigatório',
+      ],
+      disabledFieldRules: [
+        // Campos desabilitados não precisam de validação obrigatória
       ],
       maxLengthRule: [
         v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
@@ -114,13 +116,21 @@ export default {
       this.name = item.nome || '';
       this.minimumStock = item.estoque_minimo || '';
       this.unit = item.unidade || '';
-      this.catmat = item.codigo_catmat || '';
-      this.chosenGroup = item.tipo_item || '';
+      this.catmat = item.catmat || ''; // Corrigido: era codigo_catmat
+      this.chosenGroup = this.mapTipoItemToGroup(item.tipo_item) || '';
       this.isControlled = item.is_controlado || false;
       this.completeDesc = item.descricao_completa || '';
       this.additionalDesc = item.descricao_complementar || '';
       this.legislation = item.legislacao_especifica || '';
       this.note = item.observacao || '';
+    },
+    mapTipoItemToGroup(tipoItem) {
+      switch(tipoItem) {
+        case 'material': return 'Material';
+        case 'farmacologico': return 'Medicamento humano';
+        case 'medicamento_vet': return 'Medicamento veterinário';
+        default: return 'Material';
+      }
     },
     getUpdatedFields() {
       const updatedData = {};
@@ -128,8 +138,8 @@ export default {
         nome: this.name,
         estoque_minimo: this.minimumStock,
         unidade: this.unit,
-        codigo_catmat: this.catmat,
-        tipo_item: this.chosenGroup === 'Equipamento médico' ? 'material' : 
+        catmat: this.catmat, // Corrigido: era codigo_catmat
+        tipo_item: this.chosenGroup === 'Material' ? 'material' : 
                    this.chosenGroup === 'Medicamento humano' ? 'farmacologico' : 'medicamento_vet',
         is_controlado: this.isControlled,
         descricao_completa: this.completeDesc,
@@ -146,38 +156,54 @@ export default {
       return updatedData;
     },
     async submitForm() {
-  const { valid } = await this.$refs.form.validate();
+      console.log('Iniciando validação do formulário...');
+      
+      // Debug: verificar os valores dos campos
+      console.log('Valores atuais dos campos:', {
+        name: this.name,
+        minimumStock: this.minimumStock,
+        unit: this.unit,
+        catmat: this.catmat,
+        chosenGroup: this.chosenGroup,
+        completeDesc: this.completeDesc
+      });
 
-  if (valid) {
-    const updatedFields = this.getUpdatedFields();
+      const { valid } = await this.$refs.form.validate();
+      
+      console.log('Resultado da validação:', valid);
 
-    if (Object.keys(updatedFields).length === 0) {
-      console.log('Nenhuma alteração a ser salva.');
-      return;
-    }
+      if (valid) {
+        const updatedFields = this.getUpdatedFields();
+        console.log('Campos atualizados:', updatedFields);
 
-    try {
-      await apiItem.updateItem(this.id, updatedFields);
+        if (Object.keys(updatedFields).length === 0) {
+          console.log('Nenhuma alteração a ser salva.');
+          return;
+        }
+
+        try {
+          await apiItem.updateItem(this.id, updatedFields);
 
           this.showSuccessMessage = true; 
- 
-              await new Promise(resolve => setTimeout(resolve, 1000));
-
-              this.showSuccessMessage = false; 
-
-            this.$router.push('/inventario');
-          } catch (error) {
-            this.showErrorMessage = true;
-
-            setTimeout(() => {
-              this.showErrorMessage = false;
-            }, 3000);
-            console.error('Erro ao salvar as alterações:', error);
-          }
-        } else {
-          console.log('Erro na validação do formulário.');
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          this.showSuccessMessage = false; 
+          this.$router.push('/inventario');
+        } catch (error) {
+          this.showErrorMessage = true;
+          setTimeout(() => {
+            this.showErrorMessage = false;
+          }, 3000);
+          console.error('Erro ao salvar as alterações:', error);
         }
-      },
+      } else {
+        console.log('Erro na validação do formulário.');
+        // Debug: mostrar erros de validação
+        this.$nextTick(() => {
+          const form = this.$refs.form;
+          console.log('Erros de validação:', form.errors);
+        });
+      }
+    },
     cancel() {
       this.$router.push('/inventario');
     }
