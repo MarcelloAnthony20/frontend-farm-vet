@@ -127,7 +127,7 @@ export default {
             this.snackbarError = true;
           }
           else {
-            this.snackMessage = 'Movimentação adicionado com sucesso!';
+            this.snackMessage = 'Movimentação adicionada com sucesso!';
             this.snackbarSuccess = true;
             setTimeout(() => {
               this.$router.go();

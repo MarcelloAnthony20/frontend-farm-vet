@@ -1,15 +1,7 @@
 name: Epic Request
 description: Solicite a criação de um épico para agrupar funcionalidades relacionadas
 title: "EP-0XX: "
-assignees:
-  [
-    "theycelz",
-    "jecelen",
-    "GilvanFe",
-    "GuilhermeCupertino",
-    "Lucas",
-    "marcelloAnth",
-  ]
+
 body:
   - type: textarea
     id: epic-description

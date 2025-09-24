@@ -40,6 +40,7 @@
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.4.0",
     "eslint-plugin-vue": "^9.27.0",
+    "lefthook": "^1.12.3",
     "sass": "1.77.6",
     "typescript": "^5.2.2",
     "unplugin-fonts": "^1.1.1",
