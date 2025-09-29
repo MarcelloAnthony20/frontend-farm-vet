@@ -45,7 +45,7 @@ export default {
     }
   },
 
-  async searchSupplier(query: string, page = 1, limit = 60): Promise<SearchResponse> {
+  async searchSupplier(query: string, page = 1, limit = 10): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> =
         await axios.get(`${API_URL}/fornecedores/nome/search`, {

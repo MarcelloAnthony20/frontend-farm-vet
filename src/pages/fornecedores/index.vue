@@ -8,7 +8,7 @@
               id="search-input"
               v-model="query"
               label="Pesquisar"
-              @update:model-value="() => loadData(query, 1, true)"
+              @update:model-value="() => loadData(query, 1)"
               hide-details
             />
           </v-col>
@@ -125,7 +125,6 @@ export default {
       suppliers: [],
       pageSuppliers: [],
       page: 1,
-      apiPage: 0,
       maxPage: 0,
       query: ''
     }
@@ -157,7 +156,7 @@ export default {
         if (res.success) {
           this.snackMessage = 'Fornecedor excluído com sucesso!'
           this.snackbarSuccess = true
-          await this.loadData(this.query, this.page, true)
+          await this.loadData(this.query, this.page)
         } else {
           this.snackMessage = res.message || 'Erro ao excluir fornecedor.'
           this.snackbarError = true
@@ -187,7 +186,7 @@ export default {
             : 'Fornecedor adicionado com sucesso!'
           this.snackbarSuccess = true
           this.page = 1
-          await this.loadData(this.query, this.page, true)
+          await this.loadData(this.query, this.page)
         } else {
           this.snackMessage = res.message || 'Ocorreu um erro.'
           this.snackbarError = true
@@ -200,43 +199,36 @@ export default {
       }
     },
 
-    async loadData(query, page, isSearch) {
+    async loadData(query, page = 1) {
       this.errorMessage = false
       this.loading = true
+      const perPage = 10
       try {
-        const firstRes = await apiSupplier.searchSupplier(query, 1)
-        const total = firstRes.pagination.total_fornecedor
-        const perApiPage = 60
-        const totalApiPages = Math.ceil(total / perApiPage)
-        let allSuppliers = [...firstRes.data]
+        const response = await apiSupplier.searchSupplier(query, page, perPage)
 
-        if (totalApiPages > 1) {
-          const requests = []
-          for (let i = 2; i <= totalApiPages; i++) {
-            requests.push(apiSupplier.searchSupplier(query, i))
-          }
-          const results = await Promise.all(requests)
-          results.forEach(res => {
-            allSuppliers = allSuppliers.concat(res.data)
-          })
+        if (!response || !Array.isArray(response.data)) {
+          throw new Error('Resposta inválida ao buscar fornecedores')
         }
 
-        this.suppliers = allSuppliers
-        this.maxPage = Math.ceil(allSuppliers.length / 10)
-        this.apiPage = 1
+        const { data, pagination } = response
+
+        this.suppliers = data
+        this.pageSuppliers = data
+        this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
+        this.page = pagination?.current_page ?? 1
       } catch {
         this.errorMessage = true
+        this.suppliers = []
+        this.pageSuppliers = []
+        this.maxPage = 0
+        this.page = 1
       } finally {
         this.loading = false
       }
-      this.page = page
-      const perPage = 10
-      const start = ((page - 1) % (this.maxPage || 1)) * perPage
-      this.pageSuppliers = this.suppliers.slice(start, start + perPage)
     },
 
     pageChange(page) {
-      this.loadData(this.query, page, false)
+      this.loadData(this.query, page)
     },
 
     formatPhone(phone) {
@@ -253,7 +245,7 @@ export default {
   },
 
   mounted() {
-    this.loadData(this.query, this.page, false)
+    this.loadData(this.query, this.page)
   }
 }
 </script>
