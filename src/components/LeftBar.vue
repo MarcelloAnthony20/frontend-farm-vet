@@ -127,7 +127,7 @@ const items = [
     hasSubmenu: false
   },
   { 
-    title: 'Inventário', 
+    title: 'Posição de Estoque', 
     route: '/inventario2', 
     icon: 'mdi-warehouse',
     hasSubmenu: false
