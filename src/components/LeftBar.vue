@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <div class="top-bar">
     <VAppBar app color="blue">
       <VAppBarNavIcon @click="drawer = !drawer" />
-      <VToolbarTitle class="white--text">Sistema FarmVet</VToolbarTitle>
+      <VToolbarTitle class="white--text">FARMVET</VToolbarTitle>
       <VSpacer />
       <VBtn icon><VIcon class="white--text">mdi-help-circle</VIcon></VBtn>
       <VBtn icon><VIcon class="white--text">mdi-account</VIcon></VBtn>
@@ -10,8 +10,6 @@
 
     <VNavigationDrawer v-model="drawer" app class="sidebar-drawer">
 
-
-      <!-- Menu Items -->
       <VList class="sidebar-menu" nav>
         <VListItem
           v-for="(item, i) in items"
@@ -162,9 +160,19 @@ function isActive(itemRoute) {
   background-size: cover;  
 }
 
+.white--text{
+  color: #FFF;
+  font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 550;
+  line-height: normal;
+}
+
 .sidebar-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(0, 0, 0, 0.2);
+  
 }
 
 .sidebar-title {
@@ -177,6 +185,7 @@ function isActive(itemRoute) {
 .sidebar-menu {
   background: transparent !important;
   padding: 8px 0;
+ 
 }
 
 .sidebar-item {
