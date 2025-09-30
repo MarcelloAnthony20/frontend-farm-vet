@@ -9,20 +9,7 @@
     </VAppBar>
 
     <VNavigationDrawer v-model="drawer" app class="sidebar-drawer">
-      <div class="sidebar-header">
-        <div class="d-flex align-center pa-4">
-          <VBtn
-            icon
-            variant="text"
-            class="me-2"
-            @click="drawer = !drawer"
-          >
-            <VIcon color="white" size="24">mdi-menu</VIcon>
-          </VBtn>
-        
-          <span class="sidebar-title">FarmVet</span>
-        </div>
-      </div>
+
 
       <!-- Menu Items -->
       <VList class="sidebar-menu" nav>
