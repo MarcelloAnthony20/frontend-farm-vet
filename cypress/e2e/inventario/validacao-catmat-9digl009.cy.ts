@@ -64,6 +64,6 @@ describe('F005 – Testar adição de item com código CATMAT já existente', ()
     form.botaoSalvar().click();
 
     // Validação da quantidade de dígitos do CATMAT
-    form.mensagemErro('O valor deve ser exatamente 6 dígitos').should('be.visible');
+    form.mensagemErro('O valor deve conter 6 caracteres numéricos.').should('be.visible');
   });
 });

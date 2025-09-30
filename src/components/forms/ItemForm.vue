@@ -50,7 +50,10 @@ export default {
         unit: ''
       })
     },
-    loading: false,
+    loading: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -71,7 +74,7 @@ export default {
       ], 
       catmatRule: [
         v => !!v || 'Este campo é obrigatório',
-        v => v.toString().length === 6  || 'O valor deve ser exatamente 6 dígitos',
+        v => v.toString().length === 6  || 'O valor deve conter 6 caracteres numéricos.',
       ]
     };
   },
