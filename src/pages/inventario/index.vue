@@ -1,105 +1,157 @@
 <template>
-  <v-row class="ma-0" justify="center">
-    <v-col class="ma-3 pa-0" cols="12" sm="10">
-      <v-container>
-        <v-row>
-          <!-- Campo de pesquisa -->
-          <v-col cols="12" sm="8">
+  <v-container fluid class="pa-6">
+    <!-- Cabeçalho -->
+    <v-card class="mb-4" color="primary" dark>
+      <v-card-title class="text-h4">
+        Inventário
+      </v-card-title>
+      <v-card-subtitle>
+        Selecione uma das opções para mostrar os itens do inventário
+      </v-card-subtitle>
+    </v-card>
+
+    <!-- Barra de filtros e ações -->
+    <v-row class="mb-4" align="center">
+      <!-- Filtros -->
+      <v-col cols="12" md="8">
+        <v-row align="center">
+          <v-col cols="auto">
+            <v-btn
+              variant="outlined"
+              prepend-icon="mdi-filter"
+              class="text-none"
+            >
+              Filtros
+            </v-btn>
+          </v-col>
+          <v-col>
             <v-text-field
               v-model="query"
               @update:model-value="loadItems(query, 1, 1)"
               placeholder="Pesquisar"
               hide-details
-            />
-          </v-col>
-
-          <!-- Botão adicionar -->
-          <v-col cols="12" sm="4" align-self="center">
-            <v-btn
-              class="text-none"
-              color="blue"
-              text="Adicionar Item"
-              @click="this.$router.push('/inventario/adicionar')"
-              block
-            >
-              Adicionar Item
-            </v-btn>
-          </v-col>
-
-          <!-- Loader -->
-          <v-col v-if="loading" class="mt-4 text-center text-body-1">
-            <v-progress-circular color="primary" indeterminate />
-          </v-col>
-
-          <!-- Tabela -->
-          <v-col v-else>
-            <v-table v-if="items.length !== 0">
-              <thead>
-                <tr>
-                  <th class="text-center">ID</th>
-                  <th class="text-center">Produto</th>
-                  <th class="text-center">CATMAT</th>
-                  <th class="text-center">Unidade</th>
-                  <th class="text-center">Grupo</th>
-                  <th class="text-center">Quantidade total</th>
-                  <th class="text-center">Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in pageItems" :key="item.id">
-                  <td class="text-center">{{ item.id }}</td>
-                  <td class="text-center">{{ item.nome }}</td>
-                  <td class="text-center">{{ item.codigo_catmat }}</td>
-                  <td class="text-center">{{ item.unidade }}</td>
-                  <td class="text-center">{{ item.tipo_item }}</td>
-                  <td class="text-center">{{ item.quantidade_total }}</td>
-                  <td class="text-center">
-                    <v-tooltip text="Visualizar">
-                      <template #activator="{ props }">
-                        <v-btn icon="mdi-eye" variant="text" v-bind="props" @click="visualizarItem(item)" />
-                      </template>
-                    </v-tooltip>
-                    <v-tooltip text="Editar">
-                      <template #activator="{ props }">
-                        <v-btn icon="mdi-pencil-box" variant="text" v-bind="props" @click="editarItem(item.id)" />
-                      </template>
-                    </v-tooltip>
-                    <v-tooltip text="Excluir">
-                      <template #activator="{ props }">
-                        <v-btn
-                          icon="mdi-delete"
-                          variant="text"
-                          color="error"
-                          v-bind="props"
-                          @click="confirmarExclusao(item)"
-                        />
-                      </template>
-                    </v-tooltip>
-                  </td>
-                </tr>
-              </tbody>
-            </v-table>
-
-            <p v-else-if="errorMessage" class="mt-4 text-center text-body-1">
-              Um erro ocorreu no sistema, tente novamente mais tarde
-            </p>
-            <p v-else class="mt-4 text-center text-body-1">
-              Não há itens cadastrados
-            </p>
-          </v-col>
-
-          <!-- Paginação -->
-          <v-col v-if="items.length !== 0" cols="12">
-            <v-pagination
-              v-model="page"
-              active-color="blue"
-              :length="maxPage"
-              @update:model-value="pageChange"
+              variant="outlined"
+              density="compact"
             />
           </v-col>
         </v-row>
-      </v-container>
-    </v-col>
+      </v-col>
+
+      <!-- Botão adicionar -->
+      <v-col cols="12" md="4" class="text-right">
+        <v-btn
+          class="text-none"
+          color="success"
+          prepend-icon="mdi-plus"
+          @click="this.$router.push('/inventario/adicionar')"
+        >
+          Adicionar Item
+        </v-btn>
+      </v-col>
+
+    </v-row>
+
+    <!-- Conteúdo Principal -->
+    <v-card>
+      <!-- Loader -->
+      <v-card-text v-if="loading" class="text-center">
+        <v-progress-circular color="primary" indeterminate />
+      </v-card-text>
+
+      <!-- Tabela -->
+      <v-card-text v-else-if="items.length !== 0" class="pa-0">
+        <v-table>
+          <thead>
+            <tr>
+              <th class="text-left">Cod</th>
+              <th class="text-left">Produto</th>
+              <th class="text-left">CodCATMAT</th>
+              <th class="text-left">Unidade</th>
+              <th class="text-left">Grupo</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in pageItems" :key="item.id">
+              <td>{{ item.id }}</td>
+              <td>{{ item.nome }}</td>
+              <td>{{ item.catmat || item.codigo_catmat }}</td>
+              <td>{{ item.unidade }}</td>
+              <td>{{ item.tipo_item }}</td>
+              <td class="text-center">
+                <v-btn
+                  icon="mdi-percent"
+                  variant="text"
+                  color="primary"
+                  size="small"
+                  @click="visualizarItem(item)"
+                >
+                </v-btn>
+                <v-tooltip text="Visualizar">
+                  <template #activator="{ props }">
+                    <v-btn icon="mdi-eye" variant="text" size="small" v-bind="props" @click="visualizarItem(item)" />
+                  </template>
+                </v-tooltip>
+                <v-tooltip text="Editar">
+                  <template #activator="{ props }">
+                    <v-btn icon="mdi-pencil" variant="text" size="small" v-bind="props" @click="editarItem(item.id)" />
+                  </template>
+                </v-tooltip>
+                <v-tooltip text="Excluir">
+                  <template #activator="{ props }">
+                    <v-btn
+                      icon="mdi-delete"
+                      variant="text"
+                      color="error"
+                      size="small"
+                      v-bind="props"
+                      @click="confirmarExclusao(item)"
+                    />
+                  </template>
+                </v-tooltip>
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </v-card-text>
+
+      <!-- Mensagens de erro ou vazio -->
+      <v-card-text v-else class="text-center">
+        <p v-if="errorMessage" class="text-body-1">
+          Um erro ocorreu no sistema, tente novamente mais tarde
+        </p>
+        <p v-else class="text-body-1">
+          Não há itens cadastrados
+        </p>
+      </v-card-text>
+
+      <!-- Footer com paginação -->
+      <v-card-actions v-if="items.length !== 0" class="justify-space-between align-center">
+        <div class="text-body-2">
+          Itens por página: 
+          <v-select
+            :model-value="10"
+            :items="[10, 25, 50]"
+            variant="outlined"
+            density="compact"
+            hide-details
+            style="width: 80px; display: inline-block;"
+          />
+        </div>
+        
+        <div class="text-body-2">
+          {{ Math.min((page - 1) * 10 + 1, items.length) }} de {{ items.length }}
+        </div>
+        
+        <v-pagination
+          v-model="page"
+          :length="maxPage"
+          :total-visible="5"
+          density="compact"
+          @update:model-value="pageChange"
+        />
+      </v-card-actions>
+    </v-card>
 
     <!-- Viewer com Stepper -->
     <ItemStepper
@@ -124,7 +176,7 @@
     <v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="3000">
       {{ snackbar.message }}
     </v-snackbar>
-  </v-row>
+  </v-container>
 </template>
 
 <script>
