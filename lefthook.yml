@@ -46,8 +46,8 @@ pre-commit:
         fi
 
         # Padrão: <tipo>/<descrição>
-        # Tipos permitidos: feat, fix, hotfix, style, chore, docs, test, rm, refactor, perf, ci, build
-        if ! echo "$current_branch" | grep -E '^(feat|fix|hotfix|style|chore|docs|test|rm|refactor|perf|ci|build)/.+' > /dev/null; then
+        # Tipos permitidos: feat, fix, hotfix, style, chore, docs, test, rm, refactor, perf, ci, build, merge
+        if ! echo "$current_branch" | grep -E '^(feat|fix|hotfix|style|chore|docs|test|rm|refactor|perf|ci|build|merge)/.+' > /dev/null; then
           echo "❌ ERRO: Nome da branch '$current_branch' não segue o padrão requerido"
           echo ""
           echo "📋 Padrão aceito: <tipo>/<descrição>"
@@ -64,6 +64,7 @@ pre-commit:
           echo "   • perf     - Melhorias de performance"
           echo "   • ci       - Integração contínua"
           echo "   • build    - Build/compilação"
+          echo "   • merge    - Merge de branches"
           echo ""
           echo "✅ Exemplos válidos:"
           echo "   feat/adicionar-login"
@@ -134,8 +135,8 @@ commit-msg:
         commit_msg=$(cat {1})
 
         # Padrão: <tipo>: <descrição> ou <tipo>(escopo): <descrição>
-        # Tipos permitidos: feat, fix, hotfix, style, chore, docs, test, rm, refactor, perf, ci, build
-        if ! echo "$commit_msg" | grep -E '^(feat|fix|hotfix|style|chore|docs|test|rm|refactor|perf|ci|build)(\([^)]+\))?: ' > /dev/null; then
+        # Tipos permitidos: feat, fix, hotfix, style, chore, docs, test, rm, refactor, perf, ci, build, merge
+        if ! echo "$commit_msg" | grep -E '^(feat|fix|hotfix|style|chore|docs|test|rm|refactor|perf|ci|build|merge)(\([^)]+\))?: ' > /dev/null; then
           echo "❌ ERRO: Mensagem de commit não segue o padrão semântico"
           echo ""
           echo "📥 Mensagem recebida: $commit_msg"
@@ -154,6 +155,7 @@ commit-msg:
           echo "   • perf     - Melhorias de performance"
           echo "   • ci       - Integração contínua"
           echo "   • build    - Build/compilação"
+          echo "   • merge    - Merge de branches"
           echo ""
           echo "✅ Exemplos válidos:"
           echo "   feat: adicionar sistema de login"
@@ -161,6 +163,7 @@ commit-msg:
           echo "   docs: atualizar README com instruções"
           echo "   test(frontend): adicionar testes unitários"
           echo "   rm: remover arquivo obsoleto"
+          echo "   merge: integrar branch feature-x"
           exit 1
         fi
 
