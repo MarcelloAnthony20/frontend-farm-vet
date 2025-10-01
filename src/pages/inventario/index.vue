@@ -1,157 +1,138 @@
 <template>
-  <v-container fluid class="pa-6">
-    <!-- Cabeçalho -->
-    <v-card class="mb-4" color="primary" dark>
-      <v-card-title class="text-h4">
-        Inventário
-      </v-card-title>
-      <v-card-subtitle>
-        Selecione uma das opções para mostrar os itens do inventário
-      </v-card-subtitle>
-    </v-card>
+  <div class="inventory-page">
+    <v-container fluid class="pa-4">
+      <!-- Cabeçalho -->
+      <div class="page-header mb-4">
+        <h1 class="page-title">Inventário</h1>
+        <p class="page-subtitle">Selecione uma das opções para mostrar os itens do inventário</p>
+      </div>
+    
+      <!-- Conteúdo Principal -->
+    <div class="content-card">
+      <!-- Barra de filtros e ações -->
+      <div class="filters-bar mb-4">
+        <div class="d-flex align-center gap-3">
+          <!-- Botão Filtros -->
+          <v-btn
+            variant="outlined"
+            prepend-icon="mdi-filter-variant"
+            class="filter-btn"
+          >
+            Filtros
+          </v-btn>
 
-    <!-- Barra de filtros e ações -->
-    <v-row class="mb-4" align="center">
-      <!-- Filtros -->
-      <v-col cols="12" md="8">
-        <v-row align="center">
-          <v-col cols="auto">
-            <v-btn
-              variant="outlined"
-              prepend-icon="mdi-filter"
-              class="text-none"
-            >
-              Filtros
-            </v-btn>
-          </v-col>
-          <v-col>
-            <v-text-field
-              v-model="query"
-              @update:model-value="loadItems(query, 1, 1)"
-              placeholder="Pesquisar"
-              hide-details
-              variant="outlined"
-              density="compact"
-            />
-          </v-col>
-        </v-row>
-      </v-col>
+          <v-spacer />
+          
+          <!-- Campo de pesquisa -->
+          <v-text-field
+            v-model="query"
+            @update:model-value="loadItems(query, 1, 1)"
+            placeholder="Pesquisar"
+            prepend-inner-icon="mdi-magnify"
+            hide-details
+            variant="lined"
+            density="compact"
+            class="search-field"
+            style="max-width: 500px;"
+          />
+          
+          <v-spacer />
+          
+          <!-- Botão Adicionar Item -->
+          <v-btn
+            color="success"
+            prepend-icon="mdi-plus"
+            class="add-btn"
+            @click="this.$router.push('/inventario/adicionar')"
+          >
+            Adicionar Item
+          </v-btn>
+        </div>
+      </div>
 
-      <!-- Botão adicionar -->
-      <v-col cols="12" md="4" class="text-right">
-        <v-btn
-          class="text-none"
-          color="success"
-          prepend-icon="mdi-plus"
-          @click="this.$router.push('/inventario/adicionar')"
-        >
-          Adicionar Item
-        </v-btn>
-      </v-col>
+      <!-- Conteúdo Principal -->
+      <div class="table-container">
+        <!-- Loader -->
+        <div v-if="loading" class="text-center pa-8">
+          <v-progress-circular color="primary" indeterminate />
+        </div>
 
-    </v-row>
-
-    <!-- Conteúdo Principal -->
-    <v-card>
-      <!-- Loader -->
-      <v-card-text v-if="loading" class="text-center">
-        <v-progress-circular color="primary" indeterminate />
-      </v-card-text>
-
-      <!-- Tabela -->
-      <v-card-text v-else-if="items.length !== 0" class="pa-0">
-        <v-table>
+        <!-- Tabela -->
+        <v-table v-else-if="items.length !== 0" class="inventory-table">
           <thead>
-            <tr>
-              <th class="text-left">Cod</th>
-              <th class="text-left">Produto</th>
-              <th class="text-left">CodCATMAT</th>
-              <th class="text-left">Unidade</th>
-              <th class="text-left">Grupo</th>
-              <th class="text-center">Ações</th>
+            <tr class="table-header">
+              <th class="text-left table-header-cell">Cod</th>
+              <th class="text-left table-header-cell">Produto</th>
+              <th class="text-left table-header-cell">CodCATMAT</th>
+              <th class="text-left table-header-cell">Unidade</th>
+              <th class="text-left table-header-cell">Grupo</th>
+              <th class="text-center table-header-cell">Ações</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in pageItems" :key="item.id">
-              <td>{{ item.id }}</td>
-              <td>{{ item.nome }}</td>
-              <td>{{ item.catmat || item.codigo_catmat }}</td>
-              <td>{{ item.unidade }}</td>
-              <td>{{ item.tipo_item }}</td>
-              <td class="text-center">
-                <v-btn
-                  icon="mdi-percent"
-                  variant="text"
-                  color="primary"
-                  size="small"
-                  @click="visualizarItem(item)"
-                >
-                </v-btn>
-                <v-tooltip text="Visualizar">
-                  <template #activator="{ props }">
-                    <v-btn icon="mdi-eye" variant="text" size="small" v-bind="props" @click="visualizarItem(item)" />
-                  </template>
-                </v-tooltip>
-                <v-tooltip text="Editar">
-                  <template #activator="{ props }">
-                    <v-btn icon="mdi-pencil" variant="text" size="small" v-bind="props" @click="editarItem(item.id)" />
-                  </template>
-                </v-tooltip>
-                <v-tooltip text="Excluir">
-                  <template #activator="{ props }">
-                    <v-btn
-                      icon="mdi-delete"
-                      variant="text"
-                      color="error"
-                      size="small"
-                      v-bind="props"
-                      @click="confirmarExclusao(item)"
-                    />
-                  </template>
-                </v-tooltip>
+            <tr v-for="item in pageItems" :key="item.id" class="table-row">
+              <td class="table-cell">{{ item.id }}</td>
+              <td class="table-cell">{{ item.nome }}</td>
+              <td class="table-cell">{{ item.catmat || item.codigo_catmat }}</td>
+              <td class="table-cell">{{ item.unidade }}</td>
+              <td class="table-cell">{{ item.tipo_item }}</td>
+              <td class="table-cell text-center">
+                <div class="action-buttons">
+                  <v-btn
+                    icon="mdi-percent"
+                    variant="text"
+                    color="info"
+                    size="small"
+                    class="action-btn"
+                    @click="visualizarItem(item)"
+                  />
+                </div>
               </td>
             </tr>
           </tbody>
         </v-table>
-      </v-card-text>
+    
 
-      <!-- Mensagens de erro ou vazio -->
-      <v-card-text v-else class="text-center">
-        <p v-if="errorMessage" class="text-body-1">
-          Um erro ocorreu no sistema, tente novamente mais tarde
-        </p>
-        <p v-else class="text-body-1">
-          Não há itens cadastrados
-        </p>
-      </v-card-text>
+        <!-- Mensagens de erro ou vazio -->
+        <div v-else class="text-center pa-8">
+          <p v-if="errorMessage" class="text-body-1">
+            Um erro ocorreu no sistema, tente novamente mais tarde
+          </p>
+          <p v-else class="text-body-1">
+            Não há itens cadastrados
+          </p>
+        </div>
 
-      <!-- Footer com paginação -->
-      <v-card-actions v-if="items.length !== 0" class="justify-space-between align-center">
-        <div class="text-body-2">
-          Itens por página: 
-          <v-select
-            :model-value="10"
-            :items="[10, 25, 50]"
-            variant="outlined"
-            density="compact"
-            hide-details
-            style="width: 80px; display: inline-block;"
-          />
+        <!-- Footer com paginação -->
+        <div v-if="items.length !== 0" class="table-footer">
+          <div class="d-flex align-center justify-space-between pa-4">
+            <div class="d-flex align-center gap-2">
+              <span class="text-body-2">Itens por página:</span>
+              <v-select
+                :model-value="10"
+                :items="[10, 25, 50]"
+                variant="outlined"
+                density="compact"
+                hide-details
+                style="width: 70px;"
+              />
+            </div>
+            
+            <div class="text-body-2">
+              {{ Math.min((page - 1) * 10 + 1, items.length) }} de {{ items.length }}
+            </div>
+            
+            <v-pagination
+              v-model="page"
+              :length="maxPage"
+              :total-visible="5"
+              density="compact"
+              @update:model-value="pageChange"
+            />
+          </div>
         </div>
-        
-        <div class="text-body-2">
-          {{ Math.min((page - 1) * 10 + 1, items.length) }} de {{ items.length }}
-        </div>
-        
-        <v-pagination
-          v-model="page"
-          :length="maxPage"
-          :total-visible="5"
-          density="compact"
-          @update:model-value="pageChange"
-        />
-      </v-card-actions>
-    </v-card>
+      </div>
+    </div>
 
     <!-- Viewer com Stepper -->
     <ItemStepper
@@ -172,11 +153,12 @@
       </v-card>
     </v-dialog>
 
-    <!-- Snackbar -->
-    <v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="3000">
-      {{ snackbar.message }}
-    </v-snackbar>
-  </v-container>
+      <!-- Snackbar -->
+      <v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="3000">
+        {{ snackbar.message }}
+      </v-snackbar>
+    </v-container>
+  </div>
 </template>
 
 <script>
@@ -275,3 +257,324 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.inventory-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
+  padding: 20px 0;
+  position: flex;
+}
+
+.inventory-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(74, 144, 164, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 70% 80%, rgba(91, 163, 184, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  margin-left: 40px ;
+  margin-right: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  position: absolute;
+  z-index: 5;
+  width: 93%;
+  
+}
+
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0;
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  font-size: 16px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.content-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 2;
+  margin-top: 60px;
+  margin-left: 20px;
+  
+}
+
+.filters-bar {
+  background: white;
+  padding-top: 100px;
+  margin-bottom: 0px;
+  position: relative;
+  z-index: 2;
+  border-radius: 8px;
+  margin: 30px;
+  position: relative;
+
+}
+
+.filter-btn {
+  text-transform: none;
+  font-weight: 500;
+  background-color: white;
+  border: 1px solid #e0e0e0;
+  color: #424242;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background-color: #f8f9fa;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+.search-field {
+  background: #D9D9D9;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); /* sombra sempre presente */
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 5; /* fica acima da barra */
+}
+
+/* Quando focada, aumenta a sombra */
+.search-field .v-field--focused {
+  box-shadow: 0 6px 20px rgba(74, 144, 164, 0.25) !important;
+  transform: translateY(-2px); /* leve efeito de "subida" */
+}
+
+.search-field .v-field:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.search-field .v-field--focused {
+  box-shadow: 0 4px 16px rgba(74, 144, 164, 0.2);
+}
+
+.add-btn {
+  text-transform: none;
+  font-weight: 500;
+  height: 40px;
+  background-color: #4caf50;
+  box-shadow: 0 3px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.2s ease;
+}
+
+.add-btn:hover {
+  background-color: #45a049;
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  transform: translateY(-2px);
+}
+
+.table-container {
+  background: white;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+}
+
+.inventory-table {
+  background: white;
+}
+
+.table-header {
+  background-color: #f5f5f5;
+}
+
+.table-header-cell {
+  font-weight: 600;
+  font-size: 14px;
+  color: #424242;
+  padding: 16px 12px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.table-row {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.table-row:hover {
+  background-color: #f8f9fa;
+}
+
+.table-cell {
+  padding: 12px;
+  font-size: 14px;
+  color: #424242;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  background-color: #1976d2;
+  color: white;
+  border-radius: 6px;
+}
+
+.action-btn:hover {
+  background-color: #1565c0;
+}
+
+.table-footer {
+  border-top: 1px solid #e0e0e0;
+  background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
+  min-height: 60px;
+  position: relative;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.gap-3 {
+  gap: 12px;
+}
+
+/* Estilo específico para corresponder à imagem */
+.v-table > .v-table__wrapper > table > thead > tr > th {
+  background-color: #f5f5f5 !important;
+  font-weight: 600 !important;
+  color: #424242 !important;
+}
+
+.v-table > .v-table__wrapper > table > tbody > tr:hover {
+  background-color: #f8f9fa !important;
+}
+
+.v-btn.action-btn .v-btn__content {
+  color: white !important;
+}
+
+/* Garantir que o container do Vuetify não interfira no fundo */
+.v-application {
+  background-color: #f5f5f5 !important;
+}
+
+/* Ajustes específicos para o layout sobreposto */
+.v-container {
+  max-width: none !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Estilo para botões na barra de filtros */
+.v-btn.filter-btn {
+  height: 40px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Campo de texto de pesquisa */
+.v-text-field.search-field .v-field__input {
+  padding: 8px 12px !important;
+}
+
+/* Paginação */
+.v-pagination .v-btn {
+  margin: 0 2px !important;
+}
+
+/* Efeitos adicionais de sobreposição */
+.table-row {
+  transition: all 0.2s ease;
+}
+
+.table-row:hover {
+  background-color: #f8f9fa !important;
+  transform: translateZ(0);
+  box-shadow: inset 0 0 0 1px rgba(74, 144, 164, 0.1);
+}
+
+.action-btn {
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+}
+
+/* Animação suave para elementos carregando */
+.text-center.pa-8 {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  margin: 20px 0;
+}
+
+/* Estilo da paginação com efeito de sobreposição */
+.v-pagination .v-btn {
+  transition: all 0.2s ease;
+}
+
+.v-pagination .v-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Ajustes para mobile responsivo */
+@media (max-width: 768px) {
+  .filters-bar .d-flex {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  
+  .search-field {
+    max-width: 100% !important;
+  }
+  
+  .add-btn {
+    width: 100% !important;
+  }
+  
+  .inventory-page {
+    padding: 10px 0;
+  }
+  
+  .page-header,
+  .filters-bar,
+  .table-container {
+    margin-left: -8px;
+    margin-right: -8px;
+    border-radius: 0;
+  }
+  
+  @media (min-width: 769px) {
+    .page-header,
+    .filters-bar,
+    .table-container {
+      margin-left: 0;
+      margin-right: 0;
+      border-radius: 8px;
+    }
+  }
+}
+</style>
