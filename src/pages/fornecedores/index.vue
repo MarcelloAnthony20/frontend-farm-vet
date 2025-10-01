@@ -161,7 +161,8 @@ export default {
           this.snackMessage = res.message || 'Erro ao excluir fornecedor.'
           this.snackbarError = true
         }
-      } catch {
+      } catch (error) {
+        console.error('Falha ao excluir fornecedor', error)
         this.snackMessage = 'Erro inesperado ao excluir fornecedor.'
         this.snackbarError = true
       } finally {
@@ -191,7 +192,8 @@ export default {
           this.snackMessage = res.message || 'Ocorreu um erro.'
           this.snackbarError = true
         }
-      } catch {
+      } catch (error) {
+        console.error('Falha ao salvar fornecedor', error)
         this.snackMessage = 'Erro inesperado no servidor.'
         this.snackbarError = true
       } finally {
@@ -216,7 +218,8 @@ export default {
         this.pageSuppliers = data
         this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
         this.page = pagination?.current_page ?? 1
-      } catch {
+      } catch (error) {
+        console.error('Erro ao carregar fornecedores', error)
         this.errorMessage = true
         this.suppliers = []
         this.pageSuppliers = []
