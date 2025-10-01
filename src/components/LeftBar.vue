@@ -9,26 +9,31 @@
     </VAppBar>
 
     <VNavigationDrawer v-model="drawer" app class="sidebar-drawer">
-
       <VList class="sidebar-menu" nav>
         <VListItem
           v-for="(item, i) in items"
           :key="i"
-          :class="['sidebar-item', { 'sidebar-item-active': isActive(item.route) }]"
+          :class="[
+            'sidebar-item',
+            { 'sidebar-item-active': isActive(item.route) },
+          ]"
           link
           @click="goTo(item.route)"
         >
           <template #prepend>
-            <VIcon 
-              :color="isActive(item.route) ? '#1976d2' : 'white'" 
+            <VIcon
+              :color="isActive(item.route) ? '#1976d2' : 'white'"
               size="20"
               class="sidebar-icon"
             >
               {{ item.icon }}
             </VIcon>
           </template>
-          <VListItemTitle 
-            :class="['sidebar-item-title', { 'sidebar-item-title-active': isActive(item.route) }]"
+          <VListItemTitle
+            :class="[
+              'sidebar-item-title',
+              { 'sidebar-item-title-active': isActive(item.route) },
+            ]"
           >
             {{ item.title }}
           </VListItemTitle>
@@ -38,131 +43,96 @@
         </VListItem>
       </VList>
 
-      
       <div class="sidebar-footer">
-        <div class="d-flex align-center justify-space-between pa-4">
-    
-                    <div class="footer-logo-agetic">
-          
-            <img 
-              :src="logoAgetic" 
-              style="max-width: 80px;"
-              alt="Logo AGETIC"
-              @error="console.log('Erro ao carregar logo AGETIC')"
-            />
-            
-            <VImg
-              v-if="false"
-              :src="logoAgetic" 
-              max-width="80"
-              alt="Logo AGETIC"
-            />  
-          </div>
-        
-          <div class="footer-logo-ufms">
-           
-            <img 
-              :src="logoUfms" 
-              style="max-width: 40px;"
-              alt="Logo UFMS"
-              @error="console.log('Erro ao carregar logo UFMS')"
-            />
-           
-            <VImg 
-              v-if="false"
-              :src="logoUfms" 
-              max-width="40"
-              alt="Logo UFMS"
-            />
+        <img
+          :src="logoAgetic"
+          style="max-width: 100%"
+          alt="Logo AGETIC"
+          @error="console.log('Erro ao carregar logo AGETIC')"
+        />
 
-          </div>
-        </div>
+        <VImg v-if="false" :src="logoAgetic" max-width="80" alt="Logo AGETIC" />
       </div>
     </VNavigationDrawer>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import logoAgetic from '@/assets/logo-agetic.png'
-import logoUfms from '@/assets/logo-ufms.png'
+import { ref } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import logoAgetic from "@/assets/rodape.png";
 
-console.log('Logo AGETIC path:', logoAgetic)
-console.log('Logo UFMS path:', logoUfms)
-
-const drawer = ref(true)
-const router = useRouter()
-const route = useRoute()
+const drawer = ref(true);
+const router = useRouter();
+const route = useRoute();
 
 const items = [
-  { 
-    title: 'Dashboard', 
-    route: '/', 
-    icon: 'mdi-view-dashboard',
-    hasSubmenu: false
+  {
+    title: "Dashboard",
+    route: "/",
+    icon: "mdi-view-dashboard",
+    hasSubmenu: false,
   },
-  { 
-    title: 'Movimentação', 
-    route: '/movimentacao', 
-    icon: 'mdi-swap-vertical',
-    hasSubmenu: false
+  {
+    title: "Movimentação",
+    route: "/movimentacao",
+    icon: "mdi-swap-vertical",
+    hasSubmenu: false,
   },
-  { 
-    title: 'Inventário', 
-    route: '/inventario', 
-    icon: 'mdi-clipboard-list',
-    hasSubmenu: false
+  {
+    title: "Inventário",
+    route: "/inventario",
+    icon: "mdi-clipboard-list",
+    hasSubmenu: false,
   },
-  { 
-    title: 'Fornecedores', 
-    route: '/fornecedores', 
-    icon: 'mdi-account-group',
-    hasSubmenu: false
+  {
+    title: "Fornecedores",
+    route: "/fornecedores",
+    icon: "mdi-account-group",
+    hasSubmenu: false,
   },
-  { 
-    title: 'Setores', 
-    route: '/setores', 
-    icon: 'mdi-account-multiple',
-    hasSubmenu: false
+  {
+    title: "Setores",
+    route: "/setores",
+    icon: "mdi-account-multiple",
+    hasSubmenu: false,
   },
-  { 
-    title: 'Posição de Estoque', 
-    route: '/inventario2', 
-    icon: 'mdi-warehouse',
-    hasSubmenu: false
+  {
+    title: "Posição de Estoque",
+    route: "/inventario2",
+    icon: "mdi-warehouse",
+    hasSubmenu: false,
   },
-  { 
-    title: 'Relatórios', 
-    route: '/relatorios', 
-    icon: 'mdi-file-document-multiple',
-    hasSubmenu: true
-  }
-]
+  {
+    title: "Relatórios",
+    route: "/relatorios",
+    icon: "mdi-file-document-multiple",
+    hasSubmenu: true,
+  },
+];
 
 function goTo(route) {
-  router.push(route)
-
+  router.push(route);
 }
 
 function isActive(itemRoute) {
-  return route.path === itemRoute || route.path.startsWith(itemRoute + '/')
+  return route.path === itemRoute || route.path.startsWith(itemRoute + "/");
 }
 </script>
 
 <style scoped>
 .sidebar-drawer {
   width: 280px !important;
-  
-  background-image: url('@/assets/backgroundLeftBar.png');
+
+  background-image: url("@/assets/backgroundLeftBar.png");
   background-repeat: no-repeat;
   background-position: center center;
-  background-size: cover;  
+  background-size: cover;
 }
 
-.white--text{
-  color: #FFF;
-  font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+.white--text {
+  color: #fff;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-size: 22px;
   font-style: normal;
   font-weight: 550;
@@ -172,7 +142,6 @@ function isActive(itemRoute) {
 .sidebar-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(0, 0, 0, 0.2);
-  
 }
 
 .sidebar-title {
@@ -185,7 +154,6 @@ function isActive(itemRoute) {
 .sidebar-menu {
   background: transparent !important;
   padding: 8px 0;
- 
 }
 
 .sidebar-item {
@@ -235,7 +203,7 @@ function isActive(itemRoute) {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.footer-logo-agetic{
+.footer-logo-agetic {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,11 +211,10 @@ function isActive(itemRoute) {
   image-rendering: crisp-edges;
 
   img {
-  transform: scale(1.7); 
-  transform-origin: center; 
+    transform: scale(1.7);
+    transform-origin: center;
   }
 }
-
 
 .footer-logo-ufms {
   display: flex;
@@ -257,10 +224,9 @@ function isActive(itemRoute) {
   image-rendering: crisp-edges;
 
   img {
-  transform: scale(1.2); 
-  transform-origin: center; 
+    transform: scale(1.2);
+    transform-origin: center;
   }
-  
 }
 
 .logo-placeholder {
