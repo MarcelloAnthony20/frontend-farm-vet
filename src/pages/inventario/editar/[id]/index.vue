@@ -1,36 +1,146 @@
 <template>
-    <v-form ref="form" @submit.prevent="submitForm">
-      <!-- Restante do formulário -->
-      <v-text-field data-testid="name-field" class="mb-2 mt-8" v-model="name" :rules="[...requiredRule, ...maxLengthRule]" label="Nome do item"
-        variant="outlined"></v-text-field>
-      <v-text-field data-testid="minimum-stock-field" class="mb-2" v-model="minimumStock" :rules="[...requiredRule, ...numberRule]"
-        label="Definir Estoque Mínimo" variant="outlined"></v-text-field>
-      <v-autocomplete data-testid="unit-field" class="mb-2" v-model="unit" :items="units" :rules="requiredRule" label="Unidade" variant="outlined"></v-autocomplete>
+  <div class="inventory-page">
+    <v-container fluid class="pa-4">
+      <!-- Cabeçalho -->
+      <div class="page-header mb-4">
+        <h1 class="page-title">Editar Item</h1>
+        <p class="page-subtitle">Altere as informações do item conforme necessário</p>
+      </div>
+    
+      <!-- Conteúdo Principal -->
+      <div class="content-card">
+        <div class="form-container">
+          <v-form ref="form" @submit.prevent="submitForm">
+            <!-- Restante do formulário -->
+            <v-text-field 
+              data-testid="name-field" 
+              class="mb-4" 
+              v-model="name" 
+              :rules="[...requiredRule, ...maxLengthRule]" 
+              label="Nome do item"
+              variant="outlined"
+              density="comfortable"
+            />
+            
+            <v-text-field 
+              data-testid="minimum-stock-field" 
+              class="mb-4" 
+              v-model="minimumStock" 
+              :rules="[...requiredRule, ...numberRule]"
+              label="Definir Estoque Mínimo" 
+              variant="outlined"
+              density="comfortable"
+            />
+            
+            <v-autocomplete 
+              data-testid="unit-field" 
+              class="mb-4" 
+              v-model="unit" 
+              :items="units" 
+              :rules="requiredRule" 
+              label="Unidade" 
+              variant="outlined"
+              density="comfortable"
+            />
 
-      <v-text-field class="mb-2" v-model="catmat" :rules="catmatRules" label="Código CATMAT"
-        variant="outlined" required></v-text-field>
-      <v-select data-testid="group-field" v-model="chosenGroup" :rules="requiredRule" :items="group" label="Grupo" variant="outlined"></v-select>
-      <v-switch data-testid="controlled-switch" v-model="isControlled" color="primary" label="Remédio Controlado" inset></v-switch>
-      <v-textarea class="mb-2" v-model="completeDesc" :rules="requiredRule" label="Descrição Completa" variant="outlined"></v-textarea>
-      <v-textarea class="mb-2" v-model="additionalDesc" :rules="maxLengthRule" label="Descrição Complementar"
-        variant="outlined"></v-textarea>
-      <v-textarea class="mb-2" v-model="legislation" :rules="maxLengthRule" label="Legislação/Regulamentação"
-        variant="outlined"></v-textarea>
-      <v-textarea class="mb-2" v-model="note" :rules="maxLengthRule" label="Observação" variant="outlined"></v-textarea>
+            <v-text-field 
+              class="mb-4" 
+              v-model="catmat" 
+              :rules="catmatRules" 
+              label="Código CATMAT"
+              variant="outlined" 
+              required
+              density="comfortable"
+            />
+            
+            <v-select 
+              data-testid="group-field" 
+              v-model="chosenGroup" 
+              :rules="requiredRule" 
+              :items="group" 
+              label="Grupo" 
+              variant="outlined"
+              class="mb-4"
+              density="comfortable"
+            />
+            
+            <v-switch 
+              data-testid="controlled-switch" 
+              v-model="isControlled" 
+              color="primary" 
+              label="Remédio Controlado" 
+              inset
+              class="mb-4"
+            />
+            
+            <v-textarea 
+              class="mb-4" 
+              v-model="completeDesc" 
+              :rules="requiredRule" 
+              label="Descrição Completa" 
+              variant="outlined"
+              density="comfortable"
+              rows="3"
+            />
+            
+            <v-textarea 
+              class="mb-4" 
+              v-model="additionalDesc" 
+              :rules="maxLengthRule" 
+              label="Descrição Complementar"
+              variant="outlined"
+              density="comfortable"
+              rows="3"
+            />
+            
+            <v-textarea 
+              class="mb-4" 
+              v-model="legislation" 
+              :rules="maxLengthRule" 
+              label="Legislação/Regulamentação"
+              variant="outlined"
+              density="comfortable"
+              rows="3"
+            />
+            
+            <v-textarea 
+              class="mb-4" 
+              v-model="note" 
+              :rules="maxLengthRule" 
+              label="Observação" 
+              variant="outlined"
+              density="comfortable"
+              rows="3"
+            />
 
-      <v-row justify="space-between">
-        <v-col cols="12" md="2" sm="3">
-          <v-btn color="grey" @click="cancel" block>
-            Cancelar
-          </v-btn>
-        </v-col>
-        <v-col cols="12" md="2" sm="3">
-          <v-btn data-testid="submit-button" style="padding: 5%;" color="primary" type="submit" :loading="loading" block>
-            Salvar alterações
-          </v-btn>
-        </v-col>
-      </v-row>
-    </v-form>
+            <!-- Botões de ação -->
+            <div class="action-buttons mt-6">
+              <v-btn 
+                color="grey" 
+                @click="cancel" 
+                variant="outlined"
+                class="cancel-btn"
+                size="large"
+              >
+                Cancelar
+              </v-btn>
+              
+              <v-btn 
+                data-testid="submit-button" 
+                color="success" 
+                type="submit" 
+                :loading="loading"
+                class="save-btn"
+                size="large"
+              >
+                Salvar alterações
+              </v-btn>
+            </div>
+          </v-form>
+        </div>
+      </div>
+    </v-container>
+  </div>
 
     <v-alert
       v-if="showSuccessMessage"
@@ -273,6 +383,159 @@ export default {
 </script>
 
 <style scoped>
+.inventory-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
+  padding: 20px 0;
+}
+
+.inventory-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(74, 144, 164, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 70% 80%, rgba(91, 163, 184, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  margin-left: 60px;
+  margin-right: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  position: absolute;
+  z-index: 5;
+  width: 86%;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0;
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  font-size: 16px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.content-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 2;
+  padding-top: 50px;
+  margin-top: 60px;
+  margin-left: 40px;
+  margin-right: 25px;
+}
+
+.form-container {
+  padding: 40px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.cancel-btn {
+  min-width: 120px;
+  text-transform: none;
+  font-weight: 500;
+  color: #666;
+  border-color: #ddd;
+}
+
+.cancel-btn:hover {
+  background-color: #f5f5f5;
+  border-color: #bbb;
+}
+
+.save-btn {
+  min-width: 180px;
+  text-transform: none;
+  font-weight: 500;
+  background-color: #4caf50;
+  box-shadow: 0 3px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.2s ease;
+}
+
+.save-btn:hover {
+  background-color: #45a049;
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Estilos dos campos de formulário */
+:deep(.v-field--variant-outlined) {
+  background-color: #fafafa;
+  border-radius: 8px;
+}
+
+:deep(.v-field--variant-outlined .v-field__outline) {
+  border-color: #e0e0e0;
+}
+
+:deep(.v-field--variant-outlined.v-field--focused .v-field__outline) {
+  border-color: #1887B4;
+  border-width: 2px;
+}
+
+:deep(.v-label) {
+  color: #424242;
+  font-weight: 500;
+}
+
+:deep(.v-field--variant-outlined .v-field__input) {
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+:deep(.v-textarea .v-field__input) {
+  padding: 16px;
+}
+
+/* Switch personalizado */
+:deep(.v-switch) {
+  margin-bottom: 8px;
+}
+
+:deep(.v-switch .v-selection-control__wrapper) {
+  height: auto;
+}
+
+:deep(.v-switch .v-label) {
+  font-size: 14px;
+  color: #424242;
+  margin-left: 12px;
+}
+
+/* Container responsivo */
+.v-container {
+  max-width: none !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Alertas */
 .floating-alert {
   position: fixed;
   top: 20px;
@@ -280,6 +543,50 @@ export default {
   z-index: 9999;
   width: auto;
   max-width: 400px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .page-header {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+  
+  .content-card {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 0;
+  }
+  
+  .form-container {
+    padding: 24px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .cancel-btn,
+  .save-btn {
+    width: 100%;
+    min-width: auto;
+  }
+}
+
+@media (min-width: 769px) {
+  .page-header {
+    margin-left: 60px;
+    margin-right: 25px;
+    border-radius: 8px;
+  }
+  
+  .content-card {
+    margin-left: 40px;
+    margin-right: 25px;
+    border-radius: 8px;
+  }
 }
 </style>
 
