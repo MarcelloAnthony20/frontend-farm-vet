@@ -34,6 +34,9 @@
 
       <v-text-field class="mb-2" v-model="lote.numero_lote" :rules="[...requiredRule, duplicateLoteRule(index)]"
                     label="Número do Lote" variant="outlined"></v-text-field>
+      
+      <v-text-field class="mb-2" v-model="lote.marca" :rules="[...requiredRule]"
+                    label="Marca" variant="outlined"></v-text-field> 
 
       <v-row>
         <v-col cols="12" md="6">
@@ -124,6 +127,7 @@ export default {
           itemName: '',
           itemId: null,
           numero_lote: '',
+          marca: '',
           data_vencimento: '',
           data_de_recebimento: '',
           quantidade: '',
@@ -226,7 +230,7 @@ export default {
     },
 
     duplicateLoteRule(index) {
-      return v => {
+      return () => {
         const current = this.lotes[index];
         if (!current.itemName || !current.numero_lote) return true;
 
@@ -251,6 +255,7 @@ export default {
         itemName: '',
         itemId: null,
         numero_lote: '',
+        marca: '',
         data_vencimento: '',
         data_de_recebimento: '',
         quantidade: '',
@@ -297,6 +302,7 @@ export default {
         lote: this.lotes.map(lote => ({
           item_id: lote.itemId,
           numero_lote: lote.numero_lote,
+          marca: lote.marca,
           data_vencimento: lote.data_vencimento,
           data_de_recebimento: lote.data_de_recebimento,
           quantidade: parseInt(lote.quantidade),
