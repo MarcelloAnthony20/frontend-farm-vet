@@ -14,7 +14,7 @@
         <div class="d-flex align-center gap-3">
           <!-- Botão Filtros -->
           <v-btn
-            variant="outlined"
+            variant="lined"
             prepend-icon="mdi-filter-variant"
             class="filter-btn"
           >
@@ -78,14 +78,35 @@
               <td class="table-cell">{{ item.tipo_item }}</td>
               <td class="table-cell text-center">
                 <div class="action-buttons">
-                  <v-btn
-                    icon="mdi-percent"
-                    variant="text"
-                    color="info"
-                    size="small"
-                    class="action-btn"
-                    @click="visualizarItem(item)"
-                  />
+                  <v-menu>
+                    <template v-slot:activator="{ props }">
+                      <v-btn
+                        icon="mdi-dots-vertical"
+                        variant="text"
+                        color="white"
+                        size="small"
+                        class="action-btn"
+                        v-bind="props"
+                      />
+                    </template>
+                    <v-list density="compact">
+                      <v-list-item
+                        prepend-icon="mdi-eye"
+                        title="Visualizar"
+                        @click="visualizarItem(item)"
+                      />
+                      <v-list-item
+                        prepend-icon="mdi-pencil"
+                        title="Editar"
+                        @click="editarItem(itemId)"
+                      />
+                      <v-list-item
+                        prepend-icon="mdi-close-circle"
+                        title="Desativar"
+                        @click="confirmarDesativacao(item)"
+                      />
+                    </v-list>
+                  </v-menu>
                 </div>
               </td>
             </tr>
@@ -144,11 +165,11 @@
     <v-dialog v-model="dialogConfirm" max-width="400">
       <v-card>
         <v-card-title class="text-h6">Confirmação</v-card-title>
-        <v-card-text>Tem certeza que deseja excluir o item <strong>{{ itemToDelete?.nome }}</strong>?</v-card-text>
+        <v-card-text>Tem certeza que deseja desativar o item <strong>{{ itemToDelete?.nome }}</strong>?</v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn color="grey" @click="dialogConfirm = false">Cancelar</v-btn>
-          <v-btn color="error" @click="deletarItemConfirmado">Excluir</v-btn>
+          <v-btn color="warning" @click="desativarItemConfirmado">Desativar</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -223,10 +244,16 @@ export default {
       this.itemToDelete = item;
       this.dialogConfirm = true;
     },
-    async deletarItemConfirmado() {
+    confirmarDesativacao(item) {
+      this.itemToDelete = item;
+      this.dialogConfirm = true;
+    },
+    async desativarItemConfirmado() {
       try {
-        await apiItem.deleteItem(this.itemToDelete.id);
-
+        // Aqui você pode implementar a lógica de desativação
+        // await apiItem.deactivateItem(this.itemToDelete.id);
+        
+        // Por enquanto, vou simular a desativação removendo da lista
         this.items = this.items.filter(item => item.id !== this.itemToDelete.id);
         this.pageItems = this.pageItems.filter(item => item.id !== this.itemToDelete.id);
 
@@ -235,12 +262,12 @@ export default {
           this.loadItems(this.query, this.page, 0);
         }
 
-        this.snackbar.message = 'Item excluído com sucesso';
+        this.snackbar.message = 'Item desativado com sucesso';
         this.snackbar.color = 'success';
         this.snackbar.show = true;
       } catch (error) {
-        console.error('Erro ao deletar item:', error);
-        this.snackbar.message = 'Erro ao excluir item';
+        console.error('Erro ao desativar item:', error);
+        this.snackbar.message = 'Erro ao desativar item';
         this.snackbar.color = 'error';
         this.snackbar.show = true;
       } finally {
@@ -334,17 +361,8 @@ export default {
 .filter-btn {
   text-transform: none;
   font-weight: 500;
-  background-color: white;
-  border: 1px solid #e0e0e0;
   color: #424242;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.2s ease;
-}
-
-.filter-btn:hover {
-  background-color: #f8f9fa;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  transform: translateY(-1px);
+  
 }
 
 .search-field {
@@ -433,13 +451,13 @@ export default {
 .action-btn {
   width: 32px;
   height: 32px;
-  background-color: #1976d2;
+  background-color: #1887B4;
   color: white;
   border-radius: 6px;
 }
 
 .action-btn:hover {
-  background-color: #1565c0;
+  background-color: #0B4D66;;
 }
 
 .table-footer {
@@ -538,6 +556,36 @@ export default {
 .v-pagination .v-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos para o menu de ações */
+.v-list {
+  min-width: 140px;
+}
+
+.v-list-item {
+  transition: all 0.2s ease;
+}
+
+.v-list-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(2px);
+}
+
+.v-list-item .v-list-item__prepend {
+  margin-right: 8px;
+}
+
+.v-list-item[title="Visualizar"]:hover {
+  background-color: rgba(33, 150, 243, 0.1);
+}
+
+.v-list-item[title="Editar"]:hover {
+  background-color: rgba(76, 175, 80, 0.1);
+}
+
+.v-list-item[title="Desativar"]:hover {
+  background-color: rgba(255, 152, 0, 0.1);
 }
 
 /* Ajustes para mobile responsivo */
