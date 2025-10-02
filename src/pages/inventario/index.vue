@@ -98,7 +98,7 @@
                       <v-list-item
                         prepend-icon="mdi-pencil"
                         title="Editar"
-                        @click="editarItem(itemId)"
+                        @click="editarItem(item.id)"
                       />
                       <v-list-item
                         prepend-icon="mdi-close-circle"
@@ -169,7 +169,7 @@
         <v-card-actions>
           <v-spacer />
           <v-btn color="grey" @click="dialogConfirm = false">Cancelar</v-btn>
-          <v-btn color="warning" @click="desativarItemConfirmado">Desativar</v-btn>
+          <v-btn color="red" @click="desativarItemConfirmado">Desativar</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -250,13 +250,14 @@ export default {
     },
     async desativarItemConfirmado() {
       try {
-        // Aqui você pode implementar a lógica de desativação
-        // await apiItem.deactivateItem(this.itemToDelete.id);
+        // Chama a API para desativar o item
+        await apiItem.deleteItem(this.itemToDelete.id);
         
-        // Por enquanto, vou simular a desativação removendo da lista
+        // Remove o item da lista local (já que ele não aparecerá mais na busca)
         this.items = this.items.filter(item => item.id !== this.itemToDelete.id);
         this.pageItems = this.pageItems.filter(item => item.id !== this.itemToDelete.id);
 
+        // Se a página ficou vazia e não é a primeira página, volta uma página
         if (this.pageItems.length === 0 && this.page > 1) {
           this.page--;
           this.loadItems(this.query, this.page, 0);
