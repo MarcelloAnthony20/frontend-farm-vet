@@ -21,16 +21,16 @@
             <div><strong>Grupo:</strong> {{ item.tipo_item }}</div>
 
             <v-switch
-              v-model="item.is_controlado"
+              :model-value="item.is_controlado"
               label="Remédio controlado"
               class="mt-4"
-              color="#0088B7"
+              color="#0B4D66"
               :readonly="true"
             />
             <v-switch
-              v-model="item.is_ativo"
+              :model-value="item.is_ativo"
               label="Desativar Item"
-              color="#0088B7"
+              color="#0B4D66"
               :readonly="true"
             />
           </v-col>

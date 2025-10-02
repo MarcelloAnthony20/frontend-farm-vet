@@ -1,6 +1,6 @@
 <template>
   <v-form ref="form" validate-on="blur" @submit.prevent="submitForm">
-    <!-- Campos compartilhados -->
+    <!-- Cabeçalho -->
     <v-row class="mb-2">
       <v-col cols="12" md="4">
         <v-autocomplete
@@ -11,15 +11,17 @@
           :rules="requiredRule"
         />
       </v-col>
+
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].outDate"
           label="Data de Saída"
-          variant="outlined"
           type="date"
+          variant="outlined"
           :rules="requiredRule"
         />
       </v-col>
+
       <v-col cols="12" md="4">
         <v-autocomplete
           v-model="items[0].setor"
@@ -45,14 +47,14 @@
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].animalName"
-          label="Nome do Animal"
+          label="Nome do Animal (opcional)"
           variant="outlined"
         />
       </v-col>
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].record"
-          label="Ficha Clínica"
+          label="Ficha Clínica (opcional)"
           variant="outlined"
         />
       </v-col>
@@ -61,20 +63,25 @@
     <v-row class="mb-2">
       <v-col cols="12">
         <v-textarea
-          class="mb-2"
           v-model="items[0].note"
-          :rules="maxLengthRule"
-          label="Observação"
+          label="Observação (opcional)"
           variant="outlined"
+          :rules="maxLengthRule"
         />
       </v-col>
     </v-row>
 
-    <!-- Bloco de itens -->
+    <!-- Itens -->
     <div v-for="(item, index) in items" :key="index">
       <div v-if="index > 0" class="ma-12"></div>
-      <div class="pa-4" style="border:1px solid #eee; border-radius:8px; margin-bottom:16px;">
-        <h3 class="text-subtitle-1 font-weight-bold mb-2">Item {{ index + 1 }}</h3>
+      <div
+        class="pa-4"
+        style="border: 1px solid #eee; border-radius: 8px; margin-bottom: 16px"
+      >
+        <h3 class="text-subtitle-1 font-weight-bold mb-2">
+          Item {{ index + 1 }}
+        </h3>
+
         <v-row class="mb-2">
           <v-col cols="12" md="6">
             <v-autocomplete
@@ -91,39 +98,31 @@
           <v-col cols="12" md="3">
             <v-text-field
               v-model="item.quantity"
-              :rules="[...requiredRule, ...numberRule, outOfStockRule(item)]"
               label="Quantidade"
               variant="outlined"
+              :rules="[...requiredRule, ...numberRule, outOfStockRule(item)]"
               @input="updateBatch(item)"
             />
           </v-col>
           <v-col cols="12" md="3">
             <v-text-field
               v-model="item.request"
-              label="Requerimento"
+              label="Requerimento (opcional)"
               variant="outlined"
-              :rules="requiredRule"
             />
           </v-col>
         </v-row>
+
         <v-row>
           <v-col cols="12">
             <v-textarea
-              class="custom-batch"
-              v-model="item.batch"
-              label="Número do Lote"
+              v-model="item.loteNumber"
+              label="Número do Lote (auto)"
               variant="outlined"
+              readonly
               rows="1"
               auto-grow
-              readonly
             />
-          </v-col>
-        </v-row>
-        <v-row class="mt-4">
-          <v-col cols="12" class="d-flex justify-end">
-            <v-btn icon @click="removeMov(index)" v-if="items.length > 1">
-              <v-icon color="red">mdi-delete</v-icon>
-            </v-btn>
           </v-col>
         </v-row>
       </div>
@@ -131,20 +130,19 @@
 
     <!-- Botões -->
     <v-row justify="space-between">
-      <v-col cols="12" md="3" sm="4">
+      <v-col cols="12" md="3">
         <CancelBtn url="/movimentacao" />
       </v-col>
-      <v-col cols="12" md="3" sm="4">
+      <v-col cols="12" md="3">
         <v-btn @click="addMov" color="green" block>
           <v-icon icon="mdi-plus-circle" start></v-icon>
           Adicionar
         </v-btn>
       </v-col>
-      <v-col cols="12" md="3" sm="4">
+      <v-col cols="12" md="3">
         <v-btn
-          class="pa-2"
-          color="blue"
           type="submit"
+          color="blue"
           :loading="loading"
           :disabled="loading"
           block
@@ -157,9 +155,9 @@
 </template>
 
 <script>
-import apiItem from '@/services/apiItem';
-import apiLote from '@/services/apiLote';
-import apiSector from '@/services/apiSector';
+import apiItem from "@/services/apiItem";
+import apiLote from "@/services/apiLote";
+import apiSector from "@/services/apiSector";
 
 export default {
   data() {
@@ -167,169 +165,155 @@ export default {
       loading: false,
       itemList: [],
       itemNames: [],
-      head: {},
-      items: [
-        {
-          batch: '',
-          itemId: 0,
-          name: '',
-          note: '',
-          quantity: '',
-          quantityLimit: '',
-          request: '',
-          record: '',
-          requester: '',
-          setor: '',
-          setorCodigo: '',
-          type: '',
-          animalName: '',
-          outDate: '',
-        }
-      ],
       setorList: [],
       setorNames: [],
-      maxLengthRule: [
-        v => (v.length <= 255) || 'O tamanho máximo é 255 caracteres',
+      items: [
+        {
+          itemId: 0,
+          loteIds: [],
+          name: "",
+          quantity: "",
+          quantityLimit: "",
+          loteNumber: "",
+          request: "",
+          record: "",
+          requester: "",
+          setor: "",
+          setorCodigo: "",
+          type: "",
+          animalName: "",
+          outDate: "",
+          note: "",
+        },
       ],
+      maxLengthRule: [(v) => !v || v.length <= 255 || "Máx. 255 caracteres"],
       numberRule: [
-        v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
-        v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
+        (v) => /^\d+$/.test(String(v)) || "Somente dígitos",
+        (v) => String(v).length <= 9 || "Máx. 9 dígitos",
       ],
-      requiredRule: [
-        v => !!v || 'Este campo é obrigatório',
-      ]
+      requiredRule: [(v) => !!v || "Obrigatório"],
     };
-  },
-
-  watch: {
-    'items[0].setor': {
-      handler() {
-        this.updateSetorCodigo(this.items[0]);
-      },
-      immediate: true,
-    },
   },
 
   methods: {
     outOfStockRule(item) {
       return () => {
-        const quantity = Number(item.quantity);
-        const limit = Number(item.quantityLimit);
-        return quantity > 0 && quantity <= limit ||
-          `Não há a quantidade informada em estoque (${limit} disponíveis)`;
+        const q = Number(item.quantity);
+        const limit = Number(item.quantityLimit || 0);
+        return (
+          (q > 0 && q <= limit) ||
+          `Não há quantidade em estoque (${limit} disponíveis)`
+        );
       };
     },
 
-    addMov() {
-      const firstItem = this.items[0] || {};
-      const newItem = {
-        batch: '',
-        itemId: 0,
-        name: '',
-        note: firstItem.note || '',
-        quantity: '',
-        quantityLimit: '',
-        request: firstItem.request || '',
-        record: firstItem.record || '',
-        requester: firstItem.requester || '',
-        setor: firstItem.setor || '',
-        setorCodigo: firstItem.setorCodigo || '',
-        type: firstItem.type,
-        animalName: firstItem.animalName || '',
-        outDate: firstItem.outDate || '',
-      };
-      this.items.push(newItem);
-      this.head = { ...newItem };
-      this.fetchItems();
+    async fetchItems(query) {
+      const res = await apiItem.getSearchItems(query);
+      this.itemList = res.map((i) => ({ id: i.id, name: i.nome }));
+      this.itemNames = res.map((i) => i.nome);
     },
 
     async fetchBatch(id, quantity) {
       if (id !== 0) {
         const res = await apiLote.calcBatch(id, quantity);
+        console.log(`Retorno da API calcBatch:`, res);
         if (res.length > 0) {
-          const totalAvailable = res.reduce((sum, batch) => sum + batch.quantidade_debitada, 0);
-          return [
-            totalAvailable,
-            res.map(item =>
-              `${item.numero_lote} (${item.quantidade_debitada} ${item.quantidade_debitada === 1 ? 'unidade' : 'unidades'})`
-            ).join(', ')
-          ];
+          const total = res.reduce((sum, b) => sum + b.quantidade_debitada, 0);
+          return {
+            total,
+            loteIds: res.map((b) => ({
+              id: b.id_lote,
+              qtd: b.quantidade_debitada,
+            })),
+            loteNumber: res
+              .map((b) => `${b.numero_lote} (${b.quantidade_debitada})`)
+              .join(", "),
+          };
         }
       }
-      return ['', ''];
-    },
-
-    async fetchItems(query) {
-      const res = await apiItem.getSearchItems(query);
-      this.itemList = res.map(item => ({ id: item.id, name: item.nome }));
-      this.itemNames = res.map(item => item.nome);
-    },
-
-    async submitForm() {
-      this.loading = true;
-      const isValid = await this.$refs.form.validate();
-      if (!isValid.valid) {
-        this.loading = false;
-        return;
-      }
-
-      this.updateSetorCodigo(this.items[0]);
-
-      const head = this.items[0] || {};
-      const payload = {
-        data: head.outDate,
-        tipo_movimentacao: 'saida',
-        subtipo_movimentacao: (head.type || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
-        observacao: head.note,
-        nome_animal: head.animalName,
-        setor_codigo: head.setorCodigo,
-        requerimento: head.request,
-        lote: this.items.map(i => ({
-          quantidade: i.quantity,
-          item_id: i.itemId
-        })),
-        ficha_clinica: head.record,
-        requerente: head.requester,
-      };
-
-      this.$emit('submitForm', payload);
-    },
-
-    fetchSetores() {
-      apiSector.getSectors().then(res => {
-        this.setorList = res.map(setor => ({ codigo: setor.codigo, name: setor.nome }));
-        this.setorNames = res.map(setor => setor.nome);
-        // After fetching setores, ensure the initial setorId is set if setor is already defined
-        if (this.items[0].setor) {
-          this.updateSetorCodigo(this.items[0]);
-        }
-      });
+      return { total: 0, loteIds: [], loteNumber: "" };
     },
 
     async updateBatch(item) {
       if (item.name && item.quantity) {
-        item.itemId = this.itemList.find(i => i.name === item.name)?.id || 0;
-        const [limit, batchNumber] = await this.fetchBatch(item.itemId, item.quantity);
-        item.batch = batchNumber || 'Não há lotes ativos do item';
-        item.quantityLimit = limit;
+        item.itemId = this.itemList.find((i) => i.name === item.name)?.id || 0;
+        console.log(`Atualizando batch para o item:`, {
+          itemName: item.name,
+          itemId: item.itemId,
+          quantity: item.quantity,
+        });
+
+        const { total, loteIds, loteNumber } = await this.fetchBatch(
+          item.itemId,
+          item.quantity
+        );
+
+        item.loteIds = loteIds;
+        item.loteNumber = loteNumber || "Não há lotes ativos";
+        item.quantityLimit = total;
+
+        console.log(`Resultado do batch:`, {
+          loteIds: item.loteIds,
+          loteNumber: item.loteNumber,
+          quantityLimit: item.quantityLimit,
+        });
       }
+    },
+
+    fetchSetores() {
+      apiSector.getSectors().then((res) => {
+        this.setorList = res.map((s) => ({ codigo: s.codigo, name: s.nome }));
+        this.setorNames = res.map((s) => s.nome);
+      });
     },
 
     updateSetorCodigo(item) {
-      const setorObj = this.setorList.find(s => s.name === item.setor);
-      item.setorCodigo = setorObj ? setorObj.codigo : '';
+      const setorObj = this.setorList.find((s) => s.name === item.setor);
+      item.setorCodigo = setorObj ? setorObj.codigo : "";
     },
 
-    removeMov(index) {
-      if (this.items.length > 1) {
-        this.items.splice(index, 1);
+    async submitForm() {
+      this.loading = true;
+      const valid = await this.$refs.form.validate();
+      if (!valid.valid) {
+        this.loading = false;
+        return;
       }
+
+      const head = this.items[0];
+      this.updateSetorCodigo(head);
+
+      const payload = {
+        data: head.outDate,
+        tipo_movimentacao: "saida",
+        subtipo_movimentacao: (head.type || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, ""),
+        observacao: head.note,
+        nome_animal: head.animalName || null,
+        setor: head.setorCodigo,
+        requerimento: head.request || null,
+        ficha_clinica: head.record || null,
+        requerente: head.requester,
+        lote: this.items.map((item) => ({
+          item_id: item.itemId,
+          numero_lote: item.loteNumber,
+          quantidade: parseInt(item.quantity),
+          valor_unitario: parseFloat(item.quantityLimit),
+          valor_total: parseFloat(item.quantityLimit * item.quantity),
+        })),
+      };
+
+      console.log("Payload final:", payload);
+      this.$emit("submitForm", payload);
+      this.loading = false;
     },
   },
 
   mounted() {
     this.fetchItems();
     this.fetchSetores();
-  }
+  },
 };
 </script>
