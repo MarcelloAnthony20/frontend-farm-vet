@@ -101,9 +101,9 @@
                       </v-list-item>
                       <v-list-item @click="onDelete(supplier.fornecedor_id)" class="menu-item-delete">
                         <template v-slot:prepend>
-                          <v-icon color="error">mdi-delete</v-icon>
+                          <v-icon color="warning">mdi-archive</v-icon>
                         </template>
-                        <v-list-item-title>Remover</v-list-item-title>
+                        <v-list-item-title>Desativar</v-list-item-title>
                       </v-list-item>
                     </v-list>
                   </v-menu>
@@ -164,6 +164,44 @@
     @submitForm="onSubmitForm"
   />
 
+  <!-- Dialog de Confirmação de Desativação -->
+  <v-dialog v-model="deleteDialog" max-width="500px" persistent>
+    <v-card class="deactivate-dialog">
+      <v-card-title class="dialog-title">
+        Desativar Fornecedor
+      </v-card-title>
+      
+      <v-card-text class="dialog-text">
+        Tem certeza que deseja desativar o Fornecedor selecionado?
+      </v-card-text>
+      
+      <v-card-actions class="dialog-actions">
+        <v-btn
+          variant="outlined"
+          class="cancel-btn"
+          @click="cancelDelete"
+          :disabled="loading"
+        >
+          <template #prepend>
+            <v-icon>mdi-close</v-icon>
+          </template>
+          CANCELAR
+        </v-btn>
+        <v-btn
+          color="error"
+          class="confirm-btn"
+          @click="confirmDelete"
+          :loading="loading"
+        >
+          <template #prepend>
+            <v-icon>mdi-archive</v-icon>
+          </template>
+          DESATIVAR
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
   <v-snackbar v-model="snackbarSuccess" timeout="2000" color="green">
     {{ snackMessage }}
   </v-snackbar>
@@ -182,6 +220,8 @@ export default {
   data() {
     return {
       dialog: false,
+      deleteDialog: false,
+      supplierToDelete: null,
       loading: false,
       currentSupplier: { name: '', phone: '', cnpj: '', email: '' },
       editingId: null,
@@ -215,22 +255,35 @@ export default {
       this.dialog = true
     },
 
-    async onDelete(id) {
-      if (!confirm('Deseja realmente excluir este fornecedor?')) return
+    onDelete(id) {
+      this.supplierToDelete = id
+      this.deleteDialog = true
+    },
+
+    cancelDelete() {
+      this.deleteDialog = false
+      this.supplierToDelete = null
+    },
+
+    async confirmDelete() {
+      if (!this.supplierToDelete) return
+      
       this.loading = true
       try {
-        const res = await apiSupplier.deleteSupplier(id)
+        const res = await apiSupplier.deleteSupplier(this.supplierToDelete)
         if (res.success) {
-          this.snackMessage = 'Fornecedor excluído com sucesso!'
+          this.snackMessage = 'Fornecedor desativado com sucesso!'
           this.snackbarSuccess = true
+          this.deleteDialog = false
+          this.supplierToDelete = null
           await this.loadData(this.query, this.page)
         } else {
-          this.snackMessage = res.message || 'Erro ao excluir fornecedor.'
+          this.snackMessage = res.message || 'Erro ao desativar fornecedor.'
           this.snackbarError = true
         }
       } catch (error) {
-        console.error('Falha ao excluir fornecedor', error)
-        this.snackMessage = 'Erro inesperado ao excluir fornecedor.'
+        console.error('Falha ao desativar fornecedor', error)
+        this.snackMessage = 'Erro inesperado ao desativar fornecedor.'
         this.snackbarError = true
       } finally {
         this.loading = false
@@ -522,7 +575,68 @@ export default {
 }
 
 .menu-item-delete:hover {
-  background-color: rgba(211, 47, 47, 0.08);
+  background-color: rgba(255, 152, 0, 0.08);
+}
+
+/* Dialog de Desativação */
+.deactivate-dialog {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dialog-title {
+  background-color: #f5f5f5;
+  font-size: 18px;
+  font-weight: 600;
+  color: #424242;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.dialog-text {
+  padding: 32px 24px;
+  font-size: 16px;
+  color: #616161;
+  text-align: center;
+}
+
+.dialog-actions {
+  padding: 16px 24px;
+  justify-content: center;
+  gap: 16px;
+  background-color: #fafafa;
+}
+
+.cancel-btn {
+  text-transform: none;
+  font-weight: 500;
+  padding: 8px 24px;
+  border: 1px solid #9e9e9e;
+  color: #616161;
+}
+
+.cancel-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.confirm-btn {
+  text-transform: none;
+  font-weight: 500;
+  padding: 8px 24px;
+  background-color: #d32f2f !important;
+  color: white !important;
+}
+
+.confirm-btn:hover {
+  background-color: #c62828 !important;
+}
+
+.confirm-btn .v-btn__content {
+  color: white !important;
+}
+
+.confirm-btn .v-icon {
+  color: white !important;
 }
 
 .table-footer {
