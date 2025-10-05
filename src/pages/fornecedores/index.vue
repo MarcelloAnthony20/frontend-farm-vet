@@ -15,9 +15,11 @@
             <!-- Botão Filtros -->
             <v-btn
               variant="outlined"
-              prepend-icon="mdi-filter-variant"
               class="filter-btn"
             >
+              <template #prepend>
+                <img src="@/assets/filter.svg" alt="Filtro" class="filter-icon" />
+              </template>
               Filtros
             </v-btn>
 
@@ -396,6 +398,12 @@ export default {
   background-color: #f8f9fa;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   transform: translateY(-1px);
+}
+
+.filter-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
 }
 
 .search-field {
