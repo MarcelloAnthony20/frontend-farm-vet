@@ -330,7 +330,12 @@ export default {
         await this.loadData(this.search, this.page)
       } catch (error) {
         console.error('Falha ao salvar setor', error)
-        this.snackMessage = 'Erro ao salvar setor.'
+        const errorMsg = error.response?.data?.message || error.message || ''
+        if (errorMsg.includes('Já existente') || errorMsg.includes('único')) {
+          this.snackMessage = 'Já existente.'
+        } else {
+          this.snackMessage = 'Erro ao salvar setor.'
+        }
         this.snackbarError = true
       } finally {
         this.loading = false
