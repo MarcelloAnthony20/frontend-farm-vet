@@ -55,11 +55,24 @@ export default {
         throw new Error('Erro ao criar setor: ' + error.message);
       }
     },
-    async deleteSector(codigo: string): Promise<void> {
+    async deleteSector(codigo: string): Promise<{ success: boolean; message: string }> {
       try {
-        await axios.delete(`${API_URL}/setores/${codigo}`);
+        const response: AxiosResponse<{ success: boolean; message: string }> = await axios.post(
+          `${API_URL}/setores/${codigo}/delete`
+        );
+        return response.data;
       } catch (error: any) {
-        throw new Error('Erro ao deletar setor: ' + error.message);
+        return { success: false, message: error.response?.data?.message || 'Erro ao desativar setor' };
+      }
+    },
+    async reactivateSector(codigo: string): Promise<{ success: boolean; message: string }> {
+      try {
+        const response: AxiosResponse<{ success: boolean; message: string }> = await axios.post(
+          `${API_URL}/setores/${codigo}/reactivate`
+        );
+        return response.data;
+      } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || 'Erro ao reativar setor' };
       }
     },
     async editSector(codigo: string, nome: string, novoCodigo?: string ): Promise<SectorData> {
