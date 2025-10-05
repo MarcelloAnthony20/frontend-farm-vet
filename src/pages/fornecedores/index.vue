@@ -48,7 +48,7 @@
               class="add-btn"
               @click="openForm()"
             >
-              NOVO FORNECEDOR
+              Novo fornecedor
             </v-btn>
           </div>
         </div>
@@ -129,17 +129,18 @@
               <div class="d-flex align-center gap-2">
                 <span class="text-body-2">Itens por página:</span>
                 <v-select
-                  :model-value="10"
+                  v-model="itemsPerPage"
                   :items="[10, 25, 50]"
                   variant="outlined"
                   density="compact"
                   hide-details
                   style="width: 70px;"
+                  @update:model-value="onItemsPerPageChange"
                 />
               </div>
               
               <div class="text-body-2">
-                {{ Math.min((page - 1) * 10 + 1, suppliers.length) }} de {{ suppliers.length }}
+                {{ Math.min((page - 1) * itemsPerPage + 1, totalItems) }} - {{ Math.min(page * itemsPerPage, totalItems) }} de {{ totalItems }}
               </div>
               
               <v-pagination
@@ -233,6 +234,8 @@ export default {
       pageSuppliers: [],
       page: 1,
       maxPage: 0,
+      itemsPerPage: 10,
+      totalItems: 0,
       query: ''
     }
   },
@@ -324,9 +327,8 @@ export default {
     async loadData(query, page = 1) {
       this.errorMessage = false
       this.loading = true
-      const perPage = 10
       try {
-        const response = await apiSupplier.searchSupplier(query, page, perPage)
+        const response = await apiSupplier.searchSupplier(query, page, this.itemsPerPage)
 
         if (!response || !Array.isArray(response.data)) {
           throw new Error('Resposta inválida ao buscar fornecedores')
@@ -336,6 +338,7 @@ export default {
 
         this.suppliers = data
         this.pageSuppliers = data
+        this.totalItems = pagination?.total_fornecedor ?? data.length
         this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
         this.page = pagination?.current_page ?? 1
       } catch (error) {
@@ -343,6 +346,7 @@ export default {
         this.errorMessage = true
         this.suppliers = []
         this.pageSuppliers = []
+        this.totalItems = 0
         this.maxPage = 0
         this.page = 1
       } finally {
@@ -352,6 +356,11 @@ export default {
 
     pageChange(page) {
       this.loadData(this.query, page)
+    },
+
+    onItemsPerPageChange() {
+      this.page = 1
+      this.loadData(this.query, 1)
     },
 
     formatPhone(phone) {
