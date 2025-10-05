@@ -80,24 +80,33 @@
                 <td class="table-cell">{{ formatCNPJ(supplier.cnpj) }}</td>
                 <td class="table-cell">{{ supplier.email }}</td>
                 <td class="table-cell text-center">
-                  <div class="action-buttons">
-                    <v-btn
-                      icon="mdi-pencil-box"
-                      variant="text"
-                      color="info"
-                      size="small"
-                      class="action-btn"
-                      @click="onEdit(supplier)"
-                    />
-                    <v-btn
-                      icon="mdi-delete"
-                      variant="text"
-                      color="error"
-                      size="small"
-                      class="action-btn"
-                      @click="onDelete(supplier.fornecedor_id)"
-                    />
-                  </div>
+                  <v-menu>
+                    <template v-slot:activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon
+                        variant="text"
+                        size="small"
+                        class="gear-btn"
+                      >
+                        <img src="@/assets/engrenagem.svg" alt="Ações" class="gear-icon" />
+                      </v-btn>
+                    </template>
+                    <v-list density="compact" class="action-menu">
+                      <v-list-item @click="onEdit(supplier)" class="menu-item-edit">
+                        <template v-slot:prepend>
+                          <v-icon color="primary">mdi-pencil</v-icon>
+                        </template>
+                        <v-list-item-title>Editar</v-list-item-title>
+                      </v-list-item>
+                      <v-list-item @click="onDelete(supplier.fornecedor_id)" class="menu-item-delete">
+                        <template v-slot:prepend>
+                          <v-icon color="error">mdi-delete</v-icon>
+                        </template>
+                        <v-list-item-title>Remover</v-list-item-title>
+                      </v-list-item>
+                    </v-list>
+                  </v-menu>
                 </td>
               </tr>
             </tbody>
@@ -483,41 +492,37 @@ export default {
   color: #424242;
 }
 
-.action-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
-.action-btn {
+.gear-btn {
   width: 32px;
   height: 32px;
+  background-color: #1976d2;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
 
-/* Estilo específico para botão de editar */
-.action-btn[color="info"] {
-  background-color: #1976d2;
-  color: white;
-}
-
-.action-btn[color="info"]:hover {
+.gear-btn:hover {
   background-color: #1565c0;
   transform: scale(1.05);
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
 }
 
-/* Estilo específico para botão de excluir */
-.action-btn[color="error"] {
-  background-color: #d32f2f;
-  color: white;
+.gear-icon {
+  width: 20px;
+  height: 20px;
 }
 
-.action-btn[color="error"]:hover {
-  background-color: #c62828;
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+.action-menu {
+  min-width: 150px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.menu-item-edit:hover {
+  background-color: rgba(25, 118, 210, 0.08);
+}
+
+.menu-item-delete:hover {
+  background-color: rgba(211, 47, 47, 0.08);
 }
 
 .table-footer {
