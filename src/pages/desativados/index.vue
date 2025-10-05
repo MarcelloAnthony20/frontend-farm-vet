@@ -128,6 +128,51 @@
     </v-container>
   </div>
 
+  <!-- Modal de Confirmação de Reativação -->
+  <v-dialog v-model="showReactivateDialog" max-width="500px" persistent>
+    <v-card class="reactivate-dialog">
+      <v-card-title class="dialog-title">
+        <div class="d-flex align-center justify-space-between">
+          <span>Reativar {{ selectedTypeLabel }}</span>
+          <v-btn icon variant="text" size="small" @click="closeReactivateDialog">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
+      </v-card-title>
+      
+      <v-card-text class="dialog-content">
+        <div class="confirmation-message">
+          <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
+          <p class="text-h6 mb-2">Tem certeza que deseja reativar {{ getItemTypeLabel() }} selecionado{{ selectedType === 'setores' ? '' : '(a)' }}?</p>
+          <p class="text-body-2 text-grey-darken-1">Esta ação irá tornar o item visível novamente nas listagens principais.</p>
+        </div>
+      </v-card-text>
+      
+      <v-card-actions class="dialog-actions pa-4">
+        <v-btn
+          variant="outlined"
+          color="grey"
+          @click="closeReactivateDialog"
+          :disabled="reactivating"
+        >
+          <v-icon left>mdi-close</v-icon>
+          CANCELAR
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          variant="flat"
+          color="primary"
+          @click="confirmReactivate"
+          :loading="reactivating"
+          :disabled="reactivating"
+        >
+          <img src="@/assets/reativar.svg" alt="Reativar" class="btn-icon" />
+          REATIVAR
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
   <v-snackbar v-model="snackbarSuccess" timeout="2000" color="green">
     {{ snackMessage }}
   </v-snackbar>
@@ -138,6 +183,7 @@
 
 <script>
 import apiSupplier from '@/services/apiSupplier'
+import apiSector from '@/services/apiSector'
 
 export default {
   data() {
@@ -160,6 +206,9 @@ export default {
       itemsPerPage: 10,
       totalItems: 0,
       search: '',
+      showReactivateDialog: false,
+      itemToReactivate: null,
+      reactivating: false,
       columns: {
         fornecedores: [
           { key: 'fornecedor_id', label: 'ID', align: 'text-left', cellClass: 'table-cell' },
@@ -212,14 +261,22 @@ export default {
       try {
         let response
         
+        console.log('Tipo selecionado:', this.selectedType)
+        console.log('Query:', query, 'Page:', page, 'Limit:', this.itemsPerPage)
+        
         if (this.selectedType === 'fornecedores') {
           response = await apiSupplier.searchDesativados(query, page, this.itemsPerPage)
+        } else if (this.selectedType === 'setores') {
+          response = await apiSector.searchDesativados({ query, page, limit: this.itemsPerPage })
         } else {
-          // Placeholder para outros tipos
+          // Placeholder para inventário
           response = { data: [], pagination: { total_fornecedor: 0, total_pages: 0, current_page: 1 } }
         }
 
+        console.log('Resposta recebida:', response)
+
         if (!response || !Array.isArray(response.data)) {
+          console.error('Resposta inválida:', response)
           throw new Error('Resposta inválida')
         }
 
@@ -230,11 +287,16 @@ export default {
           id: item.fornecedor_id || item.id || item.codigo
         }))
         this.pageItems = this.items
-        this.totalItems = pagination?.total_fornecedor ?? data.length
+        
+        // Suporta diferentes nomes de campos de paginação
+        this.totalItems = pagination?.total_fornecedor ?? pagination?.total_setores ?? data.length
         this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
         this.page = pagination?.current_page ?? 1
       } catch (error) {
         console.error('Erro ao carregar desativados', error)
+        console.error('Detalhes do erro:', error.response?.data)
+        console.error('Status:', error.response?.status)
+        console.error('Message:', error.message)
         this.errorMessage = true
         this.items = []
         this.pageItems = []
@@ -255,20 +317,33 @@ export default {
       this.loadData(this.search, 1)
     },
 
-    async onReactivate(id) {
-      if (!confirm('Deseja realmente reativar este item?')) return
+    onReactivate(id) {
+      this.itemToReactivate = id
+      this.showReactivateDialog = true
+    },
+
+    closeReactivateDialog() {
+      this.showReactivateDialog = false
+      this.itemToReactivate = null
+    },
+
+    async confirmReactivate() {
+      if (!this.itemToReactivate) return
       
-      this.loading = true
+      this.reactivating = true
       try {
         let res
         
         if (this.selectedType === 'fornecedores') {
-          res = await apiSupplier.reactivateSupplier(id)
+          res = await apiSupplier.reactivateSupplier(this.itemToReactivate)
+        } else if (this.selectedType === 'setores') {
+          res = await apiSector.reactivateSector(this.itemToReactivate)
         }
         
         if (res && res.success) {
-          this.snackMessage = 'Item reativado com sucesso!'
+          this.snackMessage = `${this.getItemTypeLabel()} reativado${this.selectedType === 'setores' ? '' : '(a)'} com sucesso!`
           this.snackbarSuccess = true
+          this.closeReactivateDialog()
           await this.loadData(this.search, this.page)
         } else {
           this.snackMessage = res?.message || 'Erro ao reativar item.'
@@ -279,8 +354,17 @@ export default {
         this.snackMessage = 'Erro inesperado ao reativar item.'
         this.snackbarError = true
       } finally {
-        this.loading = false
+        this.reactivating = false
       }
+    },
+
+    getItemTypeLabel() {
+      const labels = {
+        fornecedores: 'o Fornecedor',
+        setores: 'o Setor',
+        inventario: 'o Item de Inventário'
+      }
+      return labels[this.selectedType] || 'o item'
     },
 
     formatValue(item, key, format) {
@@ -536,6 +620,81 @@ export default {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Modal de Reativação */
+.reactivate-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.dialog-title {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 20px 24px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialog-title .v-btn {
+  color: white;
+}
+
+.dialog-content {
+  padding: 32px 24px !important;
+}
+
+.confirmation-message {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.confirmation-message p {
+  margin: 0;
+}
+
+.dialog-actions {
+  border-top: 1px solid #e0e0e0;
+  background-color: #fafafa;
+}
+
+.dialog-actions .v-btn {
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  padding: 8px 24px;
+}
+
+.dialog-actions .v-btn[color="grey"] {
+  border: 2px solid #9e9e9e;
+  color: #616161;
+}
+
+.dialog-actions .v-btn[color="grey"]:hover {
+  background-color: #f5f5f5;
+  border-color: #757575;
+}
+
+.dialog-actions .v-btn[color="primary"] {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  box-shadow: 0 4px 12px rgba(24, 135, 180, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="primary"]:hover {
+  box-shadow: 0 6px 16px rgba(24, 135, 180, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  filter: brightness(0) invert(1);
+}
+
 @media (max-width: 768px) {
   .filters-bar .d-flex {
     flex-direction: column !important;
@@ -556,6 +715,11 @@ export default {
     margin-left: -8px;
     margin-right: -8px;
     border-radius: 0;
+  }
+  
+  .dialog-actions .v-btn {
+    min-width: 100px;
+    font-size: 13px;
   }
   
   @media (min-width: 769px) {
