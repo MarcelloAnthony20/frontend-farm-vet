@@ -182,38 +182,45 @@
     </v-card>
   </v-dialog>
 
-  <!-- Dialog de Confirmação de Desativação -->
+  <!-- Modal de Confirmação de Desativação -->
   <v-dialog v-model="deleteDialog" max-width="500px" persistent>
     <v-card class="deactivate-dialog">
       <v-card-title class="dialog-title">
-        Desativar Setor
+        <div class="d-flex align-center justify-space-between">
+          <span>Desativar Setor</span>
+          <v-btn icon variant="text" size="small" @click="cancelDelete" :disabled="loading">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
       </v-card-title>
       
-      <v-card-text class="dialog-text">
-        Tem certeza que deseja desativar o Setor selecionado?
+      <v-card-text class="dialog-content">
+        <div class="confirmation-message">
+          <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
+          <p class="text-h6 mb-2">Tem certeza que deseja desativar o Setor selecionado?</p>
+          <p class="text-body-2 text-grey-darken-1">Esta ação irá remover o setor das listagens principais, mas poderá ser reativado posteriormente.</p>
+        </div>
       </v-card-text>
       
-      <v-card-actions class="dialog-actions">
+      <v-card-actions class="dialog-actions pa-4">
         <v-btn
           variant="outlined"
-          class="cancel-btn"
+          color="grey"
           @click="cancelDelete"
           :disabled="loading"
         >
-          <template #prepend>
-            <v-icon>mdi-close</v-icon>
-          </template>
+          <v-icon left>mdi-close</v-icon>
           CANCELAR
         </v-btn>
+        <v-spacer />
         <v-btn
-          color="error"
-          class="confirm-btn"
+          variant="flat"
+          color="warning"
           @click="confirmDelete"
           :loading="loading"
+          :disabled="loading"
         >
-          <template #prepend>
-            <v-icon>mdi-archive</v-icon>
-          </template>
+          <v-icon left>mdi-archive</v-icon>
           DESATIVAR
         </v-btn>
       </v-card-actions>
@@ -586,65 +593,73 @@ export default {
   background-color: rgba(255, 152, 0, 0.08);
 }
 
-/* Dialog de Desativação */
+/* Modal de Desativação */
 .deactivate-dialog {
-  border-radius: 8px;
+  border-radius: 12px !important;
   overflow: hidden;
 }
 
 .dialog-title {
-  background-color: #f5f5f5;
-  font-size: 18px;
-  font-weight: 600;
-  color: #424242;
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
   padding: 20px 24px;
-  border-bottom: 1px solid #e0e0e0;
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.dialog-text {
-  padding: 32px 24px;
-  font-size: 16px;
-  color: #616161;
+.dialog-title .v-btn {
+  color: white;
+}
+
+.dialog-content {
+  padding: 32px 24px !important;
+}
+
+.confirmation-message {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.confirmation-message p {
+  margin: 0;
 }
 
 .dialog-actions {
-  padding: 16px 24px;
-  justify-content: center;
-  gap: 16px;
+  border-top: 1px solid #e0e0e0;
   background-color: #fafafa;
 }
 
-.cancel-btn {
-  text-transform: none;
-  font-weight: 500;
+.dialog-actions .v-btn {
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
   padding: 8px 24px;
-  border: 1px solid #9e9e9e;
+}
+
+.dialog-actions .v-btn[color="grey"] {
+  border: 2px solid #9e9e9e;
   color: #616161;
 }
 
-.cancel-btn:hover {
+.dialog-actions .v-btn[color="grey"]:hover {
   background-color: #f5f5f5;
+  border-color: #757575;
 }
 
-.confirm-btn {
-  text-transform: none;
-  font-weight: 500;
-  padding: 8px 24px;
-  background-color: #d32f2f !important;
-  color: white !important;
+.dialog-actions .v-btn[color="warning"] {
+  background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+  transition: all 0.3s ease;
 }
 
-.confirm-btn:hover {
-  background-color: #c62828 !important;
-}
-
-.confirm-btn .v-btn__content {
-  color: white !important;
-}
-
-.confirm-btn .v-icon {
-  color: white !important;
+.dialog-actions .v-btn[color="warning"]:hover {
+  box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
+  transform: translateY(-2px);
 }
 
 .table-footer {
@@ -747,6 +762,11 @@ export default {
     margin-left: -8px;
     margin-right: -8px;
     border-radius: 0;
+  }
+  
+  .dialog-actions .v-btn {
+    min-width: 100px;
+    font-size: 13px;
   }
   
   @media (min-width: 769px) {
