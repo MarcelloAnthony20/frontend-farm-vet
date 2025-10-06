@@ -564,15 +564,15 @@ export default {
 .gear-btn {
   width: 32px;
   height: 32px;
-  background-color: #1976d2;
+  background-color: #1887B4;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
 
 .gear-btn:hover {
-  background-color: #1565c0;
+  background-color: #156a8f;
   transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+  box-shadow: 0 4px 12px rgba(24, 135, 180, 0.3);
 }
 
 .gear-icon {
