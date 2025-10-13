@@ -67,7 +67,7 @@ export default {
     }
   },
 
-  async updateItem(id: number, updatedFields: ItemData) {
+  async updateItem(id: number, updatedFields: any) {
     try {
       const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
       console.log('Dados atualizados com sucesso:', response.data);
