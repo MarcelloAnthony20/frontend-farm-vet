@@ -8,7 +8,9 @@
             v-model="newSupplier.name"
             label="Nome do Fornecedor"
             variant="outlined"
-            :rules="requiredRule"
+            :rules="[...requiredRule, ...nameRule]"
+            maxlength="255"
+            counter
             required
           />
           <v-text-field
@@ -18,6 +20,7 @@
             variant="outlined"
             :rules="phoneRule"
             @input="formatPhone"
+            maxlength="15"
             required
           />
           <v-text-field
@@ -25,7 +28,9 @@
             v-model="newSupplier.email"
             label="E-mail"
             variant="outlined"
-            :rules="emailRule"
+            :rules="[...emailRule, ...emailLengthRule]"
+            maxlength="255"
+            counter
             required
           />
           <v-text-field
@@ -80,12 +85,18 @@ export default {
 
   data() {
     return {
+      nameRule: [
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
+      ],
       emailRule: [
         v => {
           if (!v) return true;
           const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           return emailPattern.test(v) || 'Email inválido';
         },
+      ],
+      emailLengthRule: [
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
       ],
       cnpjRule: [
         v => this.isValidCNPJ(v) || 'CNPJ inválido'
