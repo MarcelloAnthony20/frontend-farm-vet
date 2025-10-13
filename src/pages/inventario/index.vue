@@ -6,7 +6,7 @@
         <h1 class="page-title">Inventário</h1>
         <p class="page-subtitle">Selecione uma das opções para mostrar os itens do inventário</p>
       </div>
-    
+
       <!-- Conteúdo Principal -->
     <div class="content-card">
       <!-- Barra de filtros e ações -->
@@ -22,7 +22,7 @@
           </v-btn>
 
           <v-spacer />
-          
+
           <!-- Campo de pesquisa -->
           <v-text-field
             v-model="query"
@@ -35,9 +35,9 @@
             class="search-field"
             style="max-width: 500px;"
           />
-          
+
           <v-spacer />
-          
+
           <!-- Botão Adicionar Item -->
           <v-btn
             color="success"
@@ -81,30 +81,34 @@
                   <v-menu>
                     <template v-slot:activator="{ props }">
                       <v-btn
-                        icon="mdi-dots-vertical"
-                        variant="text"
-                        color="white"
-                        size="small"
-                        class="action-btn"
                         v-bind="props"
-                      />
+                        icon
+                        variant="text"
+                        size="small"
+                        class="gear-btn"
+                      >
+                        <img src="@/assets/engrenagem.svg" alt="Ações" class="gear-icon" />
+                      </v-btn>
                     </template>
-                    <v-list density="compact">
-                      <v-list-item
-                        prepend-icon="mdi-eye"
-                        title="Visualizar"
-                        @click="visualizarItem(item)"
-                      />
-                      <v-list-item
-                        prepend-icon="mdi-pencil"
-                        title="Editar"
-                        @click="editarItem(item.id)"
-                      />
-                      <v-list-item
-                        prepend-icon="mdi-close-circle"
-                        title="Desativar"
-                        @click="confirmarDesativacao(item)"
-                      />
+                    <v-list density="compact" class="action-menu">
+                      <v-list-item @click="visualizarItem(item)" class="menu-item-view">
+                        <template v-slot:prepend>
+                          <v-icon color="info">mdi-eye</v-icon>
+                        </template>
+                        <v-list-item-title>Visualizar</v-list-item-title>
+                      </v-list-item>
+                      <v-list-item @click="editarItem(item.id)" class="menu-item-edit">
+                        <template v-slot:prepend>
+                          <v-icon color="primary">mdi-pencil</v-icon>
+                        </template>
+                        <v-list-item-title>Editar</v-list-item-title>
+                      </v-list-item>
+                      <v-list-item @click="confirmarDesativacao(item)" class="menu-item-delete">
+                        <template v-slot:prepend>
+                          <v-icon color="error">mdi-close-circle</v-icon>
+                        </template>
+                        <v-list-item-title>Desativar</v-list-item-title>
+                      </v-list-item>
                     </v-list>
                   </v-menu>
                 </div>
@@ -112,7 +116,7 @@
             </tr>
           </tbody>
         </v-table>
-    
+
 
         <!-- Mensagens de erro ou vazio -->
         <div v-else class="text-center pa-8">
@@ -138,11 +142,11 @@
                 style="width: 70px;"
               />
             </div>
-            
+
             <div class="text-body-2">
               {{ Math.min((page - 1) * 10 + 1, items.length) }} de {{ items.length }}
             </div>
-            
+
             <v-pagination
               v-model="page"
               :length="maxPage"
@@ -252,7 +256,7 @@ export default {
       try {
         // Chama a API para desativar o item
         await apiItem.deleteItem(this.itemToDelete.id);
-        
+
         // Remove o item da lista local (já que ele não aparecerá mais na busca)
         this.items = this.items.filter(item => item.id !== this.itemToDelete.id);
         this.pageItems = this.pageItems.filter(item => item.id !== this.itemToDelete.id);
@@ -319,7 +323,7 @@ export default {
   position: absolute;
   z-index: 5;
   width: 93%;
-  
+
 }
 
 
@@ -344,7 +348,7 @@ export default {
   z-index: 2;
   margin-top: 60px;
   margin-left: 20px;
-  
+
 }
 
 .filters-bar {
@@ -363,7 +367,7 @@ export default {
   text-transform: none;
   font-weight: 500;
   color: #424242;
-  
+
 }
 
 .search-field {
@@ -447,13 +451,37 @@ export default {
   width: 32px;
   height: 32px;
   background-color: #1887B4;
-  color: white;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
 
-.action-btn:hover {
-  background-color: #0B4D66;;
+.gear-btn:hover {
+  background-color: #156a8f;
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(24, 135, 180, 0.3);
+}
+
+.gear-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.action-menu {
+  min-width: 150px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.menu-item-view:hover {
+  background-color: #e3f2fd;
+}
+
+.menu-item-edit:hover {
+  background-color: #e8f5e9;
+}
+
+.menu-item-delete:hover {
+  background-color: #ffebee;
 }
 
 .table-footer {
@@ -581,19 +609,19 @@ export default {
     flex-direction: column !important;
     gap: 12px !important;
   }
-  
+
   .search-field {
     max-width: 100% !important;
   }
-  
+
   .add-btn {
     width: 100% !important;
   }
-  
+
   .inventory-page {
     padding: 10px 0;
   }
-  
+
   .page-header,
   .filters-bar,
   .table-container {
@@ -601,12 +629,12 @@ export default {
     margin-right: -8px;
     border-radius: 0;
   }
-  
+
   .dialog-actions .v-btn {
     min-width: 100px;
     font-size: 13px;
   }
-  
+
   @media (min-width: 769px) {
     .page-header,
     .filters-bar,
