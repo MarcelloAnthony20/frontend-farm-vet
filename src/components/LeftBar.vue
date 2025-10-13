@@ -98,6 +98,12 @@ const items = [
     hasSubmenu: false,
   },
   {
+    title: "Desativados",
+    route: "/desativados",
+    icon: "mdi-archive-outline",
+    hasSubmenu: false,
+  },
+  {
     title: "Posição de Estoque",
     route: "/inventario2",
     icon: "mdi-warehouse",

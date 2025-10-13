@@ -130,5 +130,17 @@ export default {
     } catch (error: any) {
       return error.response?.data ?? { success: false, message: error.message };
     }
+  },
+
+  async searchDesativados(query: string, page = 1, limit = 10): Promise<SearchResponse> {
+    try {
+      const response: AxiosResponse<SearchResponse> =
+        await axios.get(`${API_URL}/fornecedores/desativados/search`, {
+          params: { query, page, limit }
+        });
+      return response.data;
+    } catch (error: any) {
+      return error.response?.data;
+    }
   }
 };

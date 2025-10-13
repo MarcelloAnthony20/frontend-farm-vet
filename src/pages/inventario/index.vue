@@ -443,18 +443,13 @@ export default {
   color: #424242;
 }
 
-.action-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
-.action-btn {
+.gear-btn {
   width: 32px;
   height: 32px;
   background-color: #1887B4;
   color: white;
   border-radius: 6px;
+  transition: all 0.2s ease;
 }
 
 .action-btn:hover {
@@ -532,15 +527,6 @@ export default {
   box-shadow: inset 0 0 0 1px rgba(74, 144, 164, 0.1);
 }
 
-.action-btn {
-  transition: all 0.2s ease;
-}
-
-.action-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
-}
-
 /* Animação suave para elementos carregando */
 .text-center.pa-8 {
   background: white;
@@ -614,6 +600,11 @@ export default {
     margin-left: -8px;
     margin-right: -8px;
     border-radius: 0;
+  }
+  
+  .dialog-actions .v-btn {
+    min-width: 100px;
+    font-size: 13px;
   }
   
   @media (min-width: 769px) {
