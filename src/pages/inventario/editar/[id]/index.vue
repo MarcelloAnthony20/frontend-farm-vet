@@ -339,7 +339,7 @@ export default {
         }
 
         try {
-          await apiItem.updateItem(this.id, updatedFields);
+          const response = await apiItem.updateItem(this.id, updatedFields);
 
           this.showSuccessMessage = true; 
           await new Promise(resolve => setTimeout(resolve, 1000));

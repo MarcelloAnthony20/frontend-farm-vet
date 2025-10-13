@@ -77,39 +77,37 @@
               <td class="table-cell">{{ item.unidade }}</td>
               <td class="table-cell">{{ item.tipo_item }}</td>
               <td class="table-cell text-center">
-                <v-menu>
-                  <template v-slot:activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      icon
-                      variant="text"
-                      size="small"
-                      class="gear-btn"
-                    >
-                      <img src="@/assets/engrenagem.svg" alt="Ações" class="gear-icon" />
-                    </v-btn>
-                  </template>
-                  <v-list density="compact" class="action-menu">
-                    <v-list-item @click="visualizarItem(item)" class="menu-item-view">
-                      <template v-slot:prepend>
-                        <v-icon color="info">mdi-eye</v-icon>
-                      </template>
-                      <v-list-item-title>Visualizar</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item @click="editarItem(item.id)" class="menu-item-edit">
-                      <template v-slot:prepend>
-                        <v-icon color="primary">mdi-pencil</v-icon>
-                      </template>
-                      <v-list-item-title>Editar</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item @click="confirmarDesativacao(item)" class="menu-item-delete">
-                      <template v-slot:prepend>
-                        <v-icon color="warning">mdi-archive</v-icon>
-                      </template>
-                      <v-list-item-title>Desativar</v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
+                <div class="action-buttons">
+                  <v-menu>
+                    <template v-slot:activator="{ props }">
+                      <v-btn
+                        icon="mdi-dots-vertical"
+                        variant="text"
+                        color="white"
+                        size="small"
+                        class="action-btn"
+                        v-bind="props"
+                      />
+                    </template>
+                    <v-list density="compact">
+                      <v-list-item
+                        prepend-icon="mdi-eye"
+                        title="Visualizar"
+                        @click="visualizarItem(item)"
+                      />
+                      <v-list-item
+                        prepend-icon="mdi-pencil"
+                        title="Editar"
+                        @click="editarItem(item.id)"
+                      />
+                      <v-list-item
+                        prepend-icon="mdi-close-circle"
+                        title="Desativar"
+                        @click="confirmarDesativacao(item)"
+                      />
+                    </v-list>
+                  </v-menu>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -163,47 +161,15 @@
       v-model="dialogStepper"
     />
 
-    <!-- Modal de Confirmação de Desativação -->
-    <v-dialog v-model="dialogConfirm" max-width="500px" persistent>
-      <v-card class="deactivate-dialog">
-        <v-card-title class="dialog-title">
-          <div class="d-flex align-center justify-space-between">
-            <span>Desativar Item</span>
-            <v-btn icon variant="text" size="small" @click="dialogConfirm = false" :disabled="loading">
-              <v-icon>mdi-close</v-icon>
-            </v-btn>
-          </div>
-        </v-card-title>
-        
-        <v-card-text class="dialog-content">
-          <div class="confirmation-message">
-            <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
-            <p class="text-h6 mb-2">Tem certeza que deseja desativar o item <strong>{{ itemToDelete?.nome }}</strong>?</p>
-            <p class="text-body-2 text-grey-darken-1">Esta ação irá remover o item das listagens principais, mas poderá ser reativado posteriormente.</p>
-          </div>
-        </v-card-text>
-        
-        <v-card-actions class="dialog-actions pa-4">
-          <v-btn
-            variant="outlined"
-            color="grey"
-            @click="dialogConfirm = false"
-            :disabled="loading"
-          >
-            <v-icon left>mdi-close</v-icon>
-            CANCELAR
-          </v-btn>
+    <!-- Dialog de confirmação -->
+    <v-dialog v-model="dialogConfirm" max-width="400">
+      <v-card>
+        <v-card-title class="text-h6">Confirmação</v-card-title>
+        <v-card-text>Tem certeza que deseja desativar o item <strong>{{ itemToDelete?.nome }}</strong>?</v-card-text>
+        <v-card-actions>
           <v-spacer />
-          <v-btn
-            variant="flat"
-            color="warning"
-            @click="desativarItemConfirmado"
-            :loading="loading"
-            :disabled="loading"
-          >
-            <v-icon left>mdi-archive</v-icon>
-            DESATIVAR
-          </v-btn>
+          <v-btn color="grey" @click="dialogConfirm = false">Cancelar</v-btn>
+          <v-btn color="red" @click="desativarItemConfirmado">Desativar</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -481,37 +447,13 @@ export default {
   width: 32px;
   height: 32px;
   background-color: #1887B4;
+  color: white;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
 
-.gear-btn:hover {
-  background-color: #156a8f;
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(24, 135, 180, 0.3);
-}
-
-.gear-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.action-menu {
-  min-width: 150px;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-.menu-item-view:hover {
-  background-color: rgba(33, 150, 243, 0.08);
-}
-
-.menu-item-edit:hover {
-  background-color: rgba(25, 118, 210, 0.08);
-}
-
-.menu-item-delete:hover {
-  background-color: rgba(255, 152, 0, 0.08);
+.action-btn:hover {
+  background-color: #0B4D66;;
 }
 
 .table-footer {
@@ -603,73 +545,34 @@ export default {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Modal de Desativação */
-.deactivate-dialog {
-  border-radius: 12px !important;
-  overflow: hidden;
+/* Estilos para o menu de ações */
+.v-list {
+  min-width: 140px;
 }
 
-.dialog-title {
-  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
-  color: white;
-  padding: 20px 24px;
-  font-size: 20px;
-  font-weight: 600;
+.v-list-item {
+  transition: all 0.2s ease;
 }
 
-.dialog-title .v-btn {
-  color: white;
+.v-list-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(2px);
 }
 
-.dialog-content {
-  padding: 32px 24px !important;
+.v-list-item .v-list-item__prepend {
+  margin-right: 8px;
 }
 
-.confirmation-message {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.v-list-item[title="Visualizar"]:hover {
+  background-color: rgba(33, 150, 243, 0.1);
 }
 
-.confirmation-message p {
-  margin: 0;
+.v-list-item[title="Editar"]:hover {
+  background-color: rgba(76, 175, 80, 0.1);
 }
 
-.dialog-actions {
-  border-top: 1px solid #e0e0e0;
-  background-color: #fafafa;
-}
-
-.dialog-actions .v-btn {
-  min-width: 120px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-radius: 6px;
-  padding: 8px 24px;
-}
-
-.dialog-actions .v-btn[color="grey"] {
-  border: 2px solid #9e9e9e;
-  color: #616161;
-}
-
-.dialog-actions .v-btn[color="grey"]:hover {
-  background-color: #f5f5f5;
-  border-color: #757575;
-}
-
-.dialog-actions .v-btn[color="warning"] {
-  background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
-  transition: all 0.3s ease;
-}
-
-.dialog-actions .v-btn[color="warning"]:hover {
-  box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
-  transform: translateY(-2px);
+.v-list-item[title="Desativar"]:hover {
+  background-color: rgba(255, 152, 0, 0.1);
 }
 
 /* Ajustes para mobile responsivo */
