@@ -58,9 +58,9 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useRouter, useRoute } from "vue-router";
 import logoAgetic from "@/assets/rodape.png";
+import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 const drawer = ref(true);
 const router = useRouter();
@@ -101,12 +101,6 @@ const items = [
     title: "Desativados",
     route: "/desativados",
     icon: "mdi-archive-outline",
-    hasSubmenu: false,
-  },
-  {
-    title: "Posição de Estoque",
-    route: "/inventario2",
-    icon: "mdi-warehouse",
     hasSubmenu: false,
   },
   {
