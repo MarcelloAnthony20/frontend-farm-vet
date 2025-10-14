@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from "axios";
-import API_URL from './api'; 
+import API_URL from "./api";
 
 interface MovementLote {
   item_id: number;
@@ -21,7 +21,6 @@ interface MovementData {
   lote: MovementLote[];
 }
 
-
 interface ApiResponse {
   status: string;
   message?: string;
@@ -36,57 +35,75 @@ interface DataResponse {
 export default {
   async addMovement(data: MovementData): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/movimentacao/add`, data);
+      const response: AxiosResponse<ApiResponse> = await axios.post(
+        `${API_URL}/movimentacao/add`,
+        data
+      );
       return response.data;
     } catch (error: any) {
-      throw new Error('Erro ao adicionar movimentação: ' + error.message);
+      throw new Error("Erro ao adicionar movimentação: " + error.message);
     }
   },
-  
+
   async searchMovement(query: string, page: number): Promise<DataResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/saida/search`, { params: { query, page }});
+      const response: AxiosResponse<DataResponse> = await axios.get(
+        `${API_URL}/movimentacoes/saida/search`,
+        { params: { query, page } }
+      );
       return response.data;
     } catch (error: any) {
-      return { error: error.message }
+      return { error: error.message };
     }
   },
 
   async searchMovementLoss(query: string, page: number): Promise<DataResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/perda/search`, { params: { query, page }});
+      const response: AxiosResponse<DataResponse> = await axios.get(
+        `${API_URL}/movimentacoes/perda/search`,
+        { params: { query, page } }
+      );
       return response.data;
     } catch (error: any) {
-      return { error: error.message }
+      return { error: error.message };
     }
   },
 
   async searchMovementDue(query: string, page: number): Promise<DataResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/vencimento/search`, { params: { query, page }});
+      const response: AxiosResponse<DataResponse> = await axios.get(
+        `${API_URL}/movimentacoes/vencimento/search`,
+        { params: { query, page } }
+      );
       return response.data;
     } catch (error: any) {
-      return { error: error.message }
+      return { error: error.message };
     }
-  }, 
+  },
 
-  async searchMovementEntry(query: string, page: number): Promise<DataResponse> {
+  async searchMovementEntry(
+    query: string,
+    page: number
+  ): Promise<DataResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(`${API_URL}/movimentacoes/entrada/search`, { params: { query, page }});
+      const response: AxiosResponse<DataResponse> = await axios.get(
+        `${API_URL}/movimentacoes/entrada/search`,
+        { params: { query, page } }
+      );
       console.log(response.data);
       return response.data;
     } catch (error: any) {
-      return { error: error.message }
+      return { error: error.message };
     }
   },
   async getBatchByBatchId(id: number): Promise<any> {
     try {
-      const response = await axios.get(`${API_URL}/movimentacao/lote/${id}`); 
+      const response = await axios.get(`${API_URL}/movimentacao/lote/${id}`);
       console.log("Lote encontrado:", response.data);
       return response.data;
     } catch (error) {
       console.error(error);
       throw new Error(`Erro ao buscar o lote com ID ${id}`);
     }
-  }
-}
+  },
+};
