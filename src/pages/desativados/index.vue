@@ -188,7 +188,7 @@ import apiSector from '@/services/apiSector'
 export default {
   data() {
     return {
-      selectedType: 'fornecedores',
+      selectedType: 'inventario',
       types: [
         { label: 'Inventário', value: 'inventario' },
         { label: 'Fornecedores', value: 'fornecedores' },

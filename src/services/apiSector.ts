@@ -53,8 +53,8 @@ export default {
   },
   async deleteSector(codigo: string): Promise<{ success: boolean; message: string }> {
     try {
-      const response: AxiosResponse<{ success: boolean; message: string }> = await axios.post(
-        `${API_URL}/setores/${codigo}/delete`
+      const response: AxiosResponse<{ success: boolean; message: string }> = await axios.patch(
+        `${API_URL}/setores/${codigo}/deactivate`
       );
       return response.data;
     } catch (error: any) {
@@ -63,8 +63,8 @@ export default {
   },
   async reactivateSector(codigo: string): Promise<{ success: boolean; message: string }> {
     try {
-      const response: AxiosResponse<{ success: boolean; message: string }> = await axios.post(
-        `${API_URL}/setores/${codigo}/reactivate`
+      const response: AxiosResponse<{ success: boolean; message: string }> = await axios.patch(
+        `${API_URL}/setores/${codigo}/activate`
       );
       return response.data;
     } catch (error: any) {
