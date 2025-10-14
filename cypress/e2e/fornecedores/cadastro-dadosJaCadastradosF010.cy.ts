@@ -12,7 +12,7 @@ describe('F010 - Testes de Formulário', () => {
 
       //cy.get('input[label="Nome do Fornecedor"]').type('Fornecedor Teste')
       cy.contains('label', 'Nome do Fornecedor').parent().find('input').type('teste fornecedor');
-      cy.contains('label', 'Telefone').parent().find('input').type('6787843241');
+      cy.contains('label', /Telefone/).parent().find('input').type('6787843241');
       //cy.get('input[label="Telefone"]').type('(11) 98765-4321')
 
 
