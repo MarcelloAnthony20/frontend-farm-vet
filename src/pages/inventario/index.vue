@@ -14,12 +14,14 @@
         <div class="d-flex align-center gap-3">
           <!-- Botão Filtros -->
           <v-btn
-            variant="lined"
-            prepend-icon="mdi-filter-variant"
-            class="filter-btn"
-          >
-            Filtros
-          </v-btn>
+              variant="outlined"
+              class="filter-btn"
+            >
+              <template #prepend>
+                <img src="@/assets/filter.svg" alt="Filtro" class="filter-icon" />
+              </template>
+              Filtros
+            </v-btn>
 
           <v-spacer />
 
@@ -360,14 +362,28 @@ export default {
   border-radius: 8px;
   margin: 30px;
   position: relative;
-
 }
 
 .filter-btn {
   text-transform: none;
   font-weight: 500;
+  background-color: white;
+  border: 1px solid #e0e0e0;
   color: #424242;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
 
+.filter-btn:hover {
+  background-color: #f8f9fa;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+.filter-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
 }
 
 .search-field {
