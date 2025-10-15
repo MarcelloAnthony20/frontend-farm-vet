@@ -1,32 +1,36 @@
-import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse, AxiosError } from "axios";
 import API_URL from "./api";
 
-interface MovementLote {
-  item_id: number;
-  numero_lote: string;
-  data_vencimento: string;
-  data_de_recebimento: string;
-  quantidade: number;
-  valor_unitario: number;
-  valor_total: number;
-}
+type Response = {
+  success?: boolean;
+  message?: string;
+  error?: string;
+  [k: string]: any;
+};
 
 interface MovementData {
   tipo_movimentacao: string;
   subtipo_movimentacao: string;
   data: string;
   fornecedor_id: number;
-  via_compra: string;
-  documento_origem: string;
-  lote: MovementLote[];
+  lote: {
+    item_id: number;
+    numero_lote: string;
+    data_vencimento: string;
+    data_de_recebimento?: string;
+    quantidade: number;
+    valor_unitario?: number;
+    valor_total?: number;
+  }[];
 }
 
 interface ApiResponse {
   status: string;
+  data?: any;
   message?: string;
 }
 
-interface DataResponse {
+interface SearchResponse {
   data?: any;
   error?: any;
   pagination?: any;
@@ -45,11 +49,15 @@ export default {
     }
   },
 
-  async searchMovement(query: string, page: number): Promise<DataResponse> {
+  async searchMovement(
+    query: string,
+    page: number,
+    limit: number
+  ): Promise<SearchResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(
+      const response: AxiosResponse<SearchResponse> = await axios.get(
         `${API_URL}/movimentacoes/saida/search`,
-        { params: { query, page } }
+        { params: { query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -57,11 +65,15 @@ export default {
     }
   },
 
-  async searchMovementLoss(query: string, page: number): Promise<DataResponse> {
+  async searchMovementLoss(
+    query: string,
+    page: number,
+    limit: number
+  ): Promise<SearchResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(
+      const response: AxiosResponse<SearchResponse> = await axios.get(
         `${API_URL}/movimentacoes/perda/search`,
-        { params: { query, page } }
+        { params: { query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -69,11 +81,15 @@ export default {
     }
   },
 
-  async searchMovementDue(query: string, page: number): Promise<DataResponse> {
+  async searchMovementDue(
+    query: string,
+    page: number,
+    limit: number
+  ): Promise<SearchResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(
+      const response: AxiosResponse<SearchResponse> = await axios.get(
         `${API_URL}/movimentacoes/vencimento/search`,
-        { params: { query, page } }
+        { params: { query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -83,27 +99,64 @@ export default {
 
   async searchMovementEntry(
     query: string,
-    page: number
-  ): Promise<DataResponse> {
+    page: number,
+    limit: number
+  ): Promise<SearchResponse> {
     try {
-      const response: AxiosResponse<DataResponse> = await axios.get(
+      const response: AxiosResponse<SearchResponse> = await axios.get(
         `${API_URL}/movimentacoes/entrada/search`,
-        { params: { query, page } }
+        { params: { query, page, limit } }
       );
-      console.log(response.data);
       return response.data;
     } catch (error: any) {
       return { error: error.message };
     }
   },
+
   async getBatchByBatchId(id: number): Promise<any> {
     try {
       const response = await axios.get(`${API_URL}/movimentacao/lote/${id}`);
-      console.log("Lote encontrado:", response.data);
       return response.data;
-    } catch (error) {
-      console.error(error);
+    } catch {
       throw new Error(`Erro ao buscar o lote com ID ${id}`);
     }
   },
+
+  async deleteMovement(id: number, type: string): Promise<Response> {
+    return deleteMovement(id, type);
+  },
 };
+
+function getAxiosErrorMessage(err: any): string {
+  const axErr = err as AxiosError<Response>;
+  const data = axErr.response?.data;
+
+  const fromData =
+    (typeof data === "string" && data) ||
+    data?.message ||
+    data?.error ||
+    (Array.isArray((data as any)?.errors) && (data as any).errors.join(", ")) ||
+    (typeof (data as any)?.detail === "string" && (data as any).detail);
+
+  return fromData || axErr.message || "Erro desconhecido";
+}
+
+async function deleteMovement(id: number, type: string): Promise<Response> {
+  try {
+    const response: AxiosResponse<Response> = await axios.delete(
+      `${API_URL}/movimentacao/${type}/${id}`
+    );
+
+    if (response.data?.success === false) {
+      throw new Error(
+        response.data.error || response.data.message || "Falha ao deletar"
+      );
+    }
+
+    return response.data;
+  } catch (error: any) {
+    throw new Error(
+      "Erro ao deletar movimentação: " + getAxiosErrorMessage(error)
+    );
+  }
+}
