@@ -96,16 +96,9 @@ export default {
 
   async deleteSupplier(id: number): Promise<ApiResponse<null>> {
     try {
-      const form = new URLSearchParams();
       const response: AxiosResponse<ApiResponse<null>> =
-        await axios.post(
-          `${API_URL}/fornecedores/delete/${id}`,
-          form,
-          {
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded'
-            }
-          }
+        await axios.patch(
+          `${API_URL}/fornecedores/${id}/deactivate`
         );
       return response.data;
     } catch (error: any) {
@@ -115,16 +108,9 @@ export default {
 
   async reactivateSupplier(id: number): Promise<ApiResponse<null>> {
     try {
-      const form = new URLSearchParams();
       const response: AxiosResponse<ApiResponse<null>> =
-        await axios.post(
-          `${API_URL}/fornecedores/reactivate/${id}`,
-          form,
-          {
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded'
-            }
-          }
+        await axios.patch(
+          `${API_URL}/fornecedores/${id}/activate`
         );
       return response.data;
     } catch (error: any) {

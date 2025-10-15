@@ -8,25 +8,28 @@
             v-model="newSupplier.name"
             label="Nome do Fornecedor"
             variant="outlined"
-            :rules="requiredRule"
+            :rules="[...requiredRule, ...nameRule]"
+            maxlength="255"
+            counter
             required
           />
           <v-text-field
             class="mb-2"
             v-model="newSupplier.phone"
-            label="Telefone"
+            label="Telefone (opcional)"
             variant="outlined"
             :rules="phoneRule"
             @input="formatPhone"
-            required
+            maxlength="15"
           />
           <v-text-field
             class="mb-2"
             v-model="newSupplier.email"
-            label="E-mail"
+            label="E-mail (opcional)"
             variant="outlined"
-            :rules="emailRule"
-            required
+            :rules="[...emailRule, ...emailLengthRule]"
+            maxlength="255"
+            counter
           />
           <v-text-field
             v-model="newSupplier.cnpj"
@@ -80,12 +83,18 @@ export default {
 
   data() {
     return {
+      nameRule: [
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
+      ],
       emailRule: [
         v => {
           if (!v) return true;
           const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           return emailPattern.test(v) || 'Email inválido';
         },
+      ],
+      emailLengthRule: [
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
       ],
       cnpjRule: [
         v => this.isValidCNPJ(v) || 'CNPJ inválido'
@@ -156,18 +165,27 @@ export default {
       if (valid) {
         const baseData = {
           cnpj: this.newSupplier.cnpj.replace(/\D/g, ''),
-          email: this.newSupplier.email,
+          email: this.newSupplier.email || '',
           nome: this.newSupplier.name,
-          telefone: this.newSupplier.phone.replace(/\D/g, ''),
+          telefone: this.newSupplier.phone.replace(/\D/g, '') || '',
         }
-        this.$emit('submitForm', Object.entries(baseData)
-          .reduce((acc, [key, value]) => {
+        
+        // Remove apenas campos vazios em criação, mantém em edição para permitir remoção
+        const payload = Object.entries(baseData).reduce((acc, [key, value]) => {
+          // CNPJ e nome são sempre obrigatórios
+          if (key === 'cnpj' || key === 'nome') {
             if (value) acc[key] = value;
-            return acc;
-          }, {}));
+          } else {
+            // Email e telefone podem ser vazios (para remoção)
+            acc[key] = value;
+          }
+          return acc;
+        }, {});
+        
+        this.$emit('submitForm', payload);
         this.closeDialog();
       }
-    },
+ 
   },
 }
 </script>

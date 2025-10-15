@@ -319,7 +319,19 @@ export default {
           this.page = 1
           await this.loadData(this.query, this.page)
         } else {
-          this.snackMessage = res.message || 'Ocorreu um erro.'
+          const errors = res.errors || {}
+          
+          if (errors.nome && errors.nome._isUnique) {
+            this.snackMessage = 'Já existe um fornecedor com esse nome.'
+          } else if (errors.cnpj && errors.cnpj._isUnique) {
+            this.snackMessage = 'Esse CNPJ já está cadastrado.'
+          } else if (errors.email && errors.email._isUnique) {
+            this.snackMessage = 'Esse e-mail já está em uso.'
+          } else if (errors.telefone && errors.telefone._isUnique) {
+            this.snackMessage = 'Esse telefone já está em uso.'
+          } else {
+            this.snackMessage = res.message || 'Ocorreu um erro.'
+          }
           this.snackbarError = true
         }
       } catch (error) {

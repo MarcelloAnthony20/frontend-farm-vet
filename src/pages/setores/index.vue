@@ -157,19 +157,23 @@
       <v-card-title>
         <span class="text-h6">{{ editingCodigo ? 'Editar Setor' : 'Adicionar Setor' }}</span>
       </v-card-title>
-      <v-form @submit.prevent="onSubmitForm">
+      <v-form ref="setorForm" @submit.prevent="onSubmitForm">
         <v-card-text>
           <v-text-field
             v-model="currentSetor.codigo"
             label="Código"
             :disabled="!!editingCodigo"
             :rules="codigoRules"
+            maxlength="255"
+            counter
             required
           />
           <v-text-field
             v-model="currentSetor.nome"
             label="Nome"
             :rules="nomeRules"
+            maxlength="255"
+            counter
             required
           />
         </v-card-text>
@@ -322,6 +326,16 @@ export default {
     },
 
     async onSubmitForm() {
+      // Valida o formulário antes de enviar
+      const { valid } = await this.$refs.setorForm.validate()
+      console.log('Validação do formulário:', valid)
+      console.log('Dados do setor:', this.currentSetor)
+      if (!valid) {
+        this.snackMessage = 'Por favor, corrija os erros no formulário.'
+        this.snackbarError = true
+        return
+      }
+
       this.loading = true
       try {
         if (this.editingCodigo) {
@@ -336,12 +350,28 @@ export default {
         this.page = 1
         await this.loadData(this.search, this.page)
       } catch (error) {
-        console.error('Falha ao salvar setor', error)
-        const errorMsg = error.response?.data?.message || error.message || ''
-        if (errorMsg.includes('Já existente') || errorMsg.includes('único')) {
-          this.snackMessage = 'Já existente.'
+        console.error('=== DEBUG ERRO ===')
+        console.error('Erro completo:', error)
+        console.error('error.response:', error.response)
+        console.error('error.response?.data:', error.response?.data)
+        console.error('error.response?.data?.errors:', error.response?.data?.errors)
+        console.error('==================')
+        
+        const responseData = error.response?.data || {}
+        const errors = responseData.errors || {}
+        const errorMsg = responseData.message || error.message || ''
+        
+        // Verifica erros específicos de duplicação
+        if (errors.codigo) {
+          const codigoError = errors.codigo._isUnique || errors.codigo[0] || errors.codigo
+          this.snackMessage = typeof codigoError === 'string' ? codigoError : 'Já existe um setor com esse código.'
+        } else if (errors.nome) {
+          const nomeError = errors.nome._isUnique || errors.nome[0] || errors.nome
+          this.snackMessage = typeof nomeError === 'string' ? nomeError : 'Já existe um setor com esse nome.'
+        } else if (errorMsg.includes('Já existe') || errorMsg.includes('único') || errorMsg.includes('Já existente')) {
+          this.snackMessage = errorMsg
         } else {
-          this.snackMessage = 'Erro ao salvar setor.'
+          this.snackMessage = errorMsg || 'Erro ao salvar setor.'
         }
         this.snackbarError = true
       } finally {

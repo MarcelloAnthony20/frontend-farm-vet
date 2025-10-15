@@ -28,7 +28,7 @@ describe('Editar Fornecedor', () => {
     // Altera o telefone do fornecedor
     const novoTelefone = '(11) 99999-8888';
     cy.get('.v-text-field')
-      .contains('Telefone')
+      .contains(/Telefone/)
       .parents('.v-text-field')
       .find('input')
       .clear()
@@ -37,7 +37,7 @@ describe('Editar Fornecedor', () => {
     // Altera o e-mail do fornecedor
     const novoEmail = 'editado@email.com';
     cy.get('.v-text-field')
-      .contains('E-mail')
+      .contains(/E-mail/)
       .parents('.v-text-field')
       .find('input')
       .clear()
