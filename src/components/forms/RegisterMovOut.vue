@@ -6,7 +6,7 @@
         <v-autocomplete
           v-model="items[0].type"
           :items="['Consumo FAMEZ', 'Empréstimo', 'Devolução']"
-          label="Tipo de saída"
+          label="Tipo de saída*"
           variant="outlined"
           :rules="requiredRule"
         />
@@ -15,7 +15,7 @@
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].outDate"
-          label="Data de Saída"
+          label="Data de Saída*"
           type="date"
           variant="outlined"
           :rules="requiredRule"
@@ -26,7 +26,7 @@
         <v-autocomplete
           v-model="items[0].setor"
           :items="setorNames"
-          label="Setor"
+          label="Setor*"
           variant="outlined"
           :no-data-text="'Nenhum setor encontrado'"
           @change="updateSetorCodigo(items[0])"
@@ -39,7 +39,7 @@
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].requester"
-          label="Pessoa Requerente"
+          label="Pessoa Requerente*"
           variant="outlined"
           :rules="requiredRule"
         />
@@ -47,14 +47,14 @@
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].animalName"
-          label="Nome do Animal (opcional)"
+          label="Nome do Animal"
           variant="outlined"
         />
       </v-col>
       <v-col cols="12" md="4">
         <v-text-field
           v-model="items[0].record"
-          label="Ficha Clínica (opcional)"
+          label="Ficha Clínica"
           variant="outlined"
         />
       </v-col>
@@ -64,7 +64,7 @@
       <v-col cols="12">
         <v-textarea
           v-model="items[0].note"
-          label="Observação (opcional)"
+          label="Observação"
           variant="outlined"
           :rules="maxLengthRule"
         />
@@ -78,16 +78,14 @@
         class="pa-4"
         style="border: 1px solid #eee; border-radius: 8px; margin-bottom: 16px"
       >
-        <h3 class="text-subtitle-1 font-weight-bold mb-2">
-          Item {{ index + 1 }}
-        </h3>
+        <h4>Item {{ index + 1 }}</h4>
 
         <v-row class="mb-2">
           <v-col cols="12" md="6">
             <v-autocomplete
               v-model="item.name"
               :items="itemNames"
-              label="Nome do Item"
+              label="Nome do Item*"
               variant="outlined"
               :no-data-text="'Nenhum item encontrado'"
               @update:search="fetchItems"
@@ -98,7 +96,7 @@
           <v-col cols="12" md="3">
             <v-text-field
               v-model="item.quantity"
-              label="Quantidade"
+              label="Quantidade*"
               variant="outlined"
               :rules="[...requiredRule, ...numberRule, outOfStockRule(item)]"
               @input="updateBatch(item)"
@@ -107,7 +105,7 @@
           <v-col cols="12" md="3">
             <v-text-field
               v-model="item.request"
-              label="Requerimento (opcional)"
+              label="Requerimento"
               variant="outlined"
             />
           </v-col>
@@ -117,7 +115,8 @@
           <v-col cols="12">
             <v-textarea
               v-model="item.loteNumber"
-              label="Número do Lote (auto)"
+              label="Número do Lote (Preenchimento automático)"
+              disabled="true"
               variant="outlined"
               readonly
               rows="1"
@@ -125,30 +124,50 @@
             />
           </v-col>
         </v-row>
+
+        <v-btn
+          color="red"
+          variant="outlined"
+          @click="removeItem(index)"
+          class="mt-2"
+          v-if="items.length > 1"
+        >
+          Remover Item
+        </v-btn>
       </div>
     </div>
 
-    <!-- Botões -->
-    <v-row justify="space-between">
-      <v-col cols="12" md="3">
-        <CancelBtn url="/movimentacao" />
-      </v-col>
-      <v-col cols="12" md="3">
-        <v-btn @click="addMov" color="green" block>
-          <v-icon icon="mdi-plus-circle" start></v-icon>
-          Adicionar
-        </v-btn>
-      </v-col>
-      <v-col cols="12" md="3">
+    <v-row>
+      <v-col cols="12" md="4">
         <v-btn
-          type="submit"
-          color="blue"
-          :loading="loading"
-          :disabled="loading"
-          block
+          color="success"
+          class="mb-4"
+          prepend-icon="mdi-plus"
+          @click="addItem()"
         >
-          Salvar
+          ADICIONAR ITEM
         </v-btn>
+      </v-col>
+      <v-col cols="12" md="8" class="d-flex justify-end">
+        <div class="botoes-acao">
+          <v-btn
+            class="cancel-btn"
+            color="#f44336"
+            prepend-icon="mdi-pencil-remove"
+            @click="cancel()"
+            >CANCELAR</v-btn
+          >
+
+          <v-btn
+            class="save-btn"
+            color="success"
+            prepend-icon="mdi-content-save"
+            type="submit"
+            :loading="loading"
+            :disabled="loading"
+            >SALVAR</v-btn
+          >
+        </div>
       </v-col>
     </v-row>
   </v-form>
@@ -205,6 +224,25 @@ export default {
           `Não há quantidade em estoque (${limit} disponíveis)`
         );
       };
+    },
+    cancel() {
+      this.$router.push("/movimentacao");
+    },
+
+    addItem() {
+      this.items.push({
+        itemId: null,
+        name: "",
+        quantity: null,
+        loteId: null,
+        loteNumber: "",
+        loteOptions: [],
+        loteOptionsDisplay: [],
+      });
+    },
+
+    removeItem(idx) {
+      this.items.splice(idx, 1);
     },
 
     async fetchItems(query) {
@@ -317,3 +355,45 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+h4 {
+  margin-bottom: 16px;
+  font-weight: 400;
+}
+
+.remove-btn {
+  display: flex;
+  justify-self: end;
+  margin: 5px;
+}
+
+.botoes-acao {
+  display: flex;
+  gap: 16px;
+  /* margin-top: 16px; */
+}
+.cancel-btn {
+  text-transform: none;
+  font-weight: 500;
+  height: 40px;
+  background-color: #f44336;
+  transition: all 0.2s ease;
+}
+.cancel-btn:hover {
+  background-color: #f44336;
+  transform: translateY(-2px);
+}
+
+.save-btn {
+  text-transform: none;
+  font-weight: 500;
+  height: 40px;
+  background-color: success;
+  transition: all 0.2s ease;
+}
+.save-btn:hover {
+  background-color: sucess;
+  transform: translateY(-2px);
+}
+</style>
