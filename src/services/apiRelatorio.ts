@@ -105,7 +105,7 @@ export default {
         data_inicio: filtros.data_inicio,
         data_fim: filtros.data_fim,
         tipo_saida: filtros.tipo_saida,
-        setor_id: filtros.setor_id,
+        setor_codigo: filtros.setor_codigo,
         nome_item: filtros.nome_item,
         ficha_clinica: filtros.ficha_clinica,
         categoria: filtros.categoria 

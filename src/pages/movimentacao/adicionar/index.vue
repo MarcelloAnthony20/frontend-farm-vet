@@ -1,43 +1,46 @@
 <template>
-  <v-row class="ma-0" justify="center">
-    <v-col class="ma-3 pa-0" cols="12" sm="10">
-      <v-container>
-        <v-row justify="space-between">
-          <v-col cols="auto">
-            <div class="text-h5">Registrar Movimentação</div>
-          </v-col>
-          <v-col cols="auto">
-            <MovementHelper />
-          </v-col>
-        </v-row>
-
-        <div class="mb-2">Preencha todos os campos abaixo conforme necessário para registrar uma movimentação no
-          sistema.</div>
-        <v-select v-model="tipoMovimentacao" :items="tiposMovimentacao" label="Selecione o tipo de movimentação"
-          outlined></v-select>
+  <div class="add-mov-page">
+    <v-container fluid class="pa-4">
+      <div class="page-header mb-4">
+        <h1 class="page-title">Registrar Movimentação</h1>
+        <p class="page-subtitle">
+          Adicione as informações para o registro da movimentação
+        </p>
+      </div>
+      <div class="content-card">
+        <v-select
+          v-model="tipoMovimentacao"
+          :items="tiposMovimentacao"
+          label="Selecione o tipo de movimentação"
+          variant="outlined"
+        />
 
         <div v-if="tipoMovimentacao === 'Entrada'">
           <RegisterMovIn @submitForm="movementSubmit" />
         </div>
+
         <div v-else-if="tipoMovimentacao === 'Vencimento'">
-          <RegisterMovDue @submitForm="handleSubmit" />
+          <RegisterMovDue @submitForm="movementSubmit" />
         </div>
+
         <div v-else-if="tipoMovimentacao === 'Perda'">
-          <RegisterMovLoss @submitForm="handleSubmit" />
+          <RegisterMovLoss @submitForm="movementSubmit" />
         </div>
+
         <div v-else-if="tipoMovimentacao === 'Saída'">
           <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
         </div>
-      </v-container>
-    </v-col>
-  </v-row>
 
-  <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
-    {{ snackMessage }}
-  </v-snackbar>
-  <v-snackbar v-model="snackbarError" :timeout="2000" color="red">
-    {{ snackMessage }}
-  </v-snackbar>
+        <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
+          {{ snackMessage }}
+        </v-snackbar>
+
+        <v-snackbar v-model="snackbarError" :timeout="2000" color="red">
+          {{ snackMessage }}
+        </v-snackbar>
+      </div>
+    </v-container>
+  </div>
 </template>
 
 <script>
@@ -49,8 +52,8 @@ import apiLote from "@/services/apiLote";
 import apiMovement from "@/services/apiMovement";
 import apiMov from "@/services/apiMov";
 
-
 export default {
+  name: "RegisterMovementPage",
   components: {
     RegisterMovIn,
     RegisterMovOut,
@@ -62,81 +65,173 @@ export default {
       loading: false,
       snackbarError: false,
       snackbarSuccess: false,
-      snackMessage: '',
-      tipoMovimentacao: null,
-      tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"],
+      snackMessage: "",
+      tipoMovimentacao: null, // valor atual do select
+      tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"], // itens do select
     };
   },
   mounted() {
-    // Mapeia o valor do query param para o label do select
+    // Mapeia o query param ?tipo=entrada|saida|vencimento|perda -> label do select
     const map = {
       entrada: "Entrada",
       saida: "Saída",
       vencimento: "Vencimento",
-      perda: "Perda"
+      perda: "Perda",
     };
-    const tipo = this.$route.query.tipo;
-    if (tipo && map[tipo.toLowerCase()]) {
-      this.tipoMovimentacao = map[tipo.toLowerCase()];
+    const type = this.$route?.query?.tipo;
+    if (type && map[type.toLowerCase()]) {
+      this.tipoMovimentacao = map[type.toLowerCase()];
     }
   },
   methods: {
     async movementSubmit(movimentacaoData) {
       try {
         this.loading = true;
-
         const res = await apiMovement.addMovement(movimentacaoData);
 
-        if (res.status === 'error') {
-          this.snackMessage = res.message || 'Erro ao salvar movimentação.';
+        // Trata tanto {status:"error"} quanto {success:false}
+        const isError = res?.status === "error" || res?.success === false;
+
+        if (isError) {
+          this.snackMessage =
+            res?.message || res?.error || "Erro ao salvar movimentação.";
           this.snackbarError = true;
         } else {
-          this.snackMessage = 'Movimentação salva com sucesso!';
+          this.snackMessage = "Movimentação salva com sucesso!";
           this.snackbarSuccess = true;
           setTimeout(() => this.$router.go(), 2000);
         }
-
       } catch (e) {
-        this.snackMessage = e.message || 'Erro inesperado ao salvar movimentação.';
+        this.snackMessage =
+          e?.message || "Erro inesperado ao salvar movimentação.";
         this.snackbarError = true;
       } finally {
         this.loading = false;
       }
     },
+
     async loteSubmit(loteData) {
-      apiLote.addLote(loteData).then(res => {
-        if (res.status == 'error') {
-          this.snackMessage = res.message || 'Um erro inesperado aconteceu.';
+      try {
+        const res = await apiLote.addLote(loteData);
+        if (res?.status === "error" || res?.success === false) {
+          this.snackMessage =
+            res?.message || res?.error || "Um erro inesperado aconteceu.";
           this.snackbarError = true;
         } else {
-          this.snackMessage = 'Lote adicionado com sucesso!';
+          this.snackMessage = "Lote adicionado com sucesso!";
           this.snackbarSuccess = true;
-
-          setTimeout(() => {
-            this.$router.go();
-          }, 2000);
+          setTimeout(() => this.$router.go(), 2000);
         }
-      });
+      } catch (e) {
+        this.snackMessage = e?.message || "Erro ao adicionar lote.";
+        this.snackbarError = true;
+      }
     },
-    async handleSubmit(MovData) {
-      this.loading = true;
-      apiMov.addMov(MovData)
-        .then(res => {
-          if (res.status == 'error') {
-            this.snackMessage = res.message;
-            this.snackbarError = true;
-          }
-          else {
-            this.snackMessage = 'Movimentação adicionado com sucesso!';
-            this.snackbarSuccess = true;
-            setTimeout(() => {
-              this.$router.go();
-            }, 2000);
 
-          }
-          this.loading = false;
-        });
+    async handleSubmit(MovData) {
+      try {
+        this.loading = true;
+        const res = await apiMov.addMov(MovData);
+        if (res?.status === "error" || res?.success === false) {
+          this.snackMessage = res?.message || res?.error || "Erro ao salvar.";
+          this.snackbarError = true;
+        } else {
+          this.snackMessage = "Movimentação adicionada com sucesso!";
+          this.snackbarSuccess = true;
+          setTimeout(() => this.$router.go(), 2000);
+        }
+      } catch (e) {
+        this.snackMessage = e?.message || "Erro inesperado ao salvar.";
+        this.snackbarError = true;
+      } finally {
+        this.loading = false;
+      }
     },
-  }
+  },
 };
 </script>
+<style scoped>
+.add-mov-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
+  padding: 20px 0;
+}
+.add-move-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+      circle at 30% 20%,
+      rgba(74, 144, 164, 0.05) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 80%,
+      rgba(91, 163, 184, 0.05) 0%,
+      transparent 50%
+    );
+  pointer-events: none;
+  z-index: 1;
+}
+.page-header {
+  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  margin-left: 40px;
+  margin-right: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  position: absolute;
+  z-index: 5;
+  width: 81%;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0;
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  font-size: 16px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.content-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 2;
+  margin-top: 60px;
+  margin-left: 20px;
+  padding: 7%;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .add-mov-page {
+    padding: 10px 0;
+  }
+
+  .page-header {
+    margin-left: -8px;
+    margin-right: -8px;
+    border-radius: 0;
+  }
+
+  @media (min-width: 769px) {
+    .page-header {
+      margin-left: 0;
+      margin-right: 0;
+      border-radius: 8px;
+    }
+  }
+}
+</style>

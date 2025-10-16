@@ -9,7 +9,20 @@
               <v-col cols="12" md="3">
                 <v-card class="mt-8" height="250" variant="tonal">
                   <v-card-subtitle id="total-inventory-value" class="mt-4 text-align-justify font-weight-bold">
-                    R$ {{ totalInventoryValue ? totalInventoryValue : "Carregando..." }}
+                    <span>
+                      R$
+                      {{
+                        totalInventoryValue
+                          ? Number(totalInventoryValue).toLocaleString(
+                              "pt-BR",
+                              {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }
+                            )
+                          : "Carregando..."
+                      }}
+                    </span>
                   </v-card-subtitle>
                   <v-card-title>
                     <h2>Valor Total <br> No Inventário</h2>

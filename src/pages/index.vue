@@ -94,7 +94,7 @@ export default {
 
 <style>
 .custom-table thead th {
-  background-color: #0088b7 !important;
+  background-color: #0B4D66 !important;
   color: white !important;
   text-align: center !important;
   width: 33.33%;

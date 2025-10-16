@@ -3,7 +3,7 @@ describe('F005 – Testar adição de item com código CATMAT já existente', ()
     nome: 'Medicamento farmvet',
     minEstoque: '10',
     unidade: 'AM 2.50 ML',
-    codigo: '12345678',
+    codigo: '1234567',
     remControlado: true,
     descricaoCompleta: 'Descrição completa do Medicamento',
     descricaoComplementar: 'Descrição complementar do Medicamento',
@@ -63,7 +63,7 @@ describe('F005 – Testar adição de item com código CATMAT já existente', ()
     // Submeter formulário
     form.botaoSalvar().click();
 
-    // Validação do digito 7  de CATMAT
-    form.mensagemErro('O valor deve ser exatamente 7').should('be.visible');
+    // Validação da quantidade de dígitos do CATMAT
+    form.mensagemErro('O valor deve conter 6 caracteres numéricos.').should('be.visible');
   });
 });
