@@ -9,7 +9,7 @@ LINES_ADDED=$(git diff --cached --numstat | awk '{added+=$1} END {print added}')
 LINES_REMOVED=$(git diff --cached --numstat | awk '{removed+=$2} END {print removed}')
 TOTAL_CHANGES=$((LINES_ADDED + LINES_REMOVED))
 
-if [ $STAGED_FILES -eq 0 ]; then
+if [ "$STAGED_FILES" -eq 0 ]; then
   exit 0
 fi
 
@@ -29,7 +29,7 @@ if [ $TOTAL_CHANGES -gt 700 ]; then
   echo -e "   • Separe refatoração de novas features"
   echo -e "   • Commits menores são mais fáceis de revisar"
   echo ""
-  
+
   read -p "Continuar com este commit grande? (y/n): " answer
   if [[ "$answer" != "y" && "$answer" != "Y" ]]; then
     exit 1
