@@ -1,0 +1,26 @@
+#!/bin/sh
+# Pre-commit hook - FarmVet Frontend
+
+# Verificar proteção de branches
+.husky/scripts/check-branch-protection.sh || exit 1
+
+# Validar nome da branch
+.husky/scripts/validate-branch-name.sh || exit 1
+
+# Verificar se develop está muito à frente
+.husky/scripts/check-develop-ahead.sh || exit 1
+
+# Verificar tamanho do commit
+.husky/scripts/check-commit-size.sh || exit 1
+
+# Verificar debug statements
+.husky/scripts/check-debug-statements.sh || exit 1
+
+# Executar ESLint em arquivos staged (lint-staged)
+echo "🔍 Executando linting em arquivos staged..."
+npx lint-staged || exit 1
+
+# Verificar tamanho de arquivos
+.husky/scripts/check-file-size.sh || exit 1
+
+exit 0

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Pre-push hook - FarmVet Frontend
+
+current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+# Verificar se está tentando push em branch protegida
+if [ "$current_branch" = "main" ] || [ "$current_branch" = "develop" ]; then
+  echo "❌ ERRO: Não é permitido fazer push diretamente para a branch '$current_branch'"
+  echo ""
+  echo "🔧 Solução: Use Pull/Merge Requests para integrar mudanças"
+  echo "   1. Faça push da sua branch de feature"
+  echo "   2. Abra um Pull Request para '$current_branch'"
+  echo "   3. Aguarde revisão e aprovação"
+  exit 1
+fi
+
+# Validar commits não pushados
+.husky/scripts/check-unpushed-commits.sh || exit 1
+
+# Verificar se branch está atualizada
+.husky/scripts/check-branch-updated.sh || exit 1
+
+echo "✅ Push liberado para branch '$current_branch'"
+exit 0
