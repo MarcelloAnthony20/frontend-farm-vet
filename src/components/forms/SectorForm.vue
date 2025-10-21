@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-mutating-props -->
 <template>
   <v-dialog v-model="show" max-width="500">
     <v-card title="Cadastrar Fornecedor">
@@ -31,7 +32,10 @@
 <script>
 export default {
   props: {
-    loading: false,
+    loading: {
+      type: Boolean,
+      default: false
+    },
     value: {
       type: Boolean,
       required: true,

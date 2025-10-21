@@ -140,11 +140,11 @@
 <script>
 import MovimentacaoLoteViewer from "@/components/forms/MovimentacaoLoteViewer.vue";
 import apiItem from "@/services/apiItem";
-import apiLote from "@/services/apiLote";
-import apiMovement from "@/services/apiMovement";
-import apiSupplier from "@/services/apiSupplier";
 
 export default {
+  components: {
+    MovimentacaoLoteViewer
+  },
   props: {
     modelValue: Boolean,
     movement: Object,

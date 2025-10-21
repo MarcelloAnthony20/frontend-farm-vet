@@ -13,8 +13,6 @@
 // bin/cake migrations seed --seed SetorSeed
 // com ele sera gerado as seeds necessarias para execucao dos testes
 // =================================================================================================
-import {b} from "unplugin-vue-router/types-DBiN4-4c";
-
 describe('Página de Setor', () => {
   beforeEach(() => {
     // Visita a página antes de cada teste

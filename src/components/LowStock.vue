@@ -26,7 +26,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="(stonks, index) in lowStock" :key="stonks.id" class="text-center">
+                      <tr v-for="stonks in lowStock" :key="stonks.id" class="text-center">
                         <td>{{ stonks.nome }}</td>
                         <td>{{ stonks.estoque_minimo }}</td>
                         <td>{{ stonks.estoque_restante }}</td>
