@@ -6,10 +6,9 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint . --fix --ignore-path .gitignore",
-    "postinstall": "lefthook install",
-    "hooks:install": "lefthook install",
-    "hooks:uninstall": "lefthook uninstall",
-    "hooks:reinstall": "lefthook uninstall && lefthook install"
+    "prepare": "husky",
+    "commit": "cz",
+    "commit:wizard": ".husky/scripts/commit-wizard.sh"
   },
   "dependencies": {
     "@jamescoyle/vue-icon": "^0.1.2",
@@ -40,7 +39,12 @@
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.4.0",
     "eslint-plugin-vue": "^9.27.0",
-    "lefthook": "^1.12.3",
+    "husky": "^9.0.11",
+    "@commitlint/cli": "^19.0.3",
+    "@commitlint/config-conventional": "^19.0.3",
+    "commitizen": "^4.3.0",
+    "cz-conventional-changelog": "^3.3.0",
+    "lint-staged": "^15.2.0",
     "sass": "1.77.6",
     "typescript": "^5.2.2",
     "unplugin-fonts": "^1.1.1",
@@ -50,5 +54,15 @@
     "vite-plugin-vuetify": "^2.0.3",
     "vue-router": "^4.4.0",
     "vue-tsc": "^2.0.26"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
+  },
+  "lint-staged": {
+    "*.{js,ts,vue}": [
+      "eslint --fix --max-warnings 0"
+    ]
   }
 }
