@@ -20,8 +20,7 @@ describe('F007 – Submissão sem preencher campos obrigatórios', () => {
     // deve exibir ao menos uma mensagem de erro de obrigatoriedade
     form.alertasErro()
       .should('have.length.at.least', 1)
-      .each($el => {
-        const msg = $el.text().toLowerCase()
+      .each(() => {
       })
   })
 })

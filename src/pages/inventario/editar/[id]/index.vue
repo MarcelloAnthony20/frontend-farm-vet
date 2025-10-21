@@ -339,9 +339,9 @@ export default {
         }
 
         try {
-          const response = await apiItem.updateItem(this.id, updatedFields);
+          await apiItem.updateItem(this.id, updatedFields);
 
-          this.showSuccessMessage = true; 
+          this.showSuccessMessage = true;
           await new Promise(resolve => setTimeout(resolve, 1000));
           this.showSuccessMessage = false; 
           this.$router.push('/inventario');

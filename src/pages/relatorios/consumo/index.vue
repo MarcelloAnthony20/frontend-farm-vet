@@ -289,7 +289,7 @@ async function exportarExcel() {
 // Watchers
 watch(() => filtros.value.data_inicio, v => { if (v) erros.value.data_inicio = false })
 watch(() => filtros.value.data_fim,    v => { if (v) erros.value.data_fim    = false })
-watch(mostrarCompleto, completo => {
+watch(mostrarCompleto, () => {
   if (filtros.value.data_inicio && filtros.value.data_fim) buscar()
 })
 

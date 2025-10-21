@@ -84,7 +84,6 @@
 <script>
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
-import apiMov from "@/services/apiMov";
 
 export default {
   props: {

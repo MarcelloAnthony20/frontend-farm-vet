@@ -113,7 +113,6 @@
 <script>
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
-import apiMovement from "@/services/apiMovement";
 
 export default {
   name: "RegisterMovLoss",

@@ -111,7 +111,7 @@
           class="elevation-1 custom-table"
           :sort-by="[{ key: 'data_saida', order: 'asc' }]"
         >
-          <template #item.data_saida="{ item }">
+          <template #[`item.data_saida`]="{ item }">
             {{ item.data_saida }}
           </template>
           <template #no-data>

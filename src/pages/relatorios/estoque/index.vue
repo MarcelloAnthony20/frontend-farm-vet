@@ -70,10 +70,10 @@
             :items-per-page="5"
             class="elevation-1 custom-table"
           >
-            <template #item.valor_unitario="{ item }">
+            <template #[`item.valor_unitario`]="{ item }">
               R$ {{ item.valor_unitario.toFixed(2) }}
             </template>
-            <template #item.valor_total="{ item }">
+            <template #[`item.valor_total`]="{ item }">
               R$ {{ item.valor_total.toFixed(2) }}
             </template>
             <template #no-data>
