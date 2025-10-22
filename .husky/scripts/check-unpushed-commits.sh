@@ -10,9 +10,17 @@ current_branch=$(get_current_branch)
 if git rev-parse --verify origin/$current_branch >/dev/null 2>&1; then
   unpushed_commits=$(git log origin/$current_branch..$current_branch --oneline 2>/dev/null)
 else
-  # Se não existe no remoto, comparar com origin/main para pegar apenas commits novos
-  if git rev-parse --verify origin/main >/dev/null 2>&1; then
-    unpushed_commits=$(git log origin/main..$current_branch --oneline 2>/dev/null)
+  # Se não existe no remoto, comparar com a branch base (develop ou main)
+  base_branch=""
+  if git rev-parse --verify origin/develop >/dev/null 2>&1; then
+    base_branch="origin/develop"
+  elif git rev-parse --verify origin/main >/dev/null 2>&1; then
+    base_branch="origin/main"
+  fi
+  
+  if [ -n "$base_branch" ]; then
+    # Pegar apenas commits que não existem em NENHUMA branch remota
+    unpushed_commits=$(git log $base_branch..$current_branch --not --remotes=origin --oneline 2>/dev/null)
   else
     # Fallback: últimos 10 commits
     unpushed_commits=$(git log $current_branch --oneline 2>/dev/null | head -10)
