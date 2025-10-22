@@ -6,7 +6,18 @@ source "$(dirname "$0")/../_/config.sh"
 current_branch=$(get_current_branch)
 
 # Verificar se há commits não pushados
-unpushed_commits=$(git log origin/$current_branch..$current_branch --oneline 2>/dev/null || git log $current_branch --oneline 2>/dev/null | head -10)
+# Se a branch existe no remoto, comparar com ela
+if git rev-parse --verify origin/$current_branch >/dev/null 2>&1; then
+  unpushed_commits=$(git log origin/$current_branch..$current_branch --oneline 2>/dev/null)
+else
+  # Se não existe no remoto, comparar com origin/main para pegar apenas commits novos
+  if git rev-parse --verify origin/main >/dev/null 2>&1; then
+    unpushed_commits=$(git log origin/main..$current_branch --oneline 2>/dev/null)
+  else
+    # Fallback: últimos 10 commits
+    unpushed_commits=$(git log $current_branch --oneline 2>/dev/null | head -10)
+  fi
+fi
 
 if [ -z "$unpushed_commits" ]; then
   echo -e "${GREEN}✅ Nenhum commit não pushado para validar${NC}"
@@ -21,6 +32,11 @@ invalid_commits=0
 while IFS= read -r commit_line; do
   commit_hash=$(echo "$commit_line" | awk '{print $1}')
   commit_msg=$(echo "$commit_line" | cut -d' ' -f2-)
+  
+  # Ignorar commits de merge automáticos do GitHub/GitLab
+  if echo "$commit_msg" | grep -qE '^Merge (pull request|branch)'; then
+    continue
+  fi
   
   # Verificar se segue o padrão
   if ! echo "$commit_msg" | grep -qE '^(feat|fix|hotfix|perf|refactor|chore|docs|style|build|ci|test|merge|revert|conflict|rm): '; then
