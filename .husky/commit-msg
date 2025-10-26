@@ -5,7 +5,7 @@ commit_msg_file=$1
 commit_msg=$(cat "$commit_msg_file")
 
 # Executar commitlint e capturar resultado
-npx --no-install commitlint --edit "$commit_msg_file" > /dev/null 2>&1
+commitlint_output=$(npx --no-install commitlint --edit "$commit_msg_file" 2>&1)
 exit_code=$?
 
 if [ $exit_code -ne 0 ]; then
@@ -13,14 +13,17 @@ if [ $exit_code -ne 0 ]; then
     echo ""
     echo "❌ Mensagem de commit inválida: $commit_msg"
     echo ""
-    
+    echo "📋 Erro do commitlint:"
+    echo "$commitlint_output"
+    echo ""
+
     # Mostrar histórico de exemplos
     bash .husky/scripts/show-commit-history.sh
-    
+
     # Sugerir correção
     bash .husky/scripts/suggest-commit-fix.sh "$commit_msg"
   ) > /dev/tty
-  
+
   exit 1
 fi
 
