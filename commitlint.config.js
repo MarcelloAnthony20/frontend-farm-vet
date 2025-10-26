@@ -27,8 +27,8 @@ module.exports = {
       ]
     ],
     // Regras de formatação (português)
-    'header-max-length': [2, 'always', 72],
-    'subject-case': [2, 'always', 'lower-case'], // Tudo minúsculo
+    'header-max-length': [2, 'always', 90],
+    'subject-case': [0], // Desabilitado - permite maiúsculas
     'subject-empty': [2, 'never'],
     'subject-full-stop': [2, 'never', '.'],
     'subject-min-length': [2, 'always', 10], // Mínimo 10 caracteres
