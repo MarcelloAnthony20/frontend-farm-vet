@@ -184,6 +184,7 @@
 <script>
 import apiSupplier from '@/services/apiSupplier'
 import apiSector from '@/services/apiSector'
+import apiItem from '@/services/apiItem'
 
 export default {
   data() {
@@ -268,8 +269,10 @@ export default {
           response = await apiSupplier.searchDesativados(query, page, this.itemsPerPage)
         } else if (this.selectedType === 'setores') {
           response = await apiSector.searchDesativados({ query, page, limit: this.itemsPerPage })
+        } else if (this.selectedType === 'inventario') {
+          response = await apiItem.searchDesativados(query, page, this.itemsPerPage)
         } else {
-          // Placeholder para inventário
+          // Fallback para tipos não implementados
           response = { data: [], pagination: { total_fornecedor: 0, total_pages: 0, current_page: 1 } }
         }
 
@@ -289,7 +292,7 @@ export default {
         this.pageItems = this.items
         
         // Suporta diferentes nomes de campos de paginação
-        this.totalItems = pagination?.total_fornecedor ?? pagination?.total_setores ?? data.length
+        this.totalItems = pagination?.total_fornecedor ?? pagination?.total_setores ?? pagination?.total_itens ?? data.length
         this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
         this.page = pagination?.current_page ?? 1
       } catch (error) {
@@ -338,9 +341,11 @@ export default {
           res = await apiSupplier.reactivateSupplier(this.itemToReactivate)
         } else if (this.selectedType === 'setores') {
           res = await apiSector.reactivateSector(this.itemToReactivate)
+        } else if (this.selectedType === 'inventario') {
+          res = await apiItem.reactivateItem(this.itemToReactivate)
         }
         
-        if (res && res.success) {
+        if (res && (res.success || res.status === 'success')) {
           this.snackMessage = `${this.getItemTypeLabel()} reativado${this.selectedType === 'setores' ? '' : '(a)'} com sucesso!`
           this.snackbarSuccess = true
           this.closeReactivateDialog()
@@ -375,9 +380,23 @@ export default {
         return this.formatPhone(value)
       } else if (format === 'cnpj') {
         return this.formatCNPJ(value)
+      } else if (key === 'tipo_item') {
+        return this.formatTipoItem(value)
       }
       
       return value
+    },
+
+    formatTipoItem(tipo) {
+      const tipos = {
+        'medicamento': 'Medicamento',
+        'medicamento_controlado': 'Medicamento Controlado',
+        'material_medico': 'Material Médico',
+        'equipamento': 'Equipamento',
+        'reagente': 'Reagente',
+        'outros': 'Outros'
+      }
+      return tipos[tipo] || tipo
     },
 
     formatPhone(phone) {

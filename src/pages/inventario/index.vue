@@ -77,7 +77,7 @@
               <td class="table-cell">{{ item.nome }}</td>
               <td class="table-cell">{{ item.catmat || item.codigo_catmat }}</td>
               <td class="table-cell">{{ item.unidade }}</td>
-              <td class="table-cell">{{ item.tipo_item }}</td>
+              <td class="table-cell">{{ formatTipoItem(item.tipo_item) }}</td>
               <td class="table-cell text-center">
                 <div class="action-buttons">
                   <v-menu>
@@ -107,7 +107,7 @@
                       </v-list-item>
                       <v-list-item @click="confirmarDesativacao(item)" class="menu-item-delete">
                         <template v-slot:prepend>
-                          <v-icon color="error">mdi-close-circle</v-icon>
+                          <v-icon color="warning">mdi-archive</v-icon>
                         </template>
                         <v-list-item-title>Desativar</v-list-item-title>
                       </v-list-item>
@@ -167,15 +167,47 @@
       v-model="dialogStepper"
     />
 
-    <!-- Dialog de confirmação -->
-    <v-dialog v-model="dialogConfirm" max-width="400">
-      <v-card>
-        <v-card-title class="text-h6">Confirmação</v-card-title>
-        <v-card-text>Tem certeza que deseja desativar o item <strong>{{ itemToDelete?.nome }}</strong>?</v-card-text>
-        <v-card-actions>
+    <!-- Modal de Confirmação de Desativação -->
+    <v-dialog v-model="dialogConfirm" max-width="500px" persistent>
+      <v-card class="deactivate-dialog">
+        <v-card-title class="dialog-title">
+          <div class="d-flex align-center justify-space-between">
+            <span>Desativar Item</span>
+            <v-btn icon variant="text" size="small" @click="cancelDelete" :disabled="loading">
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
+          </div>
+        </v-card-title>
+        
+        <v-card-text class="dialog-content">
+          <div class="confirmation-message">
+            <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
+            <p class="text-h6 mb-2">Tem certeza que deseja desativar o Item selecionado?</p>
+            <p class="text-body-2 text-grey-darken-1">Esta ação irá remover o item das listagens principais, mas poderá ser reativado posteriormente.</p>
+          </div>
+        </v-card-text>
+        
+        <v-card-actions class="dialog-actions pa-4">
+          <v-btn
+            variant="outlined"
+            color="grey"
+            @click="cancelDelete"
+            :disabled="loading"
+          >
+            <v-icon left>mdi-close</v-icon>
+            CANCELAR
+          </v-btn>
           <v-spacer />
-          <v-btn color="grey" @click="dialogConfirm = false">Cancelar</v-btn>
-          <v-btn color="red" @click="desativarItemConfirmado">Desativar</v-btn>
+          <v-btn
+            variant="flat"
+            color="warning"
+            @click="desativarItemConfirmado"
+            :loading="loading"
+            :disabled="loading"
+          >
+            <v-icon left>mdi-archive</v-icon>
+            DESATIVAR
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -254,36 +286,70 @@ export default {
       this.itemToDelete = item;
       this.dialogConfirm = true;
     },
+    cancelDelete() {
+      this.dialogConfirm = false;
+      this.itemToDelete = null;
+    },
     async desativarItemConfirmado() {
+      if (!this.itemToDelete) return;
+      
+      this.loading = true;
       try {
         // Chama a API para desativar o item
-        await apiItem.deleteItem(this.itemToDelete.id);
+        const result = await apiItem.deleteItem(this.itemToDelete.id);
 
-        // Remove o item da lista local (já que ele não aparecerá mais na busca)
-        this.items = this.items.filter(item => item.id !== this.itemToDelete.id);
-        this.pageItems = this.pageItems.filter(item => item.id !== this.itemToDelete.id);
+        if (result.status === 'success') {
+          // Remove o item da lista local (já que ele não aparecerá mais na busca)
+          this.items = this.items.filter(item => item.id !== this.itemToDelete.id);
+          this.pageItems = this.pageItems.filter(item => item.id !== this.itemToDelete.id);
 
-        // Se a página ficou vazia e não é a primeira página, volta uma página
-        if (this.pageItems.length === 0 && this.page > 1) {
-          this.page--;
-          this.loadItems(this.query, this.page, 0);
+          // Se a página ficou vazia e não é a primeira página, volta uma página
+          if (this.pageItems.length === 0 && this.page > 1) {
+            this.page--;
+            this.loadItems(this.query, this.page, 0);
+          }
+
+          this.snackbar.message = result.message || 'Item desativado com sucesso';
+          this.snackbar.color = 'success';
+          this.snackbar.show = true;
+        } else {
+          // Erro retornado pela API
+          this.snackbar.message = result.message || 'Erro ao desativar item';
+          this.snackbar.color = 'error';
+          this.snackbar.show = true;
         }
-
-        this.snackbar.message = 'Item desativado com sucesso';
-        this.snackbar.color = 'success';
-        this.snackbar.show = true;
       } catch (error) {
         console.error('Erro ao desativar item:', error);
-        this.snackbar.message = 'Erro ao desativar item';
+        
+        // Verifica se é um erro da API com mensagem específica
+        let errorMessage = 'Erro ao desativar item';
+        if (error.response && error.response.data && error.response.data.message) {
+          errorMessage = error.response.data.message;
+        }
+        
+        this.snackbar.message = errorMessage;
         this.snackbar.color = 'error';
         this.snackbar.show = true;
       } finally {
+        this.loading = false;
         this.dialogConfirm = false;
         this.itemToDelete = null;
       }
     },
     pageChange(page) {
       this.loadItems(this.query, page, 0);
+    },
+    formatTipoItem(tipoItem) {
+      switch(tipoItem) {
+        case 'farmacologico':
+          return 'Farmacológico';
+        case 'material':
+          return 'Material';
+        case 'medicamento_vet':
+          return 'Medicamento veterinário';
+        default:
+          return tipoItem || '';
+      }
     }
   },
   mounted() {
@@ -497,7 +563,7 @@ export default {
 }
 
 .menu-item-delete:hover {
-  background-color: #ffebee;
+  background-color: rgba(255, 152, 0, 0.08);
 }
 
 .table-footer {
@@ -505,6 +571,75 @@ export default {
   background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
   min-height: 60px;
   position: relative;
+}
+
+/* Modal de Desativação */
+.deactivate-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.dialog-title {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 20px 24px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialog-title .v-btn {
+  color: white;
+}
+
+.dialog-content {
+  padding: 32px 24px !important;
+}
+
+.confirmation-message {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.confirmation-message p {
+  margin: 0;
+}
+
+.dialog-actions {
+  border-top: 1px solid #e0e0e0;
+  background-color: #fafafa;
+}
+
+.dialog-actions .v-btn {
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  padding: 8px 24px;
+}
+
+.dialog-actions .v-btn[color="grey"] {
+  border: 2px solid #9e9e9e;
+  color: #616161;
+}
+
+.dialog-actions .v-btn[color="grey"]:hover {
+  background-color: #f5f5f5;
+  border-color: #757575;
+}
+
+.dialog-actions .v-btn[color="warning"] {
+  background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="warning"]:hover {
+  box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
+  transform: translateY(-2px);
 }
 
 .gap-2 {
