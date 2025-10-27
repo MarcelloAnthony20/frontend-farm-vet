@@ -387,16 +387,13 @@ export default {
       return value
     },
 
-    formatTipoItem(tipo) {
+    formatTipoItem(tipo_item) {
       const tipos = {
-        'medicamento': 'Medicamento',
-        'medicamento_controlado': 'Medicamento Controlado',
-        'material_medico': 'Material Médico',
-        'equipamento': 'Equipamento',
-        'reagente': 'Reagente',
-        'outros': 'Outros'
+        'farmacologico': 'Farmacológico',
+        'medicamento_vet': 'Medicamento Veterinário',
+        'material': 'Material'
       }
-      return tipos[tipo] || tipo
+      return tipos[tipo_item] || tipo_item
     },
 
     formatPhone(phone) {
