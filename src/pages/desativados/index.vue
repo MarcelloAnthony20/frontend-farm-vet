@@ -390,7 +390,7 @@ export default {
     formatTipoItem(tipo_item) {
       const tipos = {
         'farmacologico': 'Farmacológico',
-        'medicamento_vet': 'Medicamento Veterinário',
+        'medicamento_vet': 'Medicamento veterinário',
         'material': 'Material'
       }
       return tipos[tipo_item] || tipo_item
