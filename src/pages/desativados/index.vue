@@ -72,7 +72,7 @@
                       class="reactivate-btn"
                       @click="onReactivate(item.id)"
                     >
-                      <img src="@/assets/reativar.svg" alt="Reativar" class="reactivate-icon" />
+                      <img src="@/assets/icons/reativar.svg" alt="Reativar" class="reactivate-icon" />
                     </v-btn>
                   </template>
                   <template v-else>
@@ -166,7 +166,7 @@
           :loading="reactivating"
           :disabled="reactivating"
         >
-          <img src="@/assets/reativar.svg" alt="Reativar" class="btn-icon" />
+          <img src="@/assets/icons/reativar.svg" alt="Reativar" class="btn-icon" />
           REATIVAR
         </v-btn>
       </v-card-actions>

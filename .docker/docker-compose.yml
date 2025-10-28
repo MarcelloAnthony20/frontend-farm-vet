@@ -1,0 +1,53 @@
+# Docker Compose - FarmVet Frontend
+# Ambiente de desenvolvimento
+
+version: '3.8'
+
+services:
+  # ========================================
+  # Frontend (Vue 3 + Vite)
+  # ========================================
+  frontend:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      target: development
+    
+    container_name: farmvet-frontend
+    restart: unless-stopped
+    
+    ports:
+      - "5173:5173"
+    
+    volumes:
+      # Hot-reload: código fonte mapeado
+      - .:/app
+      # Importante: node_modules dentro do container, não do host
+      - /app/node_modules
+      # Cache do npm (acelera reinstalações)
+      - npm_cache:/root/.npm
+    
+    environment:
+      # API Backend
+      # Em dev, o navegador acessa via localhost (porta exposta do backend)
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+      
+      # Node
+      NODE_ENV: development
+    
+    stdin_open: true
+    tty: true
+    
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5173/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+# ========================================
+# Volumes
+# ========================================
+volumes:
+  npm_cache:
+    driver: local

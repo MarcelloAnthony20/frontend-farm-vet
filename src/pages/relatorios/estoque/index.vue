@@ -90,8 +90,8 @@
   <script setup lang="ts">
   import { ref, onMounted } from 'vue'
   import apiRelatorio, { PosicaoEstoqueData } from '@/services/apiRelatorio'
-  import pdfIcon from '@/assets/icon_pdf.png'
-  import excelIcon from '@/assets/icon_planilha.png'
+  import pdfIcon from '@/assets/icons/icon_pdf.png'
+  import excelIcon from '@/assets/icons/icon_planilha.png'
   import jsPDF from 'jspdf'
   import autoTable from 'jspdf-autotable'
   import * as XLSX from 'xlsx'

@@ -1,0 +1,33 @@
+# Garante que scripts shell sempre usem LF (Linux line endings)
+*.sh text eol=lf
+
+# Garante que arquivos Docker usem LF
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+
+# Arquivos de texto padrão
+*.md text
+*.txt text
+*.json text
+*.yml text
+*.yaml text
+
+# Arquivos de código
+*.js text
+*.ts text
+*.vue text
+*.css text
+*.scss text
+*.html text
+
+# Arquivos binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

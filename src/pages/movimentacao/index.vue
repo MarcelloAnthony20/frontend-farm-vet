@@ -88,7 +88,7 @@
                           class="gear-btn"
                         >
                           <img
-                            src="@/assets/engrenagem.svg"
+                            src="@/assets/icons/engrenagem.svg"
                             alt="Ações"
                             class="gear-icon"
                           />

@@ -58,7 +58,7 @@
 </template>
 
 <script setup>
-import logoAgetic from "@/assets/rodape.png";
+import logoAgetic from "@/assets/images/rodape.png";
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -124,7 +124,7 @@ function isActive(itemRoute) {
 .sidebar-drawer {
   width: 280px !important;
 
-  background-image: url("@/assets/backgroundLeftBar.png");
+  background-image: url("@/assets/images/backgroundLeftBar.png");
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;

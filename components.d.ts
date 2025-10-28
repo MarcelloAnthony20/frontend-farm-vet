@@ -9,7 +9,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     CancelBtn: typeof import('./src/components/CancelBtn.vue')['default']
     Dashboard: typeof import('./src/components/Dashboard.vue')['default']
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     ItemForm: typeof import('./src/components/forms/ItemForm.vue')['default']
     ItemLoteViewer: typeof import('./src/components/forms/ItemLoteViewer.vue')['default']
     ItemStepper: typeof import('./src/components/forms/ItemStepper.vue')['default']

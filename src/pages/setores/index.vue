@@ -18,7 +18,7 @@
               class="filter-btn"
             >
               <template #prepend>
-                <img src="@/assets/filter.svg" alt="Filtro" class="filter-icon" />
+                <img src="@/assets/icons/filter.svg" alt="Filtro" class="filter-icon" />
               </template>
               Filtros
             </v-btn>
@@ -83,7 +83,7 @@
                         size="small"
                         class="gear-btn"
                       >
-                        <img src="@/assets/engrenagem.svg" alt="Ações" class="gear-icon" />
+                        <img src="@/assets/icons/engrenagem.svg" alt="Ações" class="gear-icon" />
                       </v-btn>
                     </template>
                     <v-list density="compact" class="action-menu">

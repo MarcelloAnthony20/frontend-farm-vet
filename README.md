@@ -94,13 +94,24 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 │   ├── main.ts
 │   ├── vite-env.d.ts
 │   ├── assets
-│   │   ├── icon_pdf.png
-│   │   ├── icon_planilha.png
-│   │   ├── logo-agetic.png
-│   │   ├── logo-ufms.png
-│   │   ├── logo.png
-│   │   ├── logo.svg
-│   │   └── ufms_logo_negativo_rgb.png
+│   │   ├── icons/              # Ícones SVG e PNG
+│   │   │   ├── engrenagem.svg
+│   │   │   ├── filter.svg
+│   │   │   ├── icon_pdf.png
+│   │   │   ├── icon_planilha.png
+│   │   │   ├── reativar.svg
+│   │   │   └── setores.svg
+│   │   ├── images/             # Imagens gerais
+│   │   │   ├── backgroundLeftBar.png
+│   │   │   └── rodape.png
+│   │   └── logos/              # Logos e branding
+│   │       ├── farmevet-logo.png
+│   │       ├── Logo1-NES.png
+│   │       ├── logo-agetic.png
+│   │       ├── logo-ufms.png
+│   │       ├── logo.png
+│   │       ├── logo.svg
+│   │       └── ufms_logo_negativo_rgb.png
 │   ├── components
 │   │   ├── dialogs
 │   │   │   ├── MovementDetails.vue
@@ -244,4 +255,3 @@ E foi orientado durante a segunda iteração pelo professor [Hudson Silva Borges
 - [Felipe Franco Pellissari](https://github.com/FeliPellissari) (felipe.pellissari@ufms.br)
 - [Lucas César Ken Hakoma](https://github.com/Lucashokama) (lucas.hokama@ufms.br)
 - [Vinicius Feitosa Gonçalves](https://github.com/viniEng) (goncalves.feitosa@ufms.br)
-# Test
