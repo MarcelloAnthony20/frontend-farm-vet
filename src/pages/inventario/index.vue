@@ -285,6 +285,7 @@ export default {
       } else if (this.selectedItem.tipo_item === 'medicamento_vet') {
         this.selectedItem.tipo_item = 'Medicamento veterinário';
       }
+     
       
     },
     confirmarExclusao(item) {
@@ -521,7 +522,7 @@ export default {
   font-size: 14px;
   color: #424242;
   padding: 16px 12px;
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 2px solid #000;
 }
 
 .table-row {
