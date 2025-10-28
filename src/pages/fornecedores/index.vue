@@ -162,6 +162,7 @@
     :loading="loading"
     :newSupplier="currentSupplier"
     :isEdit="!!editingId"
+    :serverErrors="serverErrors"
     @submitForm="onSubmitForm"
   />
 
@@ -243,7 +244,8 @@ export default {
       maxPage: 0,
       itemsPerPage: 10,
       totalItems: 0,
-      query: ''
+      query: '',
+      serverErrors: {}
     }
   },
 
@@ -251,6 +253,7 @@ export default {
     openForm() {
       this.editingId = null
       this.currentSupplier = { name: '', phone: '', cnpj: '', email: '' }
+      this.serverErrors = {}
       this.dialog = true
     },
 
@@ -262,6 +265,7 @@ export default {
         cnpj:  supplier.cnpj,
         email: supplier.email
       }
+      this.serverErrors = {}
       this.dialog = true
     },
 
@@ -292,7 +296,6 @@ export default {
           this.snackbarError = true
         }
       } catch (error) {
-        console.error('Falha ao desativar fornecedor', error)
         this.snackMessage = 'Erro inesperado ao desativar fornecedor.'
         this.snackbarError = true
       } finally {
@@ -302,6 +305,8 @@ export default {
 
     async onSubmitForm(payload) {
       this.loading = true
+      this.serverErrors = {} // Limpa erros anteriores
+      
       try {
         let res
         if (this.editingId) {
@@ -319,7 +324,9 @@ export default {
           this.page = 1
           await this.loadData(this.query, this.page)
         } else {
+          // NÃO fecha o dialog quando há erro
           const errors = res.errors || {}
+          this.serverErrors = errors // Passa os erros para o componente filho
           
           if (errors.nome && errors.nome._isUnique) {
             this.snackMessage = 'Já existe um fornecedor com esse nome.'
@@ -335,8 +342,17 @@ export default {
           this.snackbarError = true
         }
       } catch (error) {
-        console.error('Falha ao salvar fornecedor', error)
-        this.snackMessage = 'Erro inesperado no servidor.'
+        const responseData = error.response?.data || {}
+        const errors = responseData.errors || {}
+        this.serverErrors = errors
+        
+        if (errors.cnpj && errors.cnpj._isUnique) {
+          this.snackMessage = 'Esse CNPJ já está cadastrado.'
+        } else if (errors.nome && errors.nome._isUnique) {
+          this.snackMessage = 'Já existe um fornecedor com esse nome.'
+        } else {
+          this.snackMessage = responseData.message || 'Erro inesperado no servidor.'
+        }
         this.snackbarError = true
       } finally {
         this.loading = false
@@ -361,7 +377,6 @@ export default {
         this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
         this.page = pagination?.current_page ?? 1
       } catch (error) {
-        console.error('Erro ao carregar fornecedores', error)
         this.errorMessage = true
         this.suppliers = []
         this.pageSuppliers = []

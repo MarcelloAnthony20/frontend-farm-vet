@@ -108,13 +108,22 @@
     
 
           <!-- Mensagens de erro ou vazio -->
-          <div v-else class="text-center pa-8">
-            <p v-if="errorMessage" class="text-body-1">
-              Um erro ocorreu no sistema, tente novamente mais tarde
-            </p>
-            <p v-else class="text-body-1">
-              Não há setores cadastrados
-            </p>
+          <div v-else class="empty-state text-center pa-8">
+            <div v-if="errorMessage">
+              <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+              <p class="text-h6 mb-2">Erro ao carregar setores</p>
+              <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+            </div>
+            <div v-else>
+              <v-icon size="64" color="primary" class="mb-4">mdi-folder-open-outline</v-icon>
+              <p class="text-h6 mb-2">Nenhum setor encontrado</p>
+              <p class="text-body-2 text-grey-darken-1 mb-4">
+                {{ search ? 'Não há setores que correspondam à sua busca.' : 'Ainda não há setores cadastrados no sistema.' }}
+              </p>
+              <v-btn v-if="!search" color="success" prepend-icon="mdi-plus" @click="openForm()">
+                Cadastrar primeiro setor
+              </v-btn>
+            </div>
           </div>
 
           <!-- Footer com paginação -->
@@ -162,7 +171,6 @@
           <v-text-field
             v-model="currentSetor.codigo"
             label="Código"
-            :disabled="!!editingCodigo"
             :rules="codigoRules"
             maxlength="255"
             counter
@@ -262,26 +270,34 @@ export default {
       itemsPerPage: 10,
       totalItems: 0,
       search: '',
+      serverCodigoError: null,
+      serverNomeError: null,
       codigoRules: [
         v => !!v || 'O campo Código é obrigatório',
         v => !v || v.length <= 255 || 'Máximo de 255 caracteres',
-        v => !v || /^[A-Za-z0-9_-]+$/.test(v) || 'Use apenas letras, números, hífen ou underscore'
+        v => !v || /^[A-Za-z0-9_-]+$/.test(v) || 'Use apenas letras, números, hífen ou underscore',
+        () => !this.serverCodigoError || this.serverCodigoError
       ],
       nomeRules: [
         v => !!v || 'O campo Nome é obrigatório',
-        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres',
+        () => !this.serverNomeError || this.serverNomeError
       ]
     }
   },
 
   methods: {
     openForm() {
+      this.serverCodigoError = null
+      this.serverNomeError = null
       this.editingCodigo = null
       this.currentSetor = { codigo: '', nome: '' }
       this.dialog = true
     },
 
     onEdit(setor) {
+      this.serverCodigoError = null
+      this.serverNomeError = null
       this.editingCodigo = setor.codigo
       this.currentSetor = {
         codigo: setor.codigo,
@@ -317,7 +333,6 @@ export default {
           this.snackbarError = true
         }
       } catch (error) {
-        console.error('Falha ao desativar setor', error)
         this.snackMessage = 'Erro inesperado ao desativar setor.'
         this.snackbarError = true
       } finally {
@@ -328,8 +343,6 @@ export default {
     async onSubmitForm() {
       // Valida o formulário antes de enviar
       const { valid } = await this.$refs.setorForm.validate()
-      console.log('Validação do formulário:', valid)
-      console.log('Dados do setor:', this.currentSetor)
       if (!valid) {
         this.snackMessage = 'Por favor, corrija os erros no formulário.'
         this.snackbarError = true
@@ -350,29 +363,36 @@ export default {
         this.page = 1
         await this.loadData(this.search, this.page)
       } catch (error) {
-        console.error('=== DEBUG ERRO ===')
-        console.error('Erro completo:', error)
-        console.error('error.response:', error.response)
-        console.error('error.response?.data:', error.response?.data)
-        console.error('error.response?.data?.errors:', error.response?.data?.errors)
-        console.error('==================')
-        
         const responseData = error.response?.data || {}
         const errors = responseData.errors || {}
         const errorMsg = responseData.message || error.message || ''
         
+        // Limpa erros anteriores
+        this.serverCodigoError = null
+        this.serverNomeError = null
+        
         // Verifica erros específicos de duplicação
         if (errors.codigo) {
           const codigoError = errors.codigo._isUnique || errors.codigo[0] || errors.codigo
-          this.snackMessage = typeof codigoError === 'string' ? codigoError : 'Já existe um setor com esse código.'
+          const errorMessage = typeof codigoError === 'string' ? codigoError : 'Já existe um setor com esse código.'
+          this.serverCodigoError = errorMessage
+          this.snackMessage = errorMessage
         } else if (errors.nome) {
           const nomeError = errors.nome._isUnique || errors.nome[0] || errors.nome
-          this.snackMessage = typeof nomeError === 'string' ? nomeError : 'Já existe um setor com esse nome.'
+          const errorMessage = typeof nomeError === 'string' ? nomeError : 'Já existe um setor com esse nome.'
+          this.serverNomeError = errorMessage
+          this.snackMessage = errorMessage
         } else if (errorMsg.includes('Já existe') || errorMsg.includes('único') || errorMsg.includes('Já existente')) {
           this.snackMessage = errorMsg
         } else {
           this.snackMessage = errorMsg || 'Erro ao salvar setor.'
         }
+        
+        // Revalida o formulário para mostrar os erros nos campos
+        this.$nextTick(() => {
+          this.$refs.setorForm?.validate()
+        })
+        
         this.snackbarError = true
       } finally {
         this.loading = false
@@ -397,7 +417,6 @@ export default {
         this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
         this.page = pagination?.current_page ?? 1
       } catch (error) {
-        console.error('Erro ao carregar setores', error)
         this.errorMessage = true
         this.setores = []
         this.pageSetores = []
@@ -752,11 +771,26 @@ export default {
   box-shadow: inset 0 0 0 1px rgba(74, 144, 164, 0.1);
 }
 
-.text-center.pa-8 {
+.empty-state {
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   margin: 20px 0;
+  padding: 48px 24px !important;
+}
+
+.empty-state .v-icon {
+  opacity: 0.6;
+}
+
+.empty-state .text-h6 {
+  color: #424242;
+  font-weight: 600;
+}
+
+.empty-state .text-body-2 {
+  max-width: 400px;
+  margin: 0 auto;
 }
 
 .v-pagination .v-btn {

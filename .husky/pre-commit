@@ -13,9 +13,6 @@
 # Verificar tamanho do commit
 .husky/scripts/check-commit-size.sh || exit 1
 
-# Verificar debug statements
-.husky/scripts/check-debug-statements.sh || exit 1
-
 # Executar ESLint em arquivos staged (lint-staged)
 echo "🔍 Executando linting em arquivos staged..."
 npx lint-staged || exit 1

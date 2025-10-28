@@ -80,26 +80,33 @@ export default {
     isEdit: {
       type: Boolean,
       default: false
+    },
+    serverErrors: {
+      type: Object,
+      default: () => ({})
     }
   },
 
   data() {
     return {
       nameRule: [
-        v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
+        v => !v || v.length <= 255 || 'Máximo de 255 caracteres',
+        () => !this.getServerError('nome') || this.getServerError('nome')
       ],
       emailRule: [
         v => {
           if (!v) return true;
           const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           return emailPattern.test(v) || 'Email inválido';
-        }
+        },
+        () => !this.getServerError('email') || this.getServerError('email')
       ],
       emailLengthRule: [
         v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
       ],
       cnpjRule: [
-        v => this.isValidCNPJ(v) || 'CNPJ inválido'
+        v => this.isValidCNPJ(v) || 'CNPJ inválido',
+        () => !this.getServerError('cnpj') || this.getServerError('cnpj')
       ],
       phoneRule: [
         v => {
@@ -113,7 +120,29 @@ export default {
     };
   },
 
+  watch: {
+    serverErrors: {
+      handler() {
+        // Revalida o formulário quando os erros do servidor mudarem
+        this.$nextTick(() => {
+          this.$refs.form?.validate()
+        })
+      },
+      deep: true
+    }
+  },
+
   methods: {
+    getServerError(field) {
+      if (!this.serverErrors || !this.serverErrors[field]) return null
+      const error = this.serverErrors[field]
+      if (error._isUnique) return error._isUnique
+      if (error._empty) return error._empty
+      if (Array.isArray(error)) return error[0]
+      if (typeof error === 'string') return error
+      return null
+    },
+
     formatCNPJ() {
       if (!this.newSupplier.cnpj) return;
       const digitsOnly = this.newSupplier.cnpj.replace(/\D/g, '');
@@ -189,7 +218,7 @@ export default {
         }, {});
 
         this.$emit('submitForm', payload);
-        this.closeDialog();
+        // NÃO fecha o dialog aqui - deixa o componente pai decidir
       }
     }
   }
