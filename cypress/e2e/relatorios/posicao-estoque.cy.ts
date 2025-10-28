@@ -1,7 +1,7 @@
 describe('Página de Posição de Estoque', () => {
   beforeEach(() => {
     // Visita a página antes de cada teste
-    cy.visit('/relatorios/estoque');
+    cy.visit('/estoque');
     // Garante que a chamada de API que busca os dados terminou antes de prosseguir
     cy.wait(1000); // Um 'wait' estático pode ajudar se os dados demoram a carregar.
                    // O ideal seria usar cy.intercept() para aguardar a chamada de API.

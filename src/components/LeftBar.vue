@@ -107,8 +107,14 @@ const items = [
     title: "Relatórios",
     route: "/relatorios",
     icon: "mdi-file-document-multiple",
-    hasSubmenu: true,
+    hasSubmenu: false,
   },
+  {
+    title: "Posição de Estoque",
+    route: "/estoque",
+    icon: "mdi-cube-outline",
+    hasSubmenu: false,
+  }
 ];
 
 function goTo(route) {
