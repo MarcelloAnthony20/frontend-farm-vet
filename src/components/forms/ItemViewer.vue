@@ -20,8 +20,8 @@
             
             <div class="info-grid">
               <div class="info-item">
-                <div class="info-label">Código</div>
-                <div class="info-value">{{ item.id || '—' }}</div>
+                <div class="info-label">Estoque Mínimo</div>
+                <div class="info-value">{{ item.estoque_minimo || '—' }}</div>
               </div>
               
               <div class="info-item">
