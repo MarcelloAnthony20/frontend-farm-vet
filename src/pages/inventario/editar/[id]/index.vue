@@ -14,13 +14,22 @@
             <!-- Restante do formulário -->
             <v-text-field 
               data-testid="name-field" 
-              class="mb-4" 
+              class="mb-2" 
               v-model="name" 
-              :rules="[...requiredRule, ...maxLengthRule]" 
+              :rules="isLinkedToMovimentacao ? [] : [...requiredRule, ...maxLengthRule]" 
+              :disabled="isLinkedToMovimentacao"
               label="Nome do item"
               variant="outlined"
               density="comfortable"
             />
+            
+            <!-- Mensagem de bloqueio do campo nome -->
+            <div v-if="isLinkedToMovimentacao" class="blocked-field-message mb-4">
+              <v-icon color="warning" size="small" class="mr-2">mdi-lock</v-icon>
+              <span class="text-caption text-warning">
+                Este item não pode ter o nome editado, pois está vinculado a uma movimentação que depende de seu nome.
+              </span>
+            </div>
             
             <v-text-field 
               data-testid="minimum-stock-field" 
@@ -184,7 +193,8 @@ export default {
       originalData: {},
       showSuccessMessage: false,
       showErrorMessage: false,
-      errorMessage: '',   
+      errorMessage: '',
+      isLinkedToMovimentacao: false,
       numberRule: [
         v => /^\d+$/.test(v) || 'Este campo deve conter apenas dígitos',
         v => v.toString().length <= 9 || 'O máximo permitido são 9 dígitos',
@@ -256,6 +266,7 @@ export default {
       this.additionalDesc = item.descricao_complementar || '';
       this.legislation = item.legislacao_especifica || '';
       this.note = item.observacao || '';
+      this.isLinkedToMovimentacao = item.is_linked_to_movimentacao || false;
       
       console.log('Formulário preenchido com:', {
         name: this.name,
@@ -263,7 +274,8 @@ export default {
         unit: this.unit,
         catmat: this.catmat,
         chosenGroup: this.chosenGroup,
-        isControlled: this.isControlled
+        isControlled: this.isControlled,
+        isLinkedToMovimentacao: this.isLinkedToMovimentacao
       });
     },
     mapTipoItemToGroup(tipoItem) {
@@ -533,6 +545,36 @@ export default {
   padding-right: 24px !important;
   position: relative;
   z-index: 2;
+}
+
+/* Mensagem de campo bloqueado */
+.blocked-field-message {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: #fff8e1;
+  border: 1px solid #ffcc02;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #f57c00;
+}
+
+.blocked-field-message .v-icon {
+  margin-right: 8px;
+}
+
+/* Campo desabilitado personalizado */
+:deep(.v-field--disabled) {
+  background-color: #f5f5f5 !important;
+  opacity: 0.7;
+}
+
+:deep(.v-field--disabled .v-field__input) {
+  color: #9e9e9e !important;
+}
+
+:deep(.v-field--disabled .v-label) {
+  color: #9e9e9e !important;
 }
 
 /* Alertas */
