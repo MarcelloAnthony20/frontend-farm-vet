@@ -278,11 +278,11 @@ export default {
     visualizarItem(item) {
       this.selectedItem = item;
       this.dialogStepper = true;
-      if (this.selectedItem.tipo_item !== 'farmacologico') {
+      if (this.selectedItem.tipo_item === 'farmacologico') {
         this.selectedItem.tipo_item = 'Farmacológico';        
-      } else if (this.selectedItem.tipo_item !== 'material') {
+      } else if (this.selectedItem.tipo_item === 'material') {
         this.selectedItem.tipo_item = 'Material';
-      } else if (this.selectedItem.tipo_item !== 'medicamento_vet') {
+      } else if (this.selectedItem.tipo_item === 'medicamento_vet') {
         this.selectedItem.tipo_item = 'Medicamento veterinário';
       }
       
