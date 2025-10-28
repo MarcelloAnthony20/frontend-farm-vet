@@ -1,0 +1,22 @@
+#!/bin/bash
+# Post-commit hook - FarmVet Frontend
+
+commit_hash=$(git rev-parse --short=7 HEAD)
+commit_msg=$(git log -1 --pretty=%B | head -1)
+author=$(git log -1 --pretty=%an)
+current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+echo ""
+echo "✅ Commit realizado com sucesso!"
+echo "📝 Hash: $commit_hash"
+echo "💬 Mensagem: $commit_msg"
+echo "👤 Autor: $author"
+echo ""
+
+# Mostrar estatísticas
+bash .husky/scripts/commit-stats.sh
+
+echo "🔄 Próximos passos sugeridos:"
+echo "   • git push origin $current_branch"
+echo "   • Abra um Pull Request se necessário"
+echo ""
