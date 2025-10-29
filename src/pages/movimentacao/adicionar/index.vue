@@ -66,21 +66,25 @@ export default {
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: "",
-      tipoMovimentacao: null, // valor atual do select
-      tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"], // itens do select
+      tipoMovimentacao: 'Entrada', // valor atual do select
+      tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"], 
     };
   },
   mounted() {
-    // Mapeia o query param ?tipo=entrada|saida|vencimento|perda -> label do select
     const map = {
       entrada: "Entrada",
       saida: "Saída",
       vencimento: "Vencimento",
       perda: "Perda",
     };
-    const type = this.$route?.query?.tipo;
-    if (type && map[type.toLowerCase()]) {
-      this.tipoMovimentacao = map[type.toLowerCase()];
+    const raw = this.$route?.query?.tipo || this.$route?.query?.type;
+    if (raw) {
+      const key = String(raw).toLowerCase();
+      if (map[key]) {
+        this.tipoMovimentacao = map[key];
+      } else if (["Entrada", "Saída", "Perda", "Vencimento"].includes(String(raw))) {
+        this.tipoMovimentacao = String(raw);
+      }
     }
   },
   methods: {
@@ -89,7 +93,6 @@ export default {
         this.loading = true;
         const res = await apiMovement.addMovement(movimentacaoData);
 
-        // Trata tanto {status:"error"} quanto {success:false}
         const isError = res?.status === "error" || res?.success === false;
 
         if (isError) {

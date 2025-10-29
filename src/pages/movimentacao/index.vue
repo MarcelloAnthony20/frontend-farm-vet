@@ -42,7 +42,7 @@
               color="success"
               prepend-icon="mdi-plus"
               class="add-btn"
-              @click="$router.push('/movimentacao/adicionar')"
+              @click="goToAddMovimentacao"
             >
               Nova Movimentação
             </v-btn>
@@ -105,12 +105,12 @@
                         <v-list-item-title>Visualizar</v-list-item-title>
                       </v-list-item>
 
-<v-list-item @click="confirmarExclusao(mov)" class="menu-item-delete">
-                        <template v-slot:prepend>
-                          <v-icon color="red">mdi-delete</v-icon>
-                        </template>
-                        <v-list-item-title>Excluir</v-list-item-title>
-                      </v-list-item>
+                        <v-list-item @click="confirmarExclusao(mov)" class="menu-item-delete">
+                          <template v-slot:prepend>
+                            <v-icon color="red">mdi-delete</v-icon>
+                          </template>
+                          <v-list-item-title>Excluir</v-list-item-title>
+                        </v-list-item>
 
                       </v-list>
                     </v-menu>
@@ -328,6 +328,17 @@ export default {
     pageChange(newPage) {
       this.page = newPage;
       this.loadData();
+    },
+
+    goToAddMovimentacao() {
+      const map = {
+        Entrada: 'entrada',
+        Saída: 'saida',
+        Perda: 'perda',
+        Vencimento: 'vencimento',
+      };
+      const tipo = map[this.type] || String(this.type || '').toLowerCase();
+      this.$router.push({ path: '/movimentacao/adicionar', query: { tipo } });
     },
 
     getSecondColumnValue(mov) {
