@@ -258,20 +258,18 @@ export default {
   padding-right: 20px;
 }
 
-/* Copiado de pages/relatorios - aplica o mesmo visual das abas */
 .reports-tabs {
   background: white;
   border-radius: 8px;
-  box-shadow: none; /* sombra removida conforme solicitado */
+  box-shadow: none; 
   margin-bottom: 0;
-  margin-left: 1px; /* margens reduzidas para aumentar largura */
+  margin-left: 1px; 
   margin-right: 1px;
   padding-top: 0px;
   position: relative;
   z-index: 2;
 }
 
-/* estilos internos do Vuetify para casar com o visual */
 :deep(.v-tabs) {
   background: white;
   border-radius: 8px 8px 0 0;
