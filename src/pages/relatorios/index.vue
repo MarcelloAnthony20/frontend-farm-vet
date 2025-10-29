@@ -6,7 +6,7 @@
         <h1 class="page-title">Relatórios</h1>
         <p class="page-subtitle">Selecione uma das opções para mostrar os relatórios</p>
       </div>
-
+<div class="content-teste">
       <!-- Abas -->
       <v-tabs v-model="activeTab" align-tabs="center" color="primary" grow class="reports-tabs">
         <v-tab :value="0">Relatório de Entrada</v-tab>
@@ -15,6 +15,7 @@
       </v-tabs>
 
       <!-- Conteúdo das Abas -->
+
       <v-tabs-window v-model="activeTab" class="content-card">
         <v-tabs-window-item :value="0">
           <v-card flat>
@@ -34,8 +35,10 @@
           </v-card>
         </v-tabs-window-item>
       </v-tabs-window>
+      </div>
     </v-container>
   </div>
+
 </template>
 
 <script setup lang="ts">
@@ -73,13 +76,12 @@ const activeTab = ref(0)
   color: white;
   padding: 24px;
   border-radius: 8px;
-  margin-bottom: 24px;
-  margin-left: 40px;
-  margin-right: 25px;
+  margin-left: 40px !important;
+  margin-right: 25px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   position: relative;
   z-index: 5;
-  width: 93%;
+  width:96% !important;
 }
 
 .page-title {
@@ -87,6 +89,20 @@ const activeTab = ref(0)
   font-weight: 600;
   margin: 0;
   margin-bottom: 8px;
+}
+.content-teste{
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  position: relative;
+  margin-top: -100px;
+  z-index: 2;
+  margin-left: 20px;
+  padding-top: 100px;
+  padding-left: 0%;
+  padding-right: 0%;
+
+
 }
 
 .page-subtitle {
@@ -98,7 +114,7 @@ const activeTab = ref(0)
 .reports-tabs {
   background: white;
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0);
   margin-bottom: 0;
   margin-left: 20px;
   margin-right: 20px;
@@ -113,8 +129,8 @@ const activeTab = ref(0)
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
   position: relative;
   z-index: 2;
-  margin-left: 20px;
-  margin-right: 20px;
+  margin-left: 0px;
+  margin-right: 0px;
   min-height: 600px;
 }
 
@@ -169,25 +185,18 @@ const activeTab = ref(0)
     padding: 10px 0;
   }
 
-  .page-header,
-  .reports-tabs,
-  .content-card {
-    margin-left: 8px;
-    margin-right: 8px;
+  .page-header {
+    margin-left: 0px !important;
+    margin-right: 0px !important;
+    width: auto !important;
     border-radius: 8px;
   }
 
-  .page-header {
-    width: auto;
-  }
-}
-
-@media (min-width: 769px) {
-  .page-header,
   .reports-tabs,
-  .content-card {
-    margin-left: 20px;
-    margin-right: 20px;
+  .content-card,
+  .content-teste {
+    margin-left: 8px;
+    margin-right: 8px;
     border-radius: 8px;
   }
 }
