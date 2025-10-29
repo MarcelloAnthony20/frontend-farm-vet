@@ -12,16 +12,6 @@
       <!-- Barra de filtros e ações -->
       <div class="filters-bar mb-4">
         <div class="d-flex align-center gap-3">
-          <!-- Botão Filtros -->
-          <v-btn
-              variant="outlined"
-              class="filter-btn"
-            >
-              <template #prepend>
-                <img src="@/assets/icons/filter.svg" alt="Filtro" class="filter-icon" />
-              </template>
-              Filtros
-            </v-btn>
 
           <v-spacer />
 
