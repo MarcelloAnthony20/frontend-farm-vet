@@ -1,0 +1,68 @@
+# Configuração de labels automáticos baseado em arquivos modificados
+
+'area: components':
+  - changed-files:
+    - any-glob-to-any-file: 'src/components/**/*'
+
+'area: pages':
+  - changed-files:
+    - any-glob-to-any-file: 'src/pages/**/*'
+
+'area: stores':
+  - changed-files:
+    - any-glob-to-any-file: 'src/stores/**/*'
+
+'area: services':
+  - changed-files:
+    - any-glob-to-any-file: 'src/services/**/*'
+
+'area: styles':
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'src/**/*.css'
+      - 'src/**/*.scss'
+      - 'src/**/*.sass'
+
+'area: config':
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'vite.config.*'
+      - 'tsconfig.json'
+      - 'package.json'
+      - '.eslintrc.*'
+      - 'cypress.config.*'
+
+'area: tests':
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'cypress/**/*'
+      - 'src/**/*.spec.*'
+      - 'src/**/*.test.*'
+
+'area: ci':
+  - changed-files:
+    - any-glob-to-any-file:
+      - '.github/**/*'
+      - '.husky/**/*'
+
+'area: docs':
+  - changed-files:
+    - any-glob-to-any-file:
+      - '*.md'
+      - 'docs/**/*'
+
+'size: small':
+  - changed-files:
+    - 1-10
+
+'size: medium':
+  - changed-files:
+    - 11-50
+
+'size: large':
+  - changed-files:
+    - 51-200
+
+'size: x-large':
+  - changed-files:
+    - 201+
