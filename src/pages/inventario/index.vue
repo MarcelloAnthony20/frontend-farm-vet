@@ -221,7 +221,7 @@
 </template>
 
 <script>
-import ItemStepper from '@/components/forms/ItemStepper.vue';
+import ItemStepper from '@/components/dialogs/ItemStepper.vue';
 import apiItem from '@/services/apiItem';
 
 export default {

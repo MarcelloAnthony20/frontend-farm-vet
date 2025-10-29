@@ -14,6 +14,7 @@
             <v-select
               v-model="type"
               :items="['Entrada', 'Saída', 'Perda', 'Vencimento']"
+
               label="Tipo de Movimentação"
               variant="outlined"
               density="compact"
@@ -95,16 +96,22 @@
                         </v-btn>
                       </template>
                       <v-list density="compact">
-                        <v-list-item
-                          prepend-icon="mdi-eye"
-                          title="Visualizar"
-                          @click="visualizarMov(mov)"
-                        />
-                        <v-list-item
-                          prepend-icon="mdi-close-circle"
-                          title="Excluir"
-                          @click="confirmarExclusao(mov)"
-                        />
+                        
+                        
+                        <v-list-item @click="visualizarMov(mov)" class="menu-item-view">
+                        <template v-slot:prepend>
+                          <v-icon color="info">mdi-eye</v-icon>
+                        </template>
+                        <v-list-item-title>Visualizar</v-list-item-title>
+                      </v-list-item>
+
+<v-list-item @click="confirmarExclusao(mov)" class="menu-item-delete">
+                        <template v-slot:prepend>
+                          <v-icon color="red">mdi-delete</v-icon>
+                        </template>
+                        <v-list-item-title>Excluir</v-list-item-title>
+                      </v-list-item>
+
                       </v-list>
                     </v-menu>
                   </div>
@@ -147,34 +154,49 @@
         </div>
       </div>
 
-      <v-dialog v-model="dialogConfirm" max-width="600">
-        <v-card class="popup-card">
-          <v-card-title class="text-h6">Remover Movimentação</v-card-title>
-          <hr />
-          <v-card-text class="popup-text">
-            Tem certeza que deseja remover a movimentação selecionada?
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer />
-            <v-btn
-              class="cancel-btn"
-              color="white"
-              prepend-icon="mdi-pencil-remove"
-              @click="dialogConfirm = false"
-              >CANCELAR</v-btn
-            >
-
-            <v-btn
-              class="del-btn"
-              color="white"
-              prepend-icon="mdi-delete"
-              :loading="deleting"
-              @click="excluirMovConfirmado"
-              >REMOVER</v-btn
-            >
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
+  <v-dialog v-model="dialogConfirm" max-width="500px" persistent>
+    <v-card class="deactivate-dialog">
+      <v-card-title class="dialog-title">
+        <div class="d-flex align-center justify-space-between">
+          <span>Excluir Movimentação</span>
+          <v-btn icon variant="text" size="small" @click="dialogConfirm = false" :disabled="loading">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
+      </v-card-title>
+      
+      <v-card-text class="dialog-content">
+        <div class="confirmation-message">
+          <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
+          <p class="text-h6 mb-2">Tem certeza que deseja excluir a Movimentação selecionada?</p>
+          <p class="text-body-2 text-grey-darken-1">Esta ação irá remover a movimentação permanentemente.</p>
+        </div>
+      </v-card-text>
+      
+      <v-card-actions class="dialog-actions pa-4">
+        <v-btn
+          variant="outlined"
+          color="grey"
+          @click="dialogConfirm = false"
+          :disabled="loading"
+        >
+          <v-icon left>mdi-close</v-icon>
+          CANCELAR
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          variant="flat"
+          color="warning"
+          @click="excluirMovConfirmado"
+          :loading="deleting"
+          :disabled="loading"
+        >
+          <v-icon left>mdi-delete</v-icon>
+          EXCLUIR
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
       <v-snackbar
         v-model="snackbar.show"
@@ -183,7 +205,8 @@
       >
         {{ snackbar.message }}
       </v-snackbar>
-      <MoviementDetails
+
+      <MovementStepper
         v-model="dialogStepper"
         :movement="selectedMovement"
         :type="type"
@@ -193,11 +216,11 @@
 </template>
 
 <script>
-import MoviementDetails from "@/components/dialogs/MovementDetails.vue";
+import MovementStepper from '@/components/dialogs/MovementStepper.vue';
 import apiMovement from "@/services/apiMovement";
 
 export default {
-  components: { MoviementDetails },
+  components: { MovementStepper },
   data() {
     return {
       loading: false,
@@ -212,8 +235,12 @@ export default {
       itemsPerPage: 10,
       maxPage: 1,
       query: "",
-      type: "",
+  type: "Entrada",
       debounce: null,
+
+  // cache de lotes por movimentação (mov.id -> numero_lote)
+  loteCache: {},
+  loadingLoteIds: {},
 
       selectedMovement: null,
       movementToDelete: null,
@@ -321,7 +348,35 @@ export default {
           "Não informado"
         );
       }
-      return mov.lote_codigo || mov.numero_lote || mov.lote_id || "N/A";
+
+      const cached = this.loteCache[mov.id];
+      if (cached) return cached;
+
+      // kick off background load (no await) and show loading text
+      this.loadLoteForMovement(mov).catch((e) => {
+        console.debug('Erro ao carregar lote para mov', mov.id, e);
+      });
+
+      return 'Carregando...';
+    },
+
+    async loadLoteForMovement(mov) {
+      if (!mov || !mov.id) return;
+      if (this.loteCache[mov.id] || this.loadingLoteIds[mov.id]) return;
+      this.loadingLoteIds[mov.id] = true;
+      try {
+        const res = await apiMovement.getMovementDetailsById(mov.id);
+        const data = res?.data || res;
+        const loteObj = (data && data.lotes && data.lotes[0]) || null;
+        const numero = loteObj?.numero_lote || loteObj?.numero || null;
+  if (numero) this.loteCache = { ...this.loteCache, [mov.id]: numero };
+  else this.loteCache = { ...this.loteCache, [mov.id]: 'N/A' };
+      } catch (err) {
+  console.error('Falha ao carregar lote da movimentação', mov.id, err);
+  this.loteCache = { ...this.loteCache, [mov.id]: 'N/A' };
+      } finally {
+        this.loadingLoteIds[mov.id] = false;
+      }
     },
 
     formatDate(dateString) {
@@ -461,19 +516,6 @@ export default {
   transform: translateY(-2px);
 }
 
-.del-btn {
-  text-transform: none;
-  font-weight: 500;
-  height: 40px;
-  background-color: #f44336;
-  transition: all 0.2s ease;
-}
-.del-btn:hover {
-  background-color: #f44336;
-  box-shadow: 0 6px 20px #a52b22;
-  transform: translateY(-2px);
-}
-
 .cancel-btn {
   text-transform: none;
   font-weight: 500;
@@ -497,6 +539,74 @@ hr {
 .popup-text {
   color: #7f7f7f;
   margin: 5%;
+}
+
+.deactivate-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.dialog-title {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 20px 24px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialog-title .v-btn {
+  color: white;
+}
+
+.dialog-content {
+  padding: 32px 24px !important;
+}
+
+.confirmation-message {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.confirmation-message p {
+  margin: 0;
+}
+
+.dialog-actions {
+  border-top: 1px solid #e0e0e0;
+  background-color: #fafafa;
+}
+
+.dialog-actions .v-btn {
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  padding: 8px 24px;
+}
+
+.dialog-actions .v-btn[color="grey"] {
+  border: 2px solid #9e9e9e;
+  color: #616161;
+}
+
+.dialog-actions .v-btn[color="grey"]:hover {
+  background-color: #f5f5f5;
+  border-color: #757575;
+}
+
+.dialog-actions .v-btn[color="warning"] {
+  background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="warning"]:hover {
+  box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
+  transform: translateY(-2px);
 }
 
 .table-container {
@@ -580,6 +690,14 @@ hr {
 .type-select {
   max-width: 250px;
   min-width: 200px;
+}
+
+.menu-item-view:hover {
+  background-color: #e3f2fd;
+}
+
+.menu-item-delete:hover {
+  background-color: #ffebee;
 }
 
 /* Responsivo */

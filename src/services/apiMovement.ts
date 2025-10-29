@@ -122,6 +122,15 @@ export default {
     }
   },
 
+  async getMovementDetailsById(id: number): Promise<any> {
+    try {
+      const response = await axios.get(`${API_URL}/movimentacao/detalhe/${id}`);
+      return response.data;
+    } catch (err: any) {
+      throw new Error(`Erro ao buscar detalhes da movimentação ${id}: ${err?.message || err}`);
+    }
+  },
+
   async deleteMovement(id: number, type: string): Promise<Response> {
     return deleteMovement(id, type);
   },
