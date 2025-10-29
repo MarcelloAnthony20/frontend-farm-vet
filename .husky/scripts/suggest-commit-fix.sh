@@ -1,7 +1,7 @@
 #!/bin/bash
 # Script de sugestão de correção de commit - FarmVet Backend
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 commit_msg="$1"
 

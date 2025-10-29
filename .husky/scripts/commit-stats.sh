@@ -1,7 +1,7 @@
 #!/bin/bash
 # Script de estatísticas de commits - FarmVet Backend
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 # Contar commits do autor nos últimos 50 commits
 author_email=$(git config user.email)

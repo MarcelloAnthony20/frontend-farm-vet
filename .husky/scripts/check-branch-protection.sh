@@ -2,7 +2,7 @@
 # Script de proteção de branches - FarmVet Backend
 # Impede commits diretos em main/develop
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 current_branch=$(get_current_branch)
 

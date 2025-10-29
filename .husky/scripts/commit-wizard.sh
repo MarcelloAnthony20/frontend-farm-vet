@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wizard interativo para criação de commits - FarmVet Backend
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 echo -e "${BOLD}${CYAN}📝 Assistente de Commit - FarmVet${NC}"
 echo ""

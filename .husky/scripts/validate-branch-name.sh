@@ -2,7 +2,7 @@
 # Script de validação de nome de branch - FarmVet Backend
 # Valida padrão: <tipo>/<descrição>
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 current_branch=$(get_current_branch)
 

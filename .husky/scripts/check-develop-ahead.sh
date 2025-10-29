@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verifica se develop está muito à frente - FarmVet
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 current_branch=$(get_current_branch)
 

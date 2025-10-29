@@ -1,7 +1,7 @@
 #!/bin/bash
 # Script de verificação de tamanho de arquivos - FarmVet Frontend
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 # Verificar arquivos grandes (>10MB)
 large_files=$(git diff --cached --name-only | while read file; do
