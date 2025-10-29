@@ -1,7 +1,7 @@
 #!/bin/bash
 # Valida tamanho do commit - FarmVet
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 # Obter estatísticas do commit
 STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | wc -l)

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Script para mostrar histórico de commits recentes - FarmVet Backend
 
-source "$(dirname "$0")/../_/config.sh"
+source "$(dirname "$0")/../config.sh"
 
 echo -e "${CYAN}📚 Últimos commits do repositório (como exemplo):${NC}"
 echo ""
