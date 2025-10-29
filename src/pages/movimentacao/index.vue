@@ -443,40 +443,37 @@ export default {
 .movimentacao-page {
   min-height: 100vh;
   background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
-  padding: 20px 0;
+  padding-top: 20px;
+  padding-right: 10px;
+  padding-left: 10px;
+  position: flex;
 }
+
 .movimentacao-page::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(
-      circle at 30% 20%,
-      rgba(74, 144, 164, 0.05) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 80%,
-      rgba(91, 163, 184, 0.05) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 20%, rgba(74, 144, 164, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 70% 80%, rgba(91, 163, 184, 0.05) 0%, transparent 50%);
   pointer-events: none;
   z-index: 1;
 }
 .page-header {
-  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
   color: white;
   padding: 24px;
   border-radius: 8px;
   margin-bottom: 24px;
-  margin-left: 40px;
+  margin-left: 40px ;
   margin-right: 25px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   position: absolute;
   z-index: 5;
-  width: 81%;
+  width: 80.5%;
+  
 }
 
 .page-title {
@@ -500,6 +497,7 @@ export default {
   z-index: 2;
   margin-top: 60px;
   margin-left: 20px;
+  
 }
 .filters-bar {
   padding: 100px 20px 20px 20px;
@@ -730,7 +728,6 @@ hr {
     padding: 10px 0;
   }
 
-  .page-header,
   .filters-bar,
   .table-container {
     margin-left: -8px;
@@ -744,7 +741,6 @@ hr {
   }
 
   @media (min-width: 769px) {
-    .page-header,
     .filters-bar,
     .table-container {
       margin-left: 0;

@@ -1,16 +1,18 @@
 <template>
+  <div class="dashboard-page">
   <v-container fluid class="page-root">
     <div class="page-header mb-4">
       <h1 class="page-title">Dashboard</h1>
       <p class="page-subtitle">{{ headerSubtitle }}</p>
     </div>
+    <div class="content-teste">
     <v-tabs v-model="activeTab" align-tabs="center" color="primary" grow class="reports-tabs">
       <v-tab :value="0">Geral</v-tab>
       <v-tab :value="1">Baixo Estoque</v-tab>
       <v-tab :value="2">Próximo ao Vencimento</v-tab>
     </v-tabs>
 
-    <v-tabs-window v-model="activeTab">
+    <v-tabs-window v-model="activeTab" class="content-card">
       <v-tabs-window-item :value="0">
         <v-card flat>
           <Dashboard @redirectTo="changeTab" />
@@ -46,7 +48,9 @@
         </v-card>
       </v-tabs-window-item>
     </v-tabs-window>
+    </div>
   </v-container>
+</div>
 </template>
 
 <script>
@@ -162,26 +166,64 @@ export default {
 </script>
 
 <style>
-.page-header {
-  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
-  color: white;
-  padding: 20px 24px;
-  border-radius: 8px;
-  margin-top: 24px;
-  margin-bottom: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-  position: relative;
-  z-index: 2;
+.dashboard-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
+  padding: 20px 0;
+  position: flex;
 }
 
+.dashboard-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(74, 144, 164, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 70% 80%, rgba(91, 163, 184, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+
+.page-header {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  margin-left: 25px ;
+  margin-right: 0px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  position: absolute;
+  z-index: 5;
+  width: 93%;
+  
+}
+
+.content-teste{
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  position: relative;
+  margin-top: 60px;
+  z-index: 2;
+  margin-left: 5px;
+  padding-top: 70px;
+  padding-left: 0%;
+  padding-right: 0%;
+}
+
+
 .page-title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
   margin: 0 0 6px 0;
 }
 
 .page-subtitle {
-  font-size: 14px;
+  font-size: 16px;
   opacity: 0.95;
   margin: 0;
 }
@@ -261,15 +303,14 @@ export default {
 .reports-tabs {
   background: white;
   border-radius: 8px;
-  box-shadow: none; 
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0);
   margin-bottom: 0;
-  margin-left: 1px; 
-  margin-right: 1px;
+  margin-left: 20px;
+  margin-right: 20px;
   padding-top: 0px;
   position: relative;
   z-index: 2;
 }
-
 :deep(.v-tabs) {
   background: white;
   border-radius: 8px 8px 0 0;
