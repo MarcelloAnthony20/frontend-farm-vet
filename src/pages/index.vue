@@ -4,7 +4,7 @@
       <h1 class="page-title">Dashboard</h1>
       <p class="page-subtitle">{{ headerSubtitle }}</p>
     </div>
-    <v-tabs v-model="activeTab" align-tabs="center" color="primary" grow>
+    <v-tabs v-model="activeTab" align-tabs="center" color="primary" grow class="reports-tabs">
       <v-tab :value="0">Geral</v-tab>
       <v-tab :value="1">Baixo Estoque</v-tab>
       <v-tab :value="2">Próximo ao Vencimento</v-tab>
@@ -256,5 +256,57 @@ export default {
 .section-content {
   padding-left: 20px;
   padding-right: 20px;
+}
+
+/* Copiado de pages/relatorios - aplica o mesmo visual das abas */
+.reports-tabs {
+  background: white;
+  border-radius: 8px;
+  box-shadow: none; /* sombra removida conforme solicitado */
+  margin-bottom: 0;
+  margin-left: 1px; /* margens reduzidas para aumentar largura */
+  margin-right: 1px;
+  padding-top: 0px;
+  position: relative;
+  z-index: 2;
+}
+
+/* estilos internos do Vuetify para casar com o visual */
+:deep(.v-tabs) {
+  background: white;
+  border-radius: 8px 8px 0 0;
+}
+
+:deep(.v-tab) {
+  text-transform: none;
+  font-weight: 500;
+  color: #424242;
+  transition: all 0.2s ease;
+}
+
+:deep(.v-tab--selected) {
+  color: #1887B4;
+  font-weight: 600;
+}
+
+:deep(.v-tabs-window) {
+  background: white;
+}
+
+:deep(.v-tabs-window-item) {
+  padding: 0;
+}
+
+:deep(.v-card) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+@media (max-width: 768px) {
+  .reports-tabs {
+    margin-left: 8px;
+    margin-right: 8px;
+    border-radius: 8px;
+  }
 }
 </style>
