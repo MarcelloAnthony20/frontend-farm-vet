@@ -6,6 +6,10 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint . --fix --ignore-path .gitignore",
+    "test": "cypress run",
+    "test:open": "cypress open",
+    "test:ci": "cypress run --browser chrome --headless",
+    "type-check": "vue-tsc --noEmit",
     "prepare": "husky",
     "commit": "cz",
     "commit:wizard": ".husky/scripts/commit-wizard.sh"
