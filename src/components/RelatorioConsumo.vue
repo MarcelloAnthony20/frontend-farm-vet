@@ -33,21 +33,25 @@
             v-model="filtros.categoria"
             :items="categorias"
             label="Categoria"
+            placeholder="Todas as categorias"
             variant="outlined"
             density="compact"
             class="filter-select"
             style="max-width: 200px;"
+            clearable
           />
 
           <v-select
             v-model="filtros.unidade"
             :items="units"
             label="Unidade"
+            placeholder="Todas as unidades"
             variant="outlined"
             density="compact"
             class="filter-select"
             style="max-width: 150px;"
             :menu-props="{ maxHeight: '300px' }"
+            clearable
           />
 
           <v-spacer />
@@ -100,6 +104,36 @@
           </v-btn>
         </div>
       </div>
+    </div>
+
+    <!-- Card de Resumo de Consumo -->
+    <div v-if="maiorConsumo || menorConsumo" class="summary-cards mb-4">
+      <v-row>
+        <v-col cols="12" md="6" v-if="maiorConsumo">
+          <div class="stat-card maior-consumo">
+            <div class="stat-icon-container">
+              <v-icon size="56" color="#2e7d32">mdi-trending-up</v-icon>
+            </div>
+            <div class="stat-content">
+              <h4 class="stat-title">Maior Consumo</h4>
+              <p class="stat-item-name">{{ maiorConsumo.nome }}</p>
+              <p class="stat-quantity">{{ maiorConsumo.quantidade.toLocaleString('pt-BR') }} unidades</p>
+            </div>
+          </div>
+        </v-col>
+        <v-col cols="12" md="6" v-if="menorConsumo">
+          <div class="stat-card menor-consumo">
+            <div class="stat-icon-container">
+              <v-icon size="56" color="#d32f2f">mdi-trending-down</v-icon>
+            </div>
+            <div class="stat-content">
+              <h4 class="stat-title">Menor Consumo</h4>
+              <p class="stat-item-name">{{ menorConsumo.nome }}</p>
+              <p class="stat-quantity">{{ menorConsumo.quantidade.toLocaleString('pt-BR') }} unidades</p>
+            </div>
+          </div>
+        </v-col>
+      </v-row>
     </div>
 
     <!-- Conteúdo Principal -->
@@ -203,6 +237,8 @@ const currentPage = ref(1)
 const itemsPerPage = ref(10)
 const totalItems = ref(0)
 const totalPages = ref(0)
+const maiorConsumo = ref<{ nome: string; quantidade: number } | null>(null)
+const menorConsumo = ref<{ nome: string; quantidade: number } | null>(null)
 
 const filtros = ref({
   data_inicio: '',
@@ -310,19 +346,27 @@ async function buscar() {
       ...(unidade && { unidade })
     })
 
-    estatisticas.value = resp.success && resp.data
-      ? resp.data.itens.map(item => ({
-          item_nome: item.nome,
-          quantidade_consumida: item.quantidade_consumida,
-          quantidade_estoque: item.estoque_atual,
-          tempo_utilizacao: formatarTempo(item.tempo_estimado_uso_dias),
-          ...(mostrarCompleto.value && {
-            catmat: item.codigo_catmat,
-            descricao: item.descricao_completa,
-            unidade: item.unidade
-          })
-        }))
-      : []
+    if (resp.success && resp.data) {
+      estatisticas.value = resp.data.itens.map(item => ({
+        item_nome: item.nome,
+        quantidade_consumida: item.quantidade_consumida,
+        quantidade_estoque: item.estoque_atual,
+        tempo_utilizacao: formatarTempo(item.tempo_estimado_uso_dias),
+        ...(mostrarCompleto.value && {
+          catmat: item.codigo_catmat,
+          descricao: item.descricao_completa,
+          unidade: item.unidade
+        })
+      }))
+
+      // Capturar maior e menor consumo
+      maiorConsumo.value = resp.data.maior_consumo
+      menorConsumo.value = resp.data.menor_consumo
+    } else {
+      estatisticas.value = []
+      maiorConsumo.value = null
+      menorConsumo.value = null
+    }
 
     // Atualizar paginação
     totalItems.value = estatisticasOrdenadas.value.length
@@ -343,20 +387,22 @@ async function buscar() {
 
 // Limpa filtros e dados
 function limparFiltros() {
-  filtros.value = { 
-    data_inicio: '', 
-    data_fim: '', 
-    categoria: '', 
-    unidade: '' 
+  filtros.value = {
+    data_inicio: '',
+    data_fim: '',
+    categoria: '',
+    unidade: ''
   }
   estatisticas.value = []
   pageItems.value = []
   totalItems.value = 0
   totalPages.value = 0
   currentPage.value = 1
-  erros.value = { 
-    data_inicio: false, 
-    data_fim: false 
+  maiorConsumo.value = null
+  menorConsumo.value = null
+  erros.value = {
+    data_inicio: false,
+    data_fim: false
   }
   errorMessage.value = false
 }
@@ -578,5 +624,76 @@ onMounted(buscar)
 
 .gap-3 {
   gap: 12px;
+}
+
+/* Cards de Estatísticas */
+.summary-cards {
+  padding: 0 20px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.maior-consumo {
+  border-left: 4px solid #2e7d32;
+}
+
+.menor-consumo {
+  border-left: 4px solid #d32f2f;
+}
+
+.stat-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20px;
+  flex-shrink: 0;
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #757575;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-item-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #212121;
+  margin: 0 0 4px 0;
+}
+
+.stat-quantity {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1887B4;
+  margin: 0;
+}
+
+.maior-consumo .stat-quantity {
+  color: #2e7d32;
+}
+
+.menor-consumo .stat-quantity {
+  color: #d32f2f;
 }
 </style>

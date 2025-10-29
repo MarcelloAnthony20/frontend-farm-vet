@@ -9,98 +9,142 @@
 
       <!-- Conteúdo Principal -->
       <div class="content-card">
-        <!-- Barra de filtros e ações -->
+        <!-- Cards de Métricas -->
+        <v-row class="metrics-row mb-4">
+          <v-col cols="12" md="3">
+            <div class="metric-card total-items">
+              <div class="metric-icon-container">
+                <v-icon size="48" color="#1887B4">mdi-package-variant</v-icon>
+              </div>
+              <div class="metric-content">
+                <div class="metric-value">{{ resumo.itens.length }}</div>
+                <div class="metric-label">Itens Totais</div>
+              </div>
+            </div>
+          </v-col>
+
+          <v-col cols="12" md="6">
+            <div class="metric-card categories">
+              <div class="metric-content-full">
+                <div class="metric-label-header">Distribuição por Categoria</div>
+                <v-row class="mt-2">
+                  <v-col cols="4" class="category-stat">
+                    <div class="category-badge material">
+                      <v-icon size="20" color="white">mdi-cube-outline</v-icon>
+                      <span class="badge-number">{{ resumo.soma_por_tipo.material }}</span>
+                    </div>
+                    <div class="category-name">Material</div>
+                  </v-col>
+                  <v-col cols="4" class="category-stat">
+                    <div class="category-badge farmacologico">
+                      <v-icon size="20" color="white">mdi-flask</v-icon>
+                      <span class="badge-number">{{ resumo.soma_por_tipo.farmacologico }}</span>
+                    </div>
+                    <div class="category-name">Farmacológico</div>
+                  </v-col>
+                  <v-col cols="4" class="category-stat">
+                    <div class="category-badge medicamento">
+                      <v-icon size="20" color="white">mdi-needle</v-icon>
+                      <span class="badge-number">{{ resumo.soma_por_tipo.medicamento_vet }}</span>
+                    </div>
+                    <div class="category-name">Med. Veterinário</div>
+                  </v-col>
+                </v-row>
+              </div>
+            </div>
+          </v-col>
+
+          <v-col cols="12" md="3">
+            <div class="metric-card total-value">
+              <div class="metric-icon-container">
+                <v-icon size="48" color="#2e7d32">mdi-currency-usd</v-icon>
+              </div>
+              <div class="metric-content">
+                <div class="metric-value-money">{{ formatarValorCompacto(resumo.valor_total_estoque) }}</div>
+                <div class="metric-label">Valor Total</div>
+              </div>
+            </div>
+          </v-col>
+        </v-row>
+
+        <!-- Barra de Filtros e Ações -->
         <div class="filters-bar mb-4">
-          <div class="filters-section">
-            <div class="d-flex align-center gap-3 mb-3">
+          <!-- Linha 1: Filtros e Ações -->
+          <v-row class="mb-3">
+            <v-col cols="12" md="3">
               <v-select
                 v-model="filtros.categoria"
-                :items="categorias"
-                label="Categoria"
+                :items="opcoesCategoria"
+                item-title="text"
+                item-value="value"
+                label="Filtrar por Categoria"
                 variant="outlined"
                 density="compact"
-                class="filter-select"
-                style="max-width: 200px;"
+                hide-details
+                prepend-inner-icon="mdi-filter-variant"
               />
+            </v-col>
 
+            <v-col cols="12" md="3">
               <v-select
                 v-model="filtros.unidade"
-                :items="units"
-                label="Unidade"
+                :items="opcoesUnidade"
+                item-title="text"
+                item-value="value"
+                label="Filtrar por Unidade"
                 variant="outlined"
                 density="compact"
-                class="filter-select"
-                style="max-width: 200px;"
+                hide-details
+                prepend-inner-icon="mdi-filter-variant"
               />
+            </v-col>
 
-              <v-spacer />
-
-              <!-- Botões de exportação -->
+            <v-col cols="12" md="6" class="d-flex align-center gap-2">
               <v-btn
-                variant="outlined"
-                class="export-btn pdf-btn"
-                @click="exportarPDF"
-                prepend-icon="mdi-file-pdf-box"
+                color="primary"
+                @click="buscar"
+                prepend-icon="mdi-magnify"
               >
-                Exportar PDF
+                Buscar
               </v-btn>
-              <v-btn
-                variant="outlined" 
-                class="export-btn excel-btn"
-                @click="exportarPlanilha"
-                prepend-icon="mdi-file-excel"
-              >
-                Exportar Excel
-              </v-btn>
-
-              <!-- Botões de ação -->
               <v-btn
                 variant="outlined"
                 color="grey"
                 @click="limparFiltros"
-                class="action-btn"
+                prepend-icon="mdi-filter-remove"
               >
-                Limpar
+                Limpar Filtros
+              </v-btn>
+            </v-col>
+          </v-row>
+
+          <!-- Linha 2: Botões de Exportação -->
+          <v-row>
+            <v-col cols="12" class="d-flex gap-2 align-center">
+              <span class="export-label">
+                <v-icon size="20">mdi-download</v-icon>
+                Exportar:
+              </span>
+              <v-btn
+                variant="outlined"
+                class="pdf-btn"
+                @click="exportarPDF"
+                prepend-icon="mdi-file-pdf-box"
+                size="small"
+              >
+                PDF
               </v-btn>
               <v-btn
-                color="primary"
-                @click="buscar"
-                class="action-btn search-btn"
+                variant="outlined"
+                class="excel-btn"
+                @click="exportarPlanilha"
+                prepend-icon="mdi-file-excel"
+                size="small"
               >
-                Buscar
+                Excel
               </v-btn>
-            </div>
-          </div>
-        </div>
-
-        <!-- Resumo Estilo Moderno -->
-        <div class="summary-card mb-4">
-          <div class="d-flex align-center justify-space-between">
-            <div class="summary-item">
-              <div class="summary-number">{{ resumo.itens.length }}</div>
-              <div class="summary-label">Itens Totais</div>
-            </div>
-            <div class="summary-divider"></div>
-            <div class="summary-categories">
-              <div class="category-item">
-                <span class="category-label">Material:</span>
-                <span class="category-value">{{ resumo.soma_por_tipo.material }}</span>
-              </div>
-              <div class="category-item">
-                <span class="category-label">Farmacológico:</span>
-                <span class="category-value">{{ resumo.soma_por_tipo.farmacologico }}</span>
-              </div>
-              <div class="category-item">
-                <span class="category-label">Medicamento Veterinário:</span>
-                <span class="category-value">{{ resumo.soma_por_tipo.medicamento_vet }}</span>
-              </div>
-            </div>
-            <div class="summary-divider"></div>
-            <div class="summary-item">
-              <div class="summary-number text-success">R$ {{ resumo.valor_total_estoque.toFixed(2) }}</div>
-              <div class="summary-label">Valor Total</div>
-            </div>
-          </div>
+            </v-col>
+          </v-row>
         </div>
 
         <!-- Conteúdo Principal -->
@@ -202,12 +246,17 @@ const itemsPerPage = ref(10)
 const totalItems = ref(0)
 const totalPages = ref(0)
 
-const filtros = ref({ 
-  categoria: '', 
-  unidade: '' 
+const filtros = ref({
+  categoria: '',
+  unidade: ''
 })
 
-const categorias = ['Material', 'Farmacológico', 'Medicamento Veterinário']
+const opcoesCategoria = [
+  { text: 'Todas as Categorias', value: '' },
+  { text: 'Material', value: 'Material' },
+  { text: 'Farmacológico', value: 'Farmacológico' },
+  { text: 'Medicamento Veterinário', value: 'Medicamento Veterinário' }
+]
 
 const units = [
   'AM 1.00 ML','AM 10.00 ML','AM 2.00 ML','AM 2.50 ML','AM 20.00 ML','AM 3.00 ML','AM 4.00 ML','AM 5.00 ML',
@@ -218,6 +267,11 @@ const units = [
   'M','PAR','PCT 100.00 UN','PCT 50.00 UN','PCT 500.00 UN','POTE 350.00 G','POTE 700.00 G','RO 1.00 UN',
   'RO 1.80 M','RO 10.00 M','RO 100.00 M','RO 15.00 M','RO 25.00 M','RO 4.50 M','RO 91.00 M','SAC 8.00 G',
   'SER 30.00 G','TAB','UN'
+]
+
+const opcoesUnidade = [
+  { text: 'Todas as Unidades', value: '' },
+  ...units.map(unit => ({ text: unit, value: unit }))
 ]
 
 async function carregarRelatorio() {
@@ -233,14 +287,22 @@ async function carregarRelatorio() {
       default: tipo_item = undefined
     }
 
-    const { success, data, message } = await apiRelatorio.getPosicaoEstoque(
+    const { success, data } = await apiRelatorio.getPosicaoEstoque(
       tipo_item,
       filtros.value.unidade || undefined
     )
 
     if (success && data) {
-      resumo.value = data
-      
+      // Calcular valor_total_estoque se não vier da API
+      const valorTotalEstoque = data.valor_total_estoque ||
+        data.itens.reduce((sum, item) => sum + (item.valor_total || 0), 0)
+
+      resumo.value = {
+        itens: data.itens,
+        valor_total_estoque: valorTotalEstoque,
+        soma_por_tipo: data.soma_por_tipo
+      }
+
       // Atualizar paginação
       totalItems.value = resumo.value.itens.length
       totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value)
@@ -257,7 +319,6 @@ async function carregarRelatorio() {
       totalPages.value = 0
     } else {
       errorMessage.value = true
-      console.warn('Falha ao carregar relatório:', message)
     }
   } catch (error) {
     console.error('Erro ao carregar posição de estoque:', error)
@@ -287,6 +348,22 @@ function updatePagination() {
   totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value)
   currentPage.value = 1
   updatePageItems()
+}
+
+function formatarValorCompacto(valor: number): string {
+  if (valor >= 1000000000) {
+    // Bilhões
+    return `R$ ${(valor / 1000000000).toFixed(2)} Bi`
+  } else if (valor >= 1000000) {
+    // Milhões
+    return `R$ ${(valor / 1000000).toFixed(2)} Mi`
+  } else if (valor >= 1000) {
+    // Milhares
+    return `R$ ${(valor / 1000).toFixed(2)} Mil`
+  } else {
+    // Menor que mil
+    return `R$ ${valor.toFixed(2)}`
+  }
 }
 
 function exportarPDF() {
@@ -420,125 +497,184 @@ onMounted(() => {
   z-index: 2;
   margin-top: 60px;
   margin-left: 20px;
+  padding: 24px;
+  padding-top: 110px;
 }
 
 .filters-bar {
-  background: white;
-  padding-top: 100px;
-  margin-bottom: 0px;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
   position: relative;
   z-index: 2;
-  border-radius: 8px;
-  margin: 30px;
+  box-shadow: none;
 }
 
-.filters-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.filter-select {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.export-btn {
-  text-transform: none;
+.export-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  border: 1px solid #e0e0e0;
+  color: #757575;
 }
 
 .pdf-btn {
-  color: #d32f2f;
-  border-color: #d32f2f;
+  color: #d32f2f !important;
+  border-color: #d32f2f !important;
 }
 
 .pdf-btn:hover {
-  background-color: #d32f2f;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  background-color: #d32f2f !important;
+  color: white !important;
 }
 
 .excel-btn {
-  color: #2e7d32;
-  border-color: #2e7d32;
+  color: #2e7d32 !important;
+  border-color: #2e7d32 !important;
 }
 
 .excel-btn:hover {
-  background-color: #2e7d32;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+  background-color: #2e7d32 !important;
+  color: white !important;
 }
 
-.action-btn {
-  text-transform: none;
-  font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  min-width: 100px;
+/* Cards de Métricas */
+.metrics-container {
+  margin-top: 120px;
+  margin-bottom: 24px;
 }
 
-.search-btn {
-  background-color: #1887B4;
-  box-shadow: 0 3px 12px rgba(24, 135, 180, 0.3);
+.metrics-row {
+  padding: 0;
+  margin-bottom: 24px;
 }
 
-.summary-card {
-  background: linear-gradient(135deg, #26A69A 0%, #00897B 100%);
-  color: white;
-  padding: 24px;
+.metric-card {
+  background: white;
   border-radius: 12px;
-  margin: 20px 30px;
-  box-shadow: 0 8px 24px rgba(38, 166, 154, 0.3);
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  border-left: 4px solid transparent;
 }
 
-.summary-item {
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.metric-card.total-items {
+  border-left-color: #1887B4;
+}
+
+.metric-card.categories {
+  border-left-color: #26A69A;
+}
+
+.metric-card.total-value {
+  border-left-color: #2e7d32;
+}
+
+.metric-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.metric-content {
+  flex: 1;
+}
+
+.metric-content-full {
+  width: 100%;
+}
+
+.metric-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1887B4;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.metric-value-money {
+  font-size: 28px;
+  font-weight: 700;
+  color: #2e7d32;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.metric-label {
+  font-size: 14px;
+  color: #757575;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-label-header {
+  font-size: 13px;
+  color: #757575;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.category-stat {
   text-align: center;
 }
 
-.summary-number {
-  font-size: 32px;
+.category-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  color: white;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.category-badge:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.category-badge .badge-number {
+  font-size: 20px;
   font-weight: 700;
   line-height: 1;
 }
 
-.summary-label {
-  font-size: 14px;
-  opacity: 0.9;
-  margin-top: 4px;
+.category-badge.material {
+  background: linear-gradient(135deg, #5ba3b8 0%, #4a90a4 100%);
 }
 
-.summary-divider {
-  width: 1px;
-  height: 60px;
-  background-color: rgba(255, 255, 255, 0.3);
+.category-badge.farmacologico {
+  background: linear-gradient(135deg, #26A69A 0%, #00897B 100%);
 }
 
-.summary-categories {
-  flex: 1;
-  padding: 0 24px;
+.category-badge.medicamento {
+  background: linear-gradient(135deg, #42A5F5 0%, #1E88E5 100%);
 }
 
-.category-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 4px 0;
-}
-
-.category-label {
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.category-value {
-  font-size: 16px;
-  font-weight: 600;
+.category-name {
+  font-size: 12px;
+  color: #616161;
+  font-weight: 500;
 }
 
 .table-container {
@@ -547,8 +683,8 @@ onMounted(() => {
   position: relative;
   z-index: 2;
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
-  margin: 20px 30px;
+  box-shadow: none;
+  margin: 0;
 }
 
 .estoque-table {
@@ -589,11 +725,11 @@ onMounted(() => {
 }
 
 .gap-2 {
-  gap: 8px;
+  gap: 8px !important;
 }
 
 .gap-3 {
-  gap: 12px;
+  gap: 12px !important;
 }
 
 /* Garantir que o container do Vuetify não interfira no fundo */
@@ -612,37 +748,65 @@ onMounted(() => {
 
 /* Ajustes para mobile responsivo */
 @media (max-width: 768px) {
-  .filters-section .d-flex {
-    flex-direction: column !important;
-    gap: 12px !important;
-  }
-
-  .export-btn,
-  .action-btn {
-    width: 100% !important;
-  }
-
   .estoque-page {
     padding: 10px 0;
   }
 
-  .page-header,
-  .filters-bar,
-  .table-container,
-  .summary-card {
-    margin-left: 8px;
-    margin-right: 8px;
-    border-radius: 8px;
+  .page-header {
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+    width: auto !important;
   }
 
-  .summary-card .d-flex {
-    flex-direction: column !important;
-    gap: 16px !important;
+  .metrics-container {
+    margin-top: 100px;
   }
 
-  .summary-divider {
-    width: 100%;
-    height: 1px;
+  .metrics-row {
+    padding: 0 8px;
+  }
+
+  .filters-bar {
+    padding: 16px !important;
+  }
+
+  .metric-card {
+    margin-bottom: 12px;
+  }
+
+  .metric-icon-container {
+    margin-right: 12px;
+  }
+
+  .metric-icon-container .v-icon {
+    font-size: 36px !important;
+  }
+
+  .metric-value {
+    font-size: 28px;
+  }
+
+  .metric-value-money {
+    font-size: 20px;
+  }
+
+  .category-badge {
+    width: 60px;
+    height: 60px;
+    gap: 2px;
+  }
+
+  .category-badge .v-icon {
+    font-size: 18px !important;
+  }
+
+  .category-badge .badge-number {
+    font-size: 16px;
+  }
+
+  .content-card {
+    margin-left: 8px !important;
+    margin-right: 8px !important;
   }
 }
 </style>
