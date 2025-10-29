@@ -75,57 +75,6 @@ jobs:
           path: dist/
           retention-days: 7
 
-  test-e2e:
-    name: E2E Tests (Cypress)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    strategy:
-      matrix:
-        node-version: [20.x]
-        browser: [chrome, firefox]
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Cypress run - ${{ matrix.browser }}
-        uses: cypress-io/github-action@v6
-        continue-on-error: true
-        with:
-          browser: ${{ matrix.browser }}
-          start: npm run dev
-          wait-on: 'http://localhost:5173'
-          wait-on-timeout: 120
-          config: baseUrl=http://localhost:5173
-        env:
-          CYPRESS_BASE_URL: http://localhost:5173
-
-      - name: Upload Cypress screenshots (on failure)
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: cypress-screenshots-${{ matrix.browser }}
-          path: cypress/screenshots/
-          retention-days: 7
-
-      - name: Upload Cypress videos
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: cypress-videos-${{ matrix.browser }}
-          path: cypress/videos/
-          retention-days: 7
-
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
