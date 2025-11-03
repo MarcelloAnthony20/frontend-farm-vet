@@ -147,13 +147,19 @@
       </v-table>
 
       <!-- Mensagens de erro ou vazio -->
-      <div v-else class="text-center pa-8">
-        <p v-if="errorMessage" class="text-body-1">
-          Um erro ocorreu no sistema, tente novamente mais tarde
-        </p>
-        <p v-else class="text-body-1">
-          Nenhum dado encontrado para os filtros aplicados
-        </p>
+      <div v-else class="empty-state text-center pa-8">
+        <div v-if="errorMessage">
+          <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+          <p class="text-h6 mb-2">Erro ao carregar relatório</p>
+          <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+        </div>
+        <div v-else>
+          <v-icon size="64" color="primary" class="mb-4">mdi-file-document-outline</v-icon>
+          <p class="text-h6 mb-2">Nenhum dado encontrado</p>
+          <p class="text-body-2 text-grey-darken-1">
+            Não há entradas de estoque para os filtros aplicados. Ajuste os filtros e tente novamente.
+          </p>
+        </div>
       </div>
 
       <!-- Footer com paginação -->
@@ -525,5 +531,28 @@ watch(() => filtros.value.data_fim, (newVal) => {
 
 .gap-3 {
   gap: 12px;
+}
+
+/* Estado vazio */
+.empty-state {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  margin: 20px 0;
+  padding: 48px 24px !important;
+}
+
+.empty-state .v-icon {
+  opacity: 0.6;
+}
+
+.empty-state .text-h6 {
+  color: #424242;
+  font-weight: 600;
+}
+
+.empty-state .text-body-2 {
+  max-width: 400px;
+  margin: 0 auto;
 }
 </style>

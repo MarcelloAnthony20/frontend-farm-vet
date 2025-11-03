@@ -11,6 +11,7 @@
     "commit:wizard": ".husky/scripts/commit-wizard.sh"
   },
   "dependencies": {
+    "@fnando/cnpj": "^2.0.0",
     "@jamescoyle/vue-icon": "^0.1.2",
     "@mdi/font": "7.4.47",
     "axios": "^1.7.7",
@@ -24,6 +25,8 @@
   },
   "devDependencies": {
     "@babel/types": "^7.24.7",
+    "@commitlint/cli": "^19.0.3",
+    "@commitlint/config-conventional": "^19.0.3",
     "@mdi/js": "^7.4.47",
     "@types/cypress": "^1.1.5",
     "@types/jest": "^29.5.14",
@@ -31,7 +34,9 @@
     "@types/node": "^20.17.32",
     "@vitejs/plugin-vue": "^5.0.5",
     "@vue/eslint-config-typescript": "^13.0.0",
+    "commitizen": "^4.3.0",
     "cypress": "^13.17.0",
+    "cz-conventional-changelog": "^3.3.0",
     "eslint": "^8.57.0",
     "eslint-config-standard": "^17.1.0",
     "eslint-plugin-import": "^2.29.1",
@@ -40,10 +45,6 @@
     "eslint-plugin-promise": "^6.4.0",
     "eslint-plugin-vue": "^9.27.0",
     "husky": "^9.0.11",
-    "@commitlint/cli": "^19.0.3",
-    "@commitlint/config-conventional": "^19.0.3",
-    "commitizen": "^4.3.0",
-    "cz-conventional-changelog": "^3.3.0",
     "lint-staged": "^15.2.0",
     "sass": "1.77.6",
     "typescript": "^5.2.2",
