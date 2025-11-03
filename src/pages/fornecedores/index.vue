@@ -104,13 +104,22 @@
     
 
           <!-- Mensagens de erro ou vazio -->
-          <div v-else class="text-center pa-8">
-            <p v-if="errorMessage" class="text-body-1">
-              Um erro ocorreu no sistema, tente novamente mais tarde
-            </p>
-            <p v-else class="text-body-1">
-              Não há fornecedores cadastrados
-            </p>
+          <div v-else class="empty-state text-center pa-8">
+            <div v-if="errorMessage">
+              <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+              <p class="text-h6 mb-2">Erro ao carregar fornecedores</p>
+              <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+            </div>
+            <div v-else>
+              <v-icon size="64" color="primary" class="mb-4">mdi-folder-open-outline</v-icon>
+              <p class="text-h6 mb-2">Nenhum fornecedor encontrado</p>
+              <p class="text-body-2 text-grey-darken-1 mb-4">
+                {{ query ? 'Não há fornecedores que correspondam à sua busca.' : 'Ainda não há fornecedores cadastrados no sistema.' }}
+              </p>
+              <v-btn v-if="!query" color="success" prepend-icon="mdi-plus" @click="openForm()">
+                Cadastrar primeiro fornecedor
+              </v-btn>
+            </div>
           </div>
 
           <!-- Footer com paginação -->
@@ -767,12 +776,27 @@ export default {
 
 /* Estilos já definidos acima para .action-btn */
 
-/* Animação suave para elementos carregando */
-.text-center.pa-8 {
+/* Estado vazio */
+.empty-state {
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   margin: 20px 0;
+  padding: 48px 24px !important;
+}
+
+.empty-state .v-icon {
+  opacity: 0.6;
+}
+
+.empty-state .text-h6 {
+  color: #424242;
+  font-weight: 600;
+}
+
+.empty-state .text-body-2 {
+  max-width: 400px;
+  margin: 0 auto;
 }
 
 /* Estilo da paginação com efeito de sobreposição */
