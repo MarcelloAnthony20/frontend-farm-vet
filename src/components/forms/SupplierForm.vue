@@ -134,41 +134,29 @@ export default {
     },
     // Limpa erros do servidor quando o usuário modifica os campos
     'newSupplier.cnpj'() {
-      if (this.serverErrors.cnpj) {
-        this.$emit('clearServerError', 'cnpj')
-        // Revalida o campo após limpar o erro
-        this.$nextTick(() => {
-          this.$refs.form?.validate()
-        })
-      }
+      this.clearFieldError('cnpj')
     },
     'newSupplier.name'() {
-      if (this.serverErrors.nome) {
-        this.$emit('clearServerError', 'nome')
-        this.$nextTick(() => {
-          this.$refs.form?.validate()
-        })
-      }
+      this.clearFieldError('nome')
     },
     'newSupplier.email'() {
-      if (this.serverErrors.email) {
-        this.$emit('clearServerError', 'email')
-        this.$nextTick(() => {
-          this.$refs.form?.validate()
-        })
-      }
+      this.clearFieldError('email')
     },
     'newSupplier.phone'() {
-      if (this.serverErrors.telefone) {
-        this.$emit('clearServerError', 'telefone')
-        this.$nextTick(() => {
-          this.$refs.form?.validate()
-        })
-      }
+      this.clearFieldError('telefone')
     }
   },
 
   methods: {
+    clearFieldError(fieldName) {
+      if (this.serverErrors[fieldName]) {
+        this.$emit('clearServerError', fieldName)
+        this.$nextTick(() => {
+          this.$refs.form?.validate()
+        })
+      }
+    },
+
     getServerError(field) {
       if (!this.serverErrors || !this.serverErrors[field]) return null
       const error = this.serverErrors[field]
