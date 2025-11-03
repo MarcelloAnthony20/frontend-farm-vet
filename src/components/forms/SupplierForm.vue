@@ -61,6 +61,8 @@
 
 <script>
 /* eslint-disable vue/no-mutating-props */
+import { format as formatCNPJ, isValid as isValidCNPJ } from '@fnando/cnpj';
+
 export default {
   props: {
     loading: Boolean,
@@ -105,7 +107,7 @@ export default {
         v => !v || v.length <= 255 || 'Máximo de 255 caracteres'
       ],
       cnpjRule: [
-        v => this.isValidCNPJ(v) || 'CNPJ inválido',
+        v => isValidCNPJ(v) || 'CNPJ inválido',
         () => !this.getServerError('cnpj') || this.getServerError('cnpj')
       ],
       phoneRule: [
@@ -129,6 +131,40 @@ export default {
         })
       },
       deep: true
+    },
+    // Limpa erros do servidor quando o usuário modifica os campos
+    'newSupplier.cnpj'() {
+      if (this.serverErrors.cnpj) {
+        this.$emit('clearServerError', 'cnpj')
+        // Revalida o campo após limpar o erro
+        this.$nextTick(() => {
+          this.$refs.form?.validate()
+        })
+      }
+    },
+    'newSupplier.name'() {
+      if (this.serverErrors.nome) {
+        this.$emit('clearServerError', 'nome')
+        this.$nextTick(() => {
+          this.$refs.form?.validate()
+        })
+      }
+    },
+    'newSupplier.email'() {
+      if (this.serverErrors.email) {
+        this.$emit('clearServerError', 'email')
+        this.$nextTick(() => {
+          this.$refs.form?.validate()
+        })
+      }
+    },
+    'newSupplier.phone'() {
+      if (this.serverErrors.telefone) {
+        this.$emit('clearServerError', 'telefone')
+        this.$nextTick(() => {
+          this.$refs.form?.validate()
+        })
+      }
     }
   },
 
@@ -145,12 +181,8 @@ export default {
 
     formatCNPJ() {
       if (!this.newSupplier.cnpj) return;
-      const digitsOnly = this.newSupplier.cnpj.replace(/\D/g, '');
-      const formatted = digitsOnly
-        .replace(/(\d{2})(\d)/, '$1.$2')
-        .replace(/(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-        .replace(/\.(\d{3})(\d)/, '.$1/$2')
-        .replace(/(\d{4})(\d)/, '$1-$2');
+      // Usa a função de formatação da biblioteca
+      const formatted = formatCNPJ(this.newSupplier.cnpj);
       this.newSupplier.cnpj = formatted;
     },
 
@@ -164,28 +196,6 @@ export default {
         formatted = digitsOnly.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
       }
       this.newSupplier.phone = formatted;
-    },
-
-    isValidCNPJ(cnpj) {
-      if (!cnpj) return false;
-      const digits = cnpj.replace(/\D/g, '');
-      if (digits.length !== 14) return false;
-      if (/^(\d)\1{13}$/.test(digits)) return false;
-
-      const calculateCheckDigit = (sequence) => {
-        let sum = 0;
-        let position = sequence.length - 7;
-        for (let i = sequence.length; i >= 1; i--) {
-          sum += Number(sequence.charAt(sequence.length - i)) * position--;
-          position < 2 && (position = 9);
-        }
-        return sum % 11 < 2 ? 0 : 11 - (sum % 11);
-      };
-
-      const digit1 = calculateCheckDigit(digits);
-      const digit2 = calculateCheckDigit(digits);
-      const check = digits.substring(digits.length - 2);
-      return check === digit1.toString() + digit2.toString();
     },
 
     isValidPhone(phone) {
@@ -203,21 +213,16 @@ export default {
       if (valid) {
         const baseData = {
           cnpj: this.newSupplier.cnpj.replace(/\D/g, ''),
-          email: this.newSupplier.email || '',
-          nome: this.newSupplier.name,
-          telefone: this.newSupplier.phone.replace(/\D/g, '') || ''
+          nome: this.newSupplier.name
         };
+        if (this.newSupplier.email && this.newSupplier.email.trim()) {
+          baseData.email = this.newSupplier.email.trim();
+        }
+        if (this.newSupplier.phone && this.newSupplier.phone.replace(/\D/g, '')) {
+          baseData.telefone = this.newSupplier.phone.replace(/\D/g, '');
+        }
 
-        const payload = Object.entries(baseData).reduce((acc, [key, value]) => {
-          if (key === 'cnpj' || key === 'nome') {
-            if (value) acc[key] = value;
-          } else {
-            acc[key] = value;
-          }
-          return acc;
-        }, {});
-
-        this.$emit('submitForm', payload);
+        this.$emit('submitForm', baseData);
         // NÃO fecha o dialog aqui - deixa o componente pai decidir
       }
     }

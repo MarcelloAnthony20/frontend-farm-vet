@@ -154,6 +154,7 @@
     :isEdit="!!editingId"
     :serverErrors="serverErrors"
     @submitForm="onSubmitForm"
+    @clearServerError="clearServerError"
   />
 
   <!-- Modal de Confirmação de Desativação -->
@@ -244,6 +245,8 @@ export default {
       this.editingId = null
       this.currentSupplier = { name: '', phone: '', cnpj: '', email: '' }
       this.serverErrors = {}
+      this.snackMessage = ''
+      this.snackbarError = false
       this.dialog = true
     },
 
@@ -256,6 +259,8 @@ export default {
         email: supplier.email
       }
       this.serverErrors = {}
+      this.snackMessage = ''
+      this.snackbarError = false
       this.dialog = true
     },
 
@@ -296,6 +301,8 @@ export default {
     async onSubmitForm(payload) {
       this.loading = true
       this.serverErrors = {} // Limpa erros anteriores
+      this.snackMessage = ''
+      this.snackbarError = false
       
       try {
         let res
@@ -397,6 +404,13 @@ export default {
       if (!cnpj) return ''
       const cleaned = cnpj.replace(/\D/g, '')
       return cleaned.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/, '$1.$2.$3/$4-$5')
+    },
+
+    clearServerError(field) {
+      if (this.serverErrors[field]) {
+        this.serverErrors = { ...this.serverErrors }
+        delete this.serverErrors[field]
+      }
     },
   },
 
