@@ -165,6 +165,7 @@
             maxlength="255"
             counter
             required
+            @input="clearCodigoError"
           />
           <v-text-field
             v-model="currentSetor.nome"
@@ -173,6 +174,7 @@
             maxlength="255"
             counter
             required
+            @input="clearNomeError"
           />
         </v-card-text>
         <v-card-actions>
@@ -294,6 +296,26 @@ export default {
         nome: setor.nome
       }
       this.dialog = true
+    },
+
+    clearCodigoError() {
+      if (this.serverCodigoError) {
+        this.serverCodigoError = null
+        // Revalida o formulário para remover o erro visual
+        this.$nextTick(() => {
+          this.$refs.setorForm?.validate()
+        })
+      }
+    },
+
+    clearNomeError() {
+      if (this.serverNomeError) {
+        this.serverNomeError = null
+        // Revalida o formulário para remover o erro visual
+        this.$nextTick(() => {
+          this.$refs.setorForm?.validate()
+        })
+      }
     },
 
     onDelete(codigo) {
