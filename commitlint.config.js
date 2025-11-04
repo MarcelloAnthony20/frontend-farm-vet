@@ -1,8 +1,10 @@
-// Commitlint Config - FarmVet Backend
+// Commitlint Config - FarmVet Frontend
 module.exports = {
   extends: ['@commitlint/config-conventional'],
   rules: {
-    'scope-empty': [2, 'always'],
+    // Escopo é opcional - aceita commits com ou sem escopo
+    // Ex: 'build: mensagem' ou 'build(deps): mensagem'
+    'scope-empty': [0],
 
     // Tipos permitidos do plano_gcs.md
     'type-enum': [
@@ -27,11 +29,11 @@ module.exports = {
       ]
     ],
     // Regras de formatação (português)
-    'header-max-length': [2, 'always', 90],
-    'subject-case': [0], // Desabilitado - permite maiúsculas
+    'header-max-length': [2, 'always', 120],
+    'subject-case': [0], 
     'subject-empty': [2, 'never'],
     'subject-full-stop': [2, 'never', '.'],
-    'subject-min-length': [2, 'always', 10], // Mínimo 10 caracteres
+    'subject-min-length': [2, 'always', 10], 
     'type-case': [2, 'always', 'lower-case'],
     'type-empty': [2, 'never']
   }
