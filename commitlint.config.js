@@ -1,8 +1,10 @@
-// Commitlint Config - FarmVet Backend
+// Commitlint Config - FarmVet Frontend
 module.exports = {
   extends: ['@commitlint/config-conventional'],
   rules: {
-    'scope-empty': [2, 'always'],
+    // Escopo é opcional - aceita commits com ou sem escopo
+    // Ex: 'build: mensagem' ou 'build(deps): mensagem'
+    'scope-empty': [0],
 
     // Tipos permitidos do plano_gcs.md
     'type-enum': [

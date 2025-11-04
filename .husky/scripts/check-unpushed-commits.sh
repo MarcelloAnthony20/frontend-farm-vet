@@ -46,8 +46,8 @@ while IFS= read -r commit_line; do
     continue
   fi
 
-  # Verificar se segue o padrão
-  if ! echo "$commit_msg" | grep -qE '^(feat|fix|hotfix|perf|refactor|chore|docs|style|build|ci|test|merge|revert|conflict|rm): '; then
+  # Verificar se segue o padrão (com ou sem escopo)
+  if ! echo "$commit_msg" | grep -qE '^(feat|fix|hotfix|perf|refactor|chore|docs|style|build|ci|test|merge|revert|conflict|rm)(\([^)]+\))?: '; then
     echo -e "${RED}❌ Commit inválido:${NC} $commit_hash - $commit_msg"
     ((invalid_commits++))
   fi
