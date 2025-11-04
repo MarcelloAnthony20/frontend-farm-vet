@@ -20,7 +20,7 @@
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })
-                  : "2.972.408,45"
+                  : "0,00"
               }}
             </div>
             <div class="stats-label">Valor Total no Inventário</div>
