@@ -19,6 +19,7 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 - [Funcionalidades](#funcionalidades)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação--implantação)
+- [🐳 Docker](#-docker)
 - [Git Hooks](#git-hooks)
 - [Autores](#autores)
 
@@ -222,6 +223,40 @@ npm run dev
 ```
 
 O sistema estará funcionando na url http://localhost:3000/.
+
+## 🐳 Docker
+
+**Ambiente de desenvolvimento dockerizado** com hot-reload e comunicação automática com o backend.
+
+### Quick Start
+
+```bash
+# 1. Primeiro, suba o backend (cria a rede farmvet)
+cd ../backend && docker compose -f .docker/docker-compose.yml up -d
+
+# 2. Depois, suba o frontend
+docker compose -f .docker/docker-compose.yml up
+
+# 3. Acessar
+# Frontend: http://localhost:3000
+# Backend: http://localhost:8000
+
+# 4. Ver portas ativas
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+```
+
+### Funcionalidades
+
+- ✅ **Hot-reload**: Mudanças no código recompilam automaticamente
+- ✅ **Rede interna**: Conecta automaticamente no backend via `http://backend:8000`
+- ✅ **Desenvolvimento**: Vite dev server otimizado para performance
+- ✅ **Isolado**: Dependências e ambiente completamente isolados
+
+### Documentação completa
+
+📖 **[Ver guia completo em .docker/DOCKER.md](.docker/DOCKER.md)**
+
+Inclui: comandos úteis, troubleshooting, comunicação com backend e Windows.
 
 ## Git Hooks
 

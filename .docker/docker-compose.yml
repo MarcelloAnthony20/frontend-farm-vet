@@ -16,12 +16,17 @@ services:
     container_name: farmvet-frontend
     restart: unless-stopped
     
+    labels:
+      - "traefik.enable=false"
+      - "dev.url=http://localhost:3000"
+      - "dev.description=Frontend Vue.js - FarmVet"
+    
     ports:
-      - "5173:5173"
+      - "3000:3000"
     
     volumes:
       # Hot-reload: código fonte mapeado
-      - .:/app
+      - ..:/app
       # Importante: node_modules dentro do container, não do host
       - /app/node_modules
       # Cache do npm (acelera reinstalações)
@@ -29,7 +34,7 @@ services:
     
     environment:
       # API Backend
-      # Em dev, o navegador acessa via localhost (porta exposta do backend)
+      # Browser acessa via localhost (porta exposta do backend)
       VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
       
       # Node
@@ -38,8 +43,11 @@ services:
     stdin_open: true
     tty: true
     
+    networks:
+      - farmvet
+    
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5173/"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -51,3 +59,12 @@ services:
 volumes:
   npm_cache:
     driver: local
+
+# ========================================
+# Networks
+# ========================================
+networks:
+  farmvet:
+    name: farmvet
+    driver: bridge
+    external: true
