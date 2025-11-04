@@ -33,7 +33,7 @@
             <v-icon size="32" color="#1887B4">mdi-cube-outline</v-icon>
           </div>
           <div class="stats-content">
-            <div class="stats-value">{{ allItemsCount || "572" }}</div>
+            <div class="stats-value">{{ allItemsCount || "0" }}</div>
             <div class="stats-label">Total de Itens</div>
             <div class="stats-description">Número de todos os itens existentes no inventário.</div>
           </div>
@@ -44,7 +44,7 @@
             <v-icon size="32" color="#1887B4">mdi-package-variant</v-icon>
           </div>
           <div class="stats-content">
-            <div class="stats-value">{{ lowStockItemCount || "490" }}</div>
+            <div class="stats-value">{{ lowStockItemCount || "0" }}</div>
             <div class="stats-label">Estoque Baixo</div>
             <div class="stats-description">Quantidade de todos os itens que estão com o estoque baixo.</div>
           </div>
@@ -55,7 +55,7 @@
             <v-icon size="32" color="#1887B4">mdi-clock-alert-outline</v-icon>
           </div>
           <div class="stats-content">
-            <div class="stats-value">{{ totalExiringItems || "42" }}</div>
+            <div class="stats-value">{{ totalExiringItems || "0" }}</div>
             <div class="stats-label">Vencimento</div>
             <div class="stats-description">Quantidade de itens que já venceram.</div>
           </div>
@@ -68,33 +68,16 @@
         <h2 class="section-title section-spaced">Itens com Estoque Baixo</h2>
         <hr class="section-separator" />
         
-        <div class="low-stock-grid">
+        <div v-if="lowStockItems.length" class="low-stock-grid">
           <div v-for="(item, index) in lowStockItems" :key="index" class="low-stock-item">
-            <div class="item-name">{{ item.nome || 'ASD' }}</div>
+            <div class="item-name">{{ item.nome }}</div>
             <div class="item-stock">Estoque atual: <span class="stock-value">{{ item.estoque_restante || '0' }}</span></div>
           </div>
-          
-          <!-- Show default items if no data -->
-          <div v-if="!lowStockItems.length" class="low-stock-item">
-            <div class="item-name">ASD</div>
-            <div class="item-stock">Estoque atual: <span class="stock-value">0</span></div>
-          </div>
-          <div v-if="!lowStockItems.length" class="low-stock-item">
-            <div class="item-name">Acepromazina 5 mg</div>
-            <div class="item-stock">Estoque atual: <span class="stock-value">17</span></div>
-          </div>
-          <div v-if="!lowStockItems.length" class="low-stock-item">
-            <div class="item-name">Dexametasona 4mg</div>
-            <div class="item-stock">Estoque atual: <span class="stock-value">5</span></div>
-          </div>
-          <div v-if="!lowStockItems.length" class="low-stock-item">
-            <div class="item-name">Soro Fisiológico 0.9% 500ml</div>
-            <div class="item-stock">Estoque atual: <span class="stock-value">10</span></div>
-          </div>
-          <div v-if="!lowStockItems.length" class="low-stock-item">
-            <div class="item-name">Fio de Sutura Absorvível</div>
-            <div class="item-stock">Estoque atual: <span class="stock-value">3</span></div>
-          </div>
+        </div>
+        
+        <div v-else class="empty-state">
+          <v-icon size="48" color="#9ca3af">mdi-package-variant-closed</v-icon>
+          <p class="empty-state-text">Nenhum item com estoque baixo no momento</p>
         </div>
 
         <div class="section-action">
@@ -112,16 +95,16 @@
         
         <div class="movement-content">
           <p class="section-subtitle">
-            Registra movimentações de entrada ou saída no inventário.
+            Registre movimentações de entrada ou saída no inventário.
           </p>
           
           <div class="movement-buttons">
             <v-btn class="action-btn action-btn--primary" @click="goToAddMovement('entrada')">
-              <v-icon left>mdi-plus</v-icon>
+              <v-icon left>mdi-arrow-down</v-icon>
               Movimentação de Entrada
             </v-btn>
             <v-btn class="action-btn action-btn--muted" @click="goToAddMovement('saida')">
-              <v-icon left>mdi-plus</v-icon>
+              <v-icon left>mdi-arrow-up</v-icon>
               Movimentação de Saída
             </v-btn>
           </div>
@@ -337,6 +320,22 @@ export default {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 16px;
   margin-bottom: 24px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 24px;
+}
+
+.empty-state-text {
+  color: #6b7280;
+  font-size: 16px;
+  margin-top: 16px;
+  margin-bottom: 0;
 }
 
 .low-stock-item {
