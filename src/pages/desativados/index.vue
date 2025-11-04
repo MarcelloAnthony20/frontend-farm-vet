@@ -85,13 +85,19 @@
     
 
           <!-- Mensagens de erro ou vazio -->
-          <div v-else class="text-center pa-8">
-            <p v-if="errorMessage" class="text-body-1">
-              Um erro ocorreu no sistema, tente novamente mais tarde
-            </p>
-            <p v-else class="text-body-1">
-              Não há {{ selectedTypeLabel }} desativados
-            </p>
+          <div v-else class="empty-state text-center pa-8">
+            <div v-if="errorMessage">
+              <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+              <p class="text-h6 mb-2">Erro ao carregar {{ selectedTypeLabel }}</p>
+              <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+            </div>
+            <div v-else>
+              <v-icon size="64" color="primary" class="mb-4">mdi-archive-outline</v-icon>
+              <p class="text-h6 mb-2">Nenhum{{ selectedType === 'inventario' ? ' item' : (selectedType === 'setores' ? ' setor' : ' fornecedor') }} encontrado</p>
+              <p class="text-body-2 text-grey-darken-1 mb-4">
+                {{ search ? `Não há ${selectedTypeLabel} desativados que correspondam à sua busca.` : `Ainda não há ${selectedTypeLabel} desativados no sistema.` }}
+              </p>
+            </div>
           </div>
 
           <!-- Footer com paginação -->
@@ -618,11 +624,26 @@ export default {
   box-shadow: inset 0 0 0 1px rgba(74, 144, 164, 0.1);
 }
 
-.text-center.pa-8 {
+.empty-state {
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   margin: 20px 0;
+  padding: 48px 24px !important;
+}
+
+.empty-state .v-icon {
+  opacity: 0.6;
+}
+
+.empty-state .text-h6 {
+  color: #424242;
+  font-weight: 600;
+}
+
+.empty-state .text-body-2 {
+  max-width: 400px;
+  margin: 0 auto;
 }
 
 .v-pagination .v-btn {
