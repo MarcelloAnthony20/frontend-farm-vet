@@ -116,7 +116,7 @@
             Um erro ocorreu no sistema, tente novamente mais tarde
           </p>
           <p v-else class="text-body-1">
-            Não há itens cadastrados
+            Não há itens ativos cadastrados
           </p>
         </div>
 

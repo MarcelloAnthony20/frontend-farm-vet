@@ -143,7 +143,7 @@
       <v-card-text class="dialog-content">
         <div class="confirmation-message">
           <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
-          <p class="text-h6 mb-2">Tem certeza que deseja reativar {{ getItemTypeLabel() }} selecionado{{ selectedType === 'setores' ? '' : '(a)' }}?</p>
+          <p class="text-h6 mb-2">Tem certeza que deseja reativar {{ getItemTypeLabel() }} selecionado{{ selectedType === 'setores' ? '' : '' }}?</p>
           <p class="text-body-2 text-grey-darken-1">Esta ação irá tornar o item visível novamente nas listagens principais.</p>
         </div>
       </v-card-text>
@@ -346,7 +346,7 @@ export default {
         }
         
         if (res && (res.success || res.status === 'success')) {
-          this.snackMessage = `${this.getItemTypeLabel()} reativado${this.selectedType === 'setores' ? '' : '(a)'} com sucesso!`
+          this.snackMessage = `${this.getItemTypeLabel()} reativado${this.selectedType === 'setores' ? '' : ''} com sucesso!`
           this.snackbarSuccess = true
           this.closeReactivateDialog()
           await this.loadData(this.search, this.page)
@@ -365,9 +365,9 @@ export default {
 
     getItemTypeLabel() {
       const labels = {
-        fornecedores: 'o Fornecedor',
-        setores: 'o Setor',
-        inventario: 'o Item de Inventário'
+        fornecedores: 'Fornecedor',
+        setores: 'Setor',
+        inventario: 'Item '
       }
       return labels[this.selectedType] || 'o item'
     },

@@ -10,7 +10,7 @@
       <!-- Conteúdo Principal -->
       <div class="content-card">
         <div class="form-container">
-          <ItemForm @submitForm="handleSubmit" :loading="loading" />
+          <ItemForm @submitForm="handleSubmit" @clearCatmatError="clearCatmatError" :loading="loading" :catmatError="catmatError" />
         </div>
       </div>
     </v-container>
@@ -50,17 +50,28 @@ export default {
       loading: false,
       showSuccessMessage: false,
       showErrorMessage: false,
-      snackMessage: ''
+      snackMessage: '',
+      catmatError: null
     }
   },
   methods: {
     async handleSubmit(itemData) {
       this.loading = true;
+      this.catmatError = null; // Limpa o erro anterior
+      
       try {
         const res = await apiItem.addItem(itemData);
 
         if (res.status === 'error') {
           this.snackMessage = res.message;
+          
+          // Verifica se é erro de CATMAT já existente
+          if (res.message && (res.message.toLowerCase().includes('catmat já existente') || 
+                               res.message.toLowerCase().includes('catmat duplicado') ||
+                               res.message.toLowerCase().includes('código já existe'))) {
+            this.catmatError = 'Catmat já existente';
+          }
+          
           this.showErrorMessage = true;
           setTimeout(() => {
             this.showErrorMessage = false;
@@ -75,7 +86,8 @@ export default {
           }, 2000);
         }
       } catch (error) {
-        this.snackMessage = 'Erro ao adicionar item.';
+        this.snackMessage = 'Erro ao adicionar item: Catmat já existente.';
+        this.catmatError = 'Catmat já existente';
         this.showErrorMessage = true;
         setTimeout(() => {
           this.showErrorMessage = false;
@@ -83,6 +95,9 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+    clearCatmatError() {
+      this.catmatError = null;
     }
   }
 }
