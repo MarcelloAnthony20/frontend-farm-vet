@@ -1,0 +1,68 @@
+version: 2
+updates:
+  # Dependências npm do frontend
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Campo_Grande"
+    target-branch: develop
+    open-pull-requests-limit: 10
+    reviewers:
+      - "PDS-Farmvet/maintainers"
+    assignees:
+      - "PDS-Farmvet/maintainers"
+    labels:
+      - "dependencies"
+      - "frontend"
+    commit-message:
+      prefix: "chore"
+    pull-request-title:
+      prefix: "chore"
+    # Agrupar updates de pacotes relacionados
+    groups:
+      vue-ecosystem:
+        patterns:
+          - "vue*"
+          - "@vue/*"
+          - "vuetify"
+          - "vite*"
+          - "@vitejs/*"
+      development-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      testing:
+        patterns:
+          - "cypress"
+          - "@cypress/*"
+          - "@types/*"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+    # Ignorar atualizações específicas se necessário
+    ignore:
+      # Exemplo: manter versão específica temporariamente
+      # - dependency-name: "vue"
+      #   versions: ["3.5.x"]
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Campo_Grande"
+    target-branch: develop
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci"
+    pull-request-title:
+      prefix: "ci"
