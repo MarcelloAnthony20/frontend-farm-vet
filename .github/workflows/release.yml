@@ -154,7 +154,9 @@ jobs:
           
           \`\`\`bash
           docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:$TAG
-          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          if [[ "$TAG" != *"-"* ]]; then
+            docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          fi
           \`\`\`
           EOF
         env:
