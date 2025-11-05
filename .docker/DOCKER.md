@@ -8,6 +8,8 @@ Ambiente dockerizado para o frontend Vue 3 + Vite com comunicação via rede int
 - Docker Compose 2.0+
 - Backend dockerizado (para criar a rede `farmvet`)
 
+**✅ Nada mais é necessário!** Node.js 20 e todas as dependências já vêm incluídas no container. Você não precisa instalar nada na sua máquina.
+
 ## 🚀 Quick Start
 
 ### ⚠️ Ordem de inicialização
