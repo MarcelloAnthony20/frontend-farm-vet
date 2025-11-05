@@ -132,9 +132,6 @@
               <p class="text-body-2 text-grey-darken-1 mb-4">
                 {{ query ? 'Não há movimentações que correspondam à sua busca.' : 'Ainda não há movimentações cadastradas no sistema.' }}
               </p>
-              <v-btn v-if="!query" color="success" prepend-icon="mdi-plus" @click="goToAddMovimentacao">
-                Cadastrar primeira movimentação
-              </v-btn>
             </div>
           </div>
 
