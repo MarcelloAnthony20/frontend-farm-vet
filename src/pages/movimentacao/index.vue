@@ -120,11 +120,19 @@
             </tbody>
           </v-table>
 
-          <div v-else class="text-center pa-8">
-            <p v-if="errorMessage" class="text-body-1">
-              Ocorreu um erro ao buscar os dados. Tente novamente.
-            </p>
-            <p v-else class="text-body-1">Nenhuma movimentação encontrada.</p>
+                    <div v-else class="empty-state text-center pa-8">
+            <div v-if="errorMessage">
+              <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+              <p class="text-h6 mb-2">Erro ao carregar movimentações</p>
+              <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+            </div>
+            <div v-else>
+              <v-icon size="64" color="#74a4d9" class="mb-4">mdi-folder-open-outline</v-icon>
+              <p class="text-h6 mb-2">Nenhuma movimentação encontrada</p>
+              <p class="text-body-2 text-grey-darken-1 mb-4">
+                {{ query ? 'Não há movimentações que correspondam à sua busca.' : 'Ainda não há movimentações cadastradas no sistema.' }}
+              </p>
+            </div>
           </div>
 
           <div v-if="movements.length > 0" class="table-footer">
