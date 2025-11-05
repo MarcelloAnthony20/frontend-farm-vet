@@ -123,9 +123,6 @@
             <p class="text-body-2 text-grey-darken-1 mb-4">
               {{ query ? 'Não há itens que correspondam à sua busca.' : 'Ainda não há itens cadastrados no sistema.' }}
             </p>
-            <v-btn v-if="!query" color="success" prepend-icon="mdi-plus" @click="this.$router.push('/inventario/adicionar')">
-              Cadastrar primeiro item
-            </v-btn>
           </div>
         </div>
 
