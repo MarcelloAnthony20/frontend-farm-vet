@@ -31,7 +31,7 @@ COPY . .
 # --host 0.0.0.0 permite acesso de fora do container
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
-EXPOSE 5173
+EXPOSE 3000
 
 # ========================================
 # Stage: Build (para produção)
