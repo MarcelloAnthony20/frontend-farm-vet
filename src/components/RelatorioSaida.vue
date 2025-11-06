@@ -2,130 +2,148 @@
   <div>
     <!-- Barra de filtros e ações -->
     <div class="filters-bar mb-4">
-      <div class="filters-section">
-        <!-- Linha 1: Filtros principais -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 1: Filtros principais -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-autocomplete
             v-model="filtros.setor"
             :items="setores"
             item-title="nome"
             item-value="codigo"
-            label="Setor de Saída"
+            label="Filtrar por Setor"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
-            @update:model-value="val => { filtros.setor_codigo = val || '' }"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
+            @update:model-value="(val: string) => { filtros.setor_codigo = val || '' }"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-select
             v-model="filtros.tipoSaida"
             :items="tipoSaidas"
-            label="Tipo de Saída"
+            label="Filtrar por Tipo"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
           />
+        </v-col>
 
-          <v-text-field
-            v-model="filtros.nome_item"
-            label="Nome do Item"
-            variant="outlined"
-            density="compact"
-            class="search-field"
-            style="max-width: 250px;"
-            prepend-inner-icon="mdi-magnify"
-          />
-
-          <v-text-field
-            v-model="filtros.ficha_clinica"
-            label="Ficha Clínica"
-            variant="outlined"
-            density="compact"
-            class="search-field"
-            style="max-width: 200px;"
-          />
-
-          <v-spacer />
-
-          <!-- Botões de exportação -->
+        <v-col cols="12" md="6" class="d-flex align-center gap-2">
           <v-btn
-            variant="outlined"
-            class="export-btn pdf-btn"
-            @click="exportarPDF"
-            prepend-icon="mdi-file-pdf-box"
+            color="primary"
+            @click="buscar"
+            prepend-icon="mdi-magnify"
           >
-            Exportar PDF
+            Buscar
           </v-btn>
           <v-btn
-            variant="outlined" 
-            class="export-btn excel-btn"
-            @click="exportarPlanilha"
-            prepend-icon="mdi-file-excel"
+            variant="outlined"
+            color="grey"
+            @click="limparFiltros"
+            prepend-icon="mdi-filter-remove"
           >
-            Exportar Excel
+            Limpar Filtros
           </v-btn>
-        </div>
+        </v-col>
+      </v-row>
 
-        <!-- Linha 2: Datas e categoria -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 2: Campos de data e categoria -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
             label="Data Inicial *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_inicio"
             :error-messages="erros.data_inicio ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_fim"
             label="Data Final *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_fim"
             :error-messages="erros.data_fim ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-select
             v-model="filtros.categoria"
             :items="categorias"
             item-title="text"
             item-value="value"
-            label="Categoria"
+            label="Filtrar por Categoria"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
           />
+        </v-col>
 
-          <v-spacer />
+        <v-col cols="12" md="3">
+          <v-text-field
+            v-model="filtros.nome_item"
+            label="Nome do Item"
+            variant="outlined"
+            density="compact"
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+          />
+        </v-col>
+      </v-row>
 
-          <!-- Botões de ação -->
+      <!-- Linha 3: Campos adicionais -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
+          <v-text-field
+            v-model="filtros.ficha_clinica"
+            label="Ficha Clínica"
+            variant="outlined"
+            density="compact"
+            hide-details
+          />
+        </v-col>
+      </v-row>
+
+      <!-- Linha 4: Botões de Exportação -->
+      <v-row>
+        <v-col cols="12" class="d-flex gap-2 align-center">
+          <span class="export-label">
+            <v-icon size="20">mdi-download</v-icon>
+            Exportar:
+          </span>
           <v-btn
             variant="outlined"
-            color="grey"
-            @click="limparFiltros"
-            class="action-btn"
+            class="pdf-btn"
+            @click="exportarPDF"
+            prepend-icon="mdi-file-pdf-box"
+            size="small"
           >
-            Limpar
+            PDF
           </v-btn>
           <v-btn
-            color="primary"
-            @click="buscar"
-            class="action-btn search-btn"
+            variant="outlined"
+            class="excel-btn"
+            @click="exportarPlanilha"
+            prepend-icon="mdi-file-excel"
+            size="small"
           >
-            Buscar
+            Excel
           </v-btn>
-        </div>
-      </div>
+        </v-col>
+      </v-row>
     </div>
 
     <!-- Conteúdo Principal -->
@@ -241,7 +259,7 @@ const totalPages = ref(0)
 const filtros = ref({
   setor: '',
   categoria: '',
-  tipoSaida: '',
+  tipoSaida: 'Todos os Tipos', // Valor padrão definido
   setor_codigo: '',
   nome_item: '',
   ficha_clinica: '',
@@ -255,8 +273,9 @@ const erros = ref({
 })
 
 const setores = ref<any[]>([])
-const tipoSaidas = ['TODOS', 'Consumo FAMEZ', 'Empréstimo']
+const tipoSaidas = ['Todos os Tipos', 'Consumo FAMEZ', 'Empréstimo']
 const categorias = [
+  { text: 'Todas as Categorias', value: '' },
   { text: 'Medicamento Veterinário', value: 'medicamento_vet' },
   { text: 'Medicamento Humano', value: 'farmacologico' },
   { text: 'Material', value: 'material' }
@@ -280,7 +299,7 @@ async function buscar() {
       setor_codigo: filtros.value.setor_codigo,
       nome_item: filtros.value.nome_item,
       ficha_clinica: filtros.value.ficha_clinica,
-      tipo_saida: filtros.value.tipoSaida === 'TODOS' ? null : filtros.value.tipoSaida,
+      tipo_saida: filtros.value.tipoSaida === 'Todos os Tipos' ? null : filtros.value.tipoSaida,
       categoria: filtros.value.categoria
     })
 
@@ -336,7 +355,7 @@ function limparFiltros() {
   filtros.value = {
     setor: '',
     categoria: '',
-    tipoSaida: '',
+    tipoSaida: 'Todos os Tipos', // Manter valor padrão
     setor_codigo: '',
     nome_item: '',
     ficha_clinica: '',
@@ -425,10 +444,13 @@ function formatarDataParaApi(data: string): string {
 async function fetchSectors() {
   try {
     const res = await apiSector.getSectors()
-    setores.value = res.map((sector: any) => ({
-      codigo: sector.codigo,
-      nome: sector.nome
-    }))
+    setores.value = [
+      { codigo: '', nome: 'Todos os Setores' }, // Opção para todos os setores
+      ...res.map((sector: any) => ({
+        codigo: sector.codigo,
+        nome: sector.nome
+      }))
+    ]
   } catch (error) {
     console.error('Erro ao buscar setores:', error)
   }
@@ -449,70 +471,43 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.filters-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
+.filters-bar {
+  background: transparent;
+  padding: 30px;
+  margin: 0;
+  border-radius: 0;
+  position: relative;
+  z-index: 2;
+  box-shadow: none;
 }
 
-.filter-select {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.search-field .v-field--focused {
-  box-shadow: 0 6px 20px rgba(74, 144, 164, 0.25) !important;
-  transform: translateY(-2px);
-}
-
-.date-field {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.export-btn {
-  text-transform: none;
+.export-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  border: 1px solid #e0e0e0;
+  color: #757575;
 }
 
 .pdf-btn {
-  color: #d32f2f;
-  border-color: #d32f2f;
+  color: #d32f2f !important;
+  border-color: #d32f2f !important;
 }
 
 .pdf-btn:hover {
-  background-color: #d32f2f;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  background-color: #d32f2f !important;
+  color: white !important;
 }
 
 .excel-btn {
-  color: #2e7d32;
-  border-color: #2e7d32;
+  color: #2e7d32 !important;
+  border-color: #2e7d32 !important;
 }
 
 .excel-btn:hover {
-  background-color: #2e7d32;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
-}
-
-.action-btn {
-  text-transform: none;
-  font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  min-width: 100px;
-}
-
-.search-btn {
-  background-color: #1887B4;
-  box-shadow: 0 3px 12px rgba(24, 135, 180, 0.3);
+  background-color: #2e7d32 !important;
+  color: white !important;
 }
 
 .table-container {
@@ -521,7 +516,8 @@ onMounted(() => {
   position: relative;
   z-index: 2;
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  margin: 0;
 }
 
 .reports-table {
@@ -562,11 +558,11 @@ onMounted(() => {
 }
 
 .gap-2 {
-  gap: 8px;
+  gap: 8px !important;
 }
 
 .gap-3 {
-  gap: 12px;
+  gap: 12px !important;
 }
 
 /* Estado vazio */
