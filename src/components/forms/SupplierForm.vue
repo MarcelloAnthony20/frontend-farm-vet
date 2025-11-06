@@ -1,58 +1,82 @@
 <!-- eslint-disable vue/no-mutating-props -->
 <template>
-  <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="500">
-    <v-card :title="isEdit ? 'Editar Fornecedor' : 'Cadastrar Fornecedor'">
+  <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="500" persistent>
+    <v-card class="supplier-form-dialog">
+      <v-card-title class="dialog-title">
+        <div class="d-flex align-center justify-space-between">
+          <span>{{ isEdit ? 'Editar Fornecedor' : 'Adicionar Fornecedor' }}</span>
+          <v-btn icon variant="text" size="small" @click="closeDialog" :disabled="loading">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
+      </v-card-title>
+      
       <v-form ref="form" @submit.prevent="submitForm">
-        <v-card-text class="pt-0">
-          <v-text-field
-            class="mb-2"
-            v-model="newSupplier.name"
-            label="Nome do Fornecedor"
-            variant="outlined"
-            :rules="[...requiredRule, ...nameRule]"
-            maxlength="255"
-            counter
-            required
-          />
-          <v-text-field
-            class="mb-2"
-            v-model="newSupplier.phone"
-            label="Telefone (opcional)"
-            variant="outlined"
-            :rules="phoneRule"
-            @input="formatPhone"
-            maxlength="15"
-          />
-          <v-text-field
-            class="mb-2"
-            v-model="newSupplier.email"
-            label="E-mail (opcional)"
-            variant="outlined"
-            :rules="[...emailRule, ...emailLengthRule]"
-            maxlength="255"
-            counter
-          />
-          <v-text-field
-            v-model="newSupplier.cnpj"
-            label="CNPJ"
-            maxlength="18"
-            variant="outlined"
-            :rules="[...requiredRule, ...cnpjRule]"
-            @input="formatCNPJ"
-            required
-            :disabled="isEdit"
-          />
+        <v-card-text class="dialog-content">
+          <div class="form-fields">
+            <v-text-field
+              v-model="newSupplier.name"
+              label="Nome do Fornecedor"
+              variant="outlined"
+              density="comfortable"
+              :rules="[...requiredRule, ...nameRule]"
+              maxlength="255"
+              counter
+              required
+            />
+            <v-text-field
+              v-model="newSupplier.phone"
+              label="Telefone (opcional)"
+              variant="outlined"
+              density="comfortable"
+              :rules="phoneRule"
+              @input="formatPhone"
+              maxlength="15"
+            />
+            <v-text-field
+              v-model="newSupplier.email"
+              label="E-mail (opcional)"
+              variant="outlined"
+              density="comfortable"
+              :rules="[...emailRule, ...emailLengthRule]"
+              maxlength="255"
+              counter
+            />
+            <v-text-field
+              v-model="newSupplier.cnpj"
+              label="CNPJ"
+              maxlength="18"
+              variant="outlined"
+              density="comfortable"
+              :rules="[...requiredRule, ...cnpjRule]"
+              @input="formatCNPJ"
+              required
+              :disabled="isEdit"
+            />
+          </div>
         </v-card-text>
 
-        <v-card-actions class="pb-4 pt-0 px-4">
-          <v-row justify="space-between">
-            <v-col cols="12" sm="3">
-              <v-btn color="grey" text="Cancelar" variant="flat" @click="closeDialog" block></v-btn>
-            </v-col>
-            <v-col cols="12" sm="3">
-              <v-btn color="primary" type="submit" text="Salvar" variant="flat" :loading="loading" block></v-btn>
-            </v-col>
-          </v-row>
+        <v-card-actions class="dialog-actions pa-4">
+          <v-btn
+            variant="outlined"
+            color="grey"
+            @click="closeDialog"
+            :disabled="loading"
+          >
+            <v-icon left>mdi-close</v-icon>
+            CANCELAR
+          </v-btn>
+          <v-spacer />
+          <v-btn
+            variant="flat"
+            color="success"
+            type="submit"
+            :loading="loading"
+            :disabled="loading"
+          >
+            <v-icon left>{{ isEdit ? 'mdi-pencil' : 'mdi-plus' }}</v-icon>
+            {{ isEdit ? 'ATUALIZAR' : 'ADICIONAR' }}
+          </v-btn>
         </v-card-actions>
       </v-form>
     </v-card>
@@ -217,3 +241,94 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+/* Modal de Formulário */
+.supplier-form-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.dialog-title {
+  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 20px 24px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialog-title .v-btn {
+  color: white;
+}
+
+.dialog-content {
+  padding: 32px 24px !important;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dialog-actions {
+  border-top: 1px solid #e0e0e0;
+  background-color: #fafafa;
+}
+
+.dialog-actions .v-btn {
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  padding: 8px 24px;
+}
+
+.dialog-actions .v-btn[color="grey"] {
+  border: 2px solid #9e9e9e;
+  color: #616161;
+}
+
+.dialog-actions .v-btn[color="grey"]:hover {
+  background-color: #f5f5f5;
+  border-color: #757575;
+}
+
+.dialog-actions .v-btn[color="success"] {
+  background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="success"]:hover {
+  box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Estilos dos campos de formulário */
+:deep(.v-field--variant-outlined) {
+  background-color: #fafafa;
+  border-radius: 8px;
+}
+
+:deep(.v-field--variant-outlined .v-field__outline) {
+  border-color: #e0e0e0;
+}
+
+:deep(.v-field--variant-outlined.v-field--focused .v-field__outline) {
+  border-color: #1887B4;
+  border-width: 2px;
+}
+
+:deep(.v-label) {
+  color: #424242;
+  font-weight: 500;
+}
+
+:deep(.v-field--variant-outlined .v-field__input) {
+  padding: 12px 16px;
+  font-size: 14px;
+}
+</style>

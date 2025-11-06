@@ -152,35 +152,65 @@
 
   <!-- Dialog de Formulário -->
   <v-dialog v-model="dialog" max-width="500px" persistent>
-    <v-card>
-      <v-card-title>
-        <span class="text-h6">{{ editingCodigo ? 'Editar Setor' : 'Adicionar Setor' }}</span>
+    <v-card class="sector-form-dialog">
+      <v-card-title class="dialog-title">
+        <div class="d-flex align-center justify-space-between">
+          <span>{{ editingCodigo ? 'Editar Setor' : 'Adicionar Setor' }}</span>
+          <v-btn icon variant="text" size="small" @click="dialog = false" :disabled="loading">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
       </v-card-title>
+      
       <v-form ref="setorForm" @submit.prevent="onSubmitForm">
-        <v-card-text>
-          <v-text-field
-            v-model="currentSetor.codigo"
-            label="Código"
-            :rules="codigoRules"
-            maxlength="255"
-            counter
-            required
-            @input="clearCodigoError"
-          />
-          <v-text-field
-            v-model="currentSetor.nome"
-            label="Nome"
-            :rules="nomeRules"
-            maxlength="255"
-            counter
-            required
-            @input="clearNomeError"
-          />
+        <v-card-text class="dialog-content">
+          <div class="form-fields">
+            <v-text-field
+              v-model="currentSetor.codigo"
+              label="Código"
+              :rules="codigoRules"
+              maxlength="255"
+              counter
+              required
+              variant="outlined"
+              density="comfortable"
+              @input="clearCodigoError"
+            />
+            <v-text-field
+              v-model="currentSetor.nome"
+              label="Nome"
+              :rules="nomeRules"
+              maxlength="255"
+              counter
+              required
+              variant="outlined"
+              density="comfortable"
+              @input="clearNomeError"
+            />
+          </div>
         </v-card-text>
-        <v-card-actions>
+        
+        <v-card-actions class="dialog-actions pa-4">
+          <v-btn
+            variant="outlined"
+            color="grey"
+            @click="dialog = false"
+            :disabled="loading"
+          >
+            <v-icon left>mdi-close</v-icon>
+            CANCELAR
+          </v-btn>
           <v-spacer />
-          <v-btn color="grey" @click="dialog = false" :disabled="loading">Cancelar</v-btn>
-          <v-btn color="success" type="submit" :loading="loading">Salvar</v-btn>
+          <v-btn
+            variant="flat"
+            color="success"
+            type="submit"
+            :loading="loading"
+            :disabled="loading"
+          >
+            <v-icon left>{{ editingCodigo ? 'mdi-pencil' : 'mdi-plus' }}</v-icon>
+            {{ editingCodigo ? 'ATUALIZAR' : 'ADICIONAR' }}
+          </v-btn>
         </v-card-actions>
       </v-form>
     </v-card>
@@ -660,6 +690,12 @@ export default {
   overflow: hidden;
 }
 
+/* Modal de Formulário */
+.sector-form-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
 .dialog-title {
   background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
   color: white;
@@ -674,6 +710,12 @@ export default {
 
 .dialog-content {
   padding: 32px 24px !important;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .confirmation-message {
@@ -720,6 +762,18 @@ export default {
 
 .dialog-actions .v-btn[color="warning"]:hover {
   box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.dialog-actions .v-btn[color="success"] {
+  background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="success"]:hover {
+  box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
   transform: translateY(-2px);
 }
 
@@ -812,6 +866,31 @@ export default {
 .v-pagination .v-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos dos campos de formulário */
+:deep(.v-field--variant-outlined) {
+  background-color: #fafafa;
+  border-radius: 8px;
+}
+
+:deep(.v-field--variant-outlined .v-field__outline) {
+  border-color: #e0e0e0;
+}
+
+:deep(.v-field--variant-outlined.v-field--focused .v-field__outline) {
+  border-color: #1887B4;
+  border-width: 2px;
+}
+
+:deep(.v-label) {
+  color: #424242;
+  font-weight: 500;
+}
+
+:deep(.v-field--variant-outlined .v-field__input) {
+  padding: 12px 16px;
+  font-size: 14px;
 }
 
 @media (max-width: 768px) {

@@ -95,7 +95,7 @@ const activeTab = ref(0)
   border-radius: 8px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
   position: relative;
-  margin-top: -100px;
+  margin-top: -78px;
   z-index: 2;
   margin-left: 20px;
   padding-top: 100px;
