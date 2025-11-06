@@ -2,115 +2,132 @@
   <div>
     <!-- Barra de filtros e ações -->
     <div class="filters-bar mb-4">
-      <div class="filters-section">
-        <!-- Linha 1: Filtros principais -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 1: Filtros principais -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-select
             v-model="filtros.categoria"
             :items="categorias"
-            label="Categoria"
+            item-title="text"
+            item-value="value"
+            label="Filtrar por Categoria"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-select
             v-model="filtros.origem"
             :items="origens"
-            label="Tipo de Origem"
+            item-title="text"
+            item-value="value"
+            label="Filtrar por Origem"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
           />
+        </v-col>
 
-          <v-text-field
-            v-model="filtros.nome_item"
-            label="Nome do Item"
-            variant="outlined"
-            density="compact"
-            class="search-field"
-            style="max-width: 300px;"
-            prepend-inner-icon="mdi-magnify"
-          />
-
-          <v-spacer />
-
-          <!-- Botões de exportação -->
+        <v-col cols="12" md="6" class="d-flex align-center gap-2">
           <v-btn
-            variant="outlined"
-            class="export-btn pdf-btn"
-            @click="exportarPDF"
-            prepend-icon="mdi-file-pdf-box"
+            color="primary"
+            @click="buscar"
+            prepend-icon="mdi-magnify"
           >
-            Exportar PDF
+            Buscar
           </v-btn>
           <v-btn
-            variant="outlined" 
-            class="export-btn excel-btn"
-            @click="exportarPlanilha"
-            prepend-icon="mdi-file-excel"
+            variant="outlined"
+            color="grey"
+            @click="limparFiltros"
+            prepend-icon="mdi-filter-remove"
           >
-            Exportar Excel
+            Limpar Filtros
           </v-btn>
-        </div>
+        </v-col>
+      </v-row>
 
-        <!-- Linha 2: Datas e documento -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 2: Campos de data e documento -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
             label="Data Inicial *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_inicio"
             :error-messages="erros.data_inicio ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_fim"
             label="Data Final *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_fim"
             :error-messages="erros.data_fim ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
+          <v-text-field
+            v-model="filtros.nome_item"
+            label="Nome do Item"
+            variant="outlined"
+            density="compact"
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+          />
+        </v-col>
+
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.documento_origem"
             label="Documento de Origem"
             variant="outlined"
             density="compact"
-            class="search-field"
-            style="max-width: 300px;"
+            hide-details
           />
+        </v-col>
+      </v-row>
 
-          <v-spacer />
-
-          <!-- Botões de ação -->
+      <!-- Linha 3: Botões de Exportação -->
+      <v-row>
+        <v-col cols="12" class="d-flex gap-2 align-center">
+          <span class="export-label">
+            <v-icon size="20">mdi-download</v-icon>
+            Exportar:
+          </span>
           <v-btn
             variant="outlined"
-            color="grey"
-            @click="limparFiltros"
-            class="action-btn"
+            class="pdf-btn"
+            @click="exportarPDF"
+            prepend-icon="mdi-file-pdf-box"
+            size="small"
           >
-            Limpar
+            PDF
           </v-btn>
           <v-btn
-            color="primary"
-            @click="buscar"
-            class="action-btn search-btn"
+            variant="outlined"
+            class="excel-btn"
+            @click="exportarPlanilha"
+            prepend-icon="mdi-file-excel"
+            size="small"
           >
-            Buscar
+            Excel
           </v-btn>
-        </div>
-      </div>
+        </v-col>
+      </v-row>
     </div>
 
     <!-- Conteúdo Principal -->
@@ -140,7 +157,7 @@
             <td class="table-cell">{{ item.lote }}</td>
             <td class="table-cell">{{ item.data_entrada }}</td>
             <td class="table-cell">{{ item.validade }}</td>
-            <td class="table-cell">{{ item.origem }}</td>
+            <td class="table-cell">{{ formatarOrigemParaExibicao(item.origem) }}</td>
             <td class="table-cell">{{ item.documento_origem }}</td>
           </tr>
         </tbody>
@@ -236,8 +253,19 @@ const erros = ref({
   data_fim: false
 })
 
-const categorias = ['Material', 'Farmacológico', 'Medicamento Veterinário']
-const origens = ['Compra', 'Devolução', 'Empréstimo']
+const categorias = [
+  { text: 'Todas as Categorias', value: '' },
+  { text: 'Material', value: 'Material' },
+  { text: 'Farmacológico', value: 'Farmacológico' },
+  { text: 'Medicamento Veterinário', value: 'Medicamento Veterinário' }
+]
+
+const origens = [
+  { text: 'Todas as Origens', value: '' },
+  { text: 'Compra', value: 'compra' },
+  { text: 'Devolução', value: 'devolucao' },
+  { text: 'Empréstimo', value: 'emprestimo' }
+]
 
 async function buscar() {
   // Validação campos obrigatórios
@@ -252,8 +280,9 @@ async function buscar() {
   errorMessage.value = false
 
   try {
-    let tipo_item: 'material' | 'farmacologico' | 'medicamento_vet' | undefined
+    let tipo_item: '' | 'material' | 'farmacologico' | 'medicamento_vet' | undefined
     switch (filtros.value.categoria) {
+      case '': tipo_item = ''; break // Todas as categorias
       case 'Material': tipo_item = 'material'; break
       case 'Farmacológico': tipo_item = 'farmacologico'; break
       case 'Medicamento Veterinário': tipo_item = 'medicamento_vet'; break
@@ -264,6 +293,7 @@ async function buscar() {
       data_inicio: formatarDataParaApi(filtros.value.data_inicio),
       data_fim: formatarDataParaApi(filtros.value.data_fim),
       categoria: tipo_item,
+      origem: filtros.value.origem, // Adicionar o filtro de origem
     })
 
     if (success && data) {
@@ -271,7 +301,7 @@ async function buscar() {
         item_nome: item.nome_item,
         quantidade: item.quantidade_entrada,
         data_entrada: item.data_entrada,
-        origem: item.tipo_entrada,
+        origem: item.subtipo, // Corrigido: usar 'subtipo' em vez de 'tipo_entrada'
         validade: item.validade,
         lote: item.lote,
         documento_origem: item.documento_origem
@@ -283,7 +313,7 @@ async function buscar() {
           e.documento_origem.toLowerCase().includes(filtros.value.documento_origem.toLowerCase())
 
         const contemOrigem = !filtros.value.origem ||
-          e.origem.toLowerCase() === filtros.value.origem.toLowerCase()
+          e.origem === filtros.value.origem
 
         const contemNomeItem = !filtros.value.nome_item ||
           e.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
@@ -365,7 +395,7 @@ function exportarPDF() {
     item.lote,
     item.data_entrada,
     item.validade,
-    item.origem,
+    formatarOrigemParaExibicao(item.origem),
     item.documento_origem
   ])
   autoTable(doc, {
@@ -389,13 +419,22 @@ function exportarPlanilha() {
     'Lote Correspondente': item.lote,
     'Data da Entrada': item.data_entrada,
     'Vencimento': item.validade,
-    'Origem da Entrada': item.origem,
+    'Origem da Entrada': formatarOrigemParaExibicao(item.origem),
     'Documento de Origem': item.documento_origem
   }))
   const worksheet = XLSX.utils.json_to_sheet(data)
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Entradas')
   XLSX.writeFile(workbook, `relatorio_entradas_estoque_${dataHoje}.xlsx`)
+}
+
+function formatarOrigemParaExibicao(origem: string): string {
+  const mapeamento: { [key: string]: string } = {
+    'compra': 'Compra',
+    'devolucao': 'Devolução',
+    'emprestimo': 'Empréstimo'
+  }
+  return mapeamento[origem] || origem
 }
 
 function formatarDataParaApi(data: string): string {
@@ -415,68 +454,43 @@ watch(() => filtros.value.data_fim, (newVal) => {
 </script>
 
 <style scoped>
-.filters-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
+.filters-bar {
+  background: transparent;
+  padding: 30px;
+  margin: 0;
+  border-radius: 0;
+  position: relative;
+  z-index: 2;
+  box-shadow: none;
 }
 
-.filter-select {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-
-.search-field .v-field--focused {
-  box-shadow: 0 6px 20px rgba(74, 144, 164, 0.25) !important;
-  transform: translateY(-2px);
-}
-
-
-
-.export-btn {
-  text-transform: none;
+.export-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  border: 1px solid #e0e0e0;
+  color: #757575;
 }
 
 .pdf-btn {
-  color: #d32f2f;
-  border-color: #d32f2f;
+  color: #d32f2f !important;
+  border-color: #d32f2f !important;
 }
 
 .pdf-btn:hover {
-  background-color: #d32f2f;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  background-color: #d32f2f !important;
+  color: white !important;
 }
 
 .excel-btn {
-  color: #2e7d32;
-  border-color: #2e7d32;
+  color: #2e7d32 !important;
+  border-color: #2e7d32 !important;
 }
 
 .excel-btn:hover {
-  background-color: #2e7d32;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
-}
-
-.action-btn {
-  text-transform: none;
-  font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  min-width: 100px;
-}
-
-.search-btn {
-  background-color: #1887B4;
-  box-shadow: 0 3px 12px rgba(24, 135, 180, 0.3);
+  background-color: #2e7d32 !important;
+  color: white !important;
 }
 
 .table-container {
@@ -485,7 +499,9 @@ watch(() => filtros.value.data_fim, (newVal) => {
   position: relative;
   z-index: 2;
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  margin: 0;
+ 
 }
 
 .reports-table {
@@ -526,11 +542,11 @@ watch(() => filtros.value.data_fim, (newVal) => {
 }
 
 .gap-2 {
-  gap: 8px;
+  gap: 8px !important;
 }
 
 .gap-3 {
-  gap: 12px;
+  gap: 12px !important;
 }
 
 /* Estado vazio */

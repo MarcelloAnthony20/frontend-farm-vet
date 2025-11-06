@@ -35,7 +35,7 @@
           <div class="stats-content">
             <div class="stats-value">{{ allItemsCount || "0" }}</div>
             <div class="stats-label">Total de Itens</div>
-            <div class="stats-description">Número de todos os itens existentes no inventário.</div>
+            <div class="stats-description">Quantidade de itens que estão registrados no inventário.</div>
           </div>
         </div>
 
@@ -417,11 +417,11 @@ export default {
 }
 
 .action-btn--muted {
-  background-color: #6b7280 !important;
+  background-color: #1887b4 !important;
 }
 
 .action-btn--muted:hover {
-  background-color: #5a6169 !important;
+  background-color: #1576a0 !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(107, 114, 128, 0.3) !important;
 }
