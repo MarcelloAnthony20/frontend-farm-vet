@@ -168,6 +168,14 @@ const handleLogin = async () => {
 if (authStore.isAuthenticated) {
   router.push('/')
 }
+
+// Testar conectividade com o backend ao carregar
+import apiAuth from '@/services/apiAuth'
+apiAuth.testConnection().then(() => {
+  console.log('✅ Conectividade com backend OK')
+}).catch((error) => {
+  console.error('❌ Problema de conectividade:', error)
+})
 </script>
 
 <style scoped>

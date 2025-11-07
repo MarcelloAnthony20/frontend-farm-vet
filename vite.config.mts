@@ -17,12 +17,7 @@ export default defineConfig({
       template: { transformAssetUrls },
     }),
     // https://github.com/vuetifyjs/vuetify-loader/tree/master/packages/vite-plugin#readme
-    Vuetify({
-      autoImport: true,
-      styles: {
-        configFile: "src/styles/settings.scss",
-      },
-    }),
+    Vuetify(),
     Components(),
     ViteFonts({
       google: {
@@ -42,7 +37,9 @@ export default defineConfig({
     },
     extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
   },
+
   server: {
-    port: 3000,
+    port: 3005,
+    host: true
   },
 });

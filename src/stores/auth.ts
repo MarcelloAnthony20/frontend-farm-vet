@@ -39,9 +39,12 @@ export const useAuthStore = defineStore('auth', () => {
   const login = async (credentials: { email: string; password: string }) => {
     isLoading.value = true
     try {
+      console.log('🔍 AuthStore: Iniciando login')
       const response = await apiAuth.login(credentials)
+      console.log('🔍 AuthStore: Resposta recebida:', response)
       
-      if (response.success) {
+      if (response.success && response.user && response.token) {
+        console.log('✅ AuthStore: Login bem-sucedido')
         user.value = response.user
         token.value = response.token
         
@@ -51,10 +54,11 @@ export const useAuthStore = defineStore('auth', () => {
         
         return { success: true, message: response.message }
       } else {
+        console.log('❌ AuthStore: Login falhou:', response.message)
         return { success: false, message: response.message }
       }
     } catch (error: any) {
-      console.error('Erro no login:', error)
+      console.error('❌ AuthStore: Erro no login:', error)
       return { 
         success: false, 
         message: error.response?.data?.message || 'Erro ao realizar login' 
