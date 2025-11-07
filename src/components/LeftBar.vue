@@ -1,33 +1,33 @@
 <template>
   <div class="top-bar">
-    <VAppBar app color="blue">
-      <VAppBarNavIcon @click="drawer = !drawer" />
-      <VToolbarTitle class="white--text">FARMVET</VToolbarTitle>
-      <VSpacer />
+    <v-app-bar app color="blue">
+      <v-app-bar-nav-icon @click="drawer = !drawer" />
+      <v-toolbar-title class="white--text">FARMVET</v-toolbar-title>
+      <v-spacer />
       
       <!-- Menu do usuário logado -->
-      <VMenu v-if="authStore.isAuthenticated" offset-y>
+      <v-menu v-if="authStore.isAuthenticated" offset-y>
         <template #activator="{ props }">
-          <VBtn icon v-bind="props">
-            <VIcon class="white--text">mdi-account-circle</VIcon>
-          </VBtn>
+          <v-btn icon v-bind="props">
+            <v-icon class="white--text">mdi-account-circle</v-icon>
+          </v-btn>
         </template>
         
-        <VCard class="user-menu-card">
-          <VCardText class="pa-3">
+        <v-card class="user-menu-card">
+          <v-card-text class="pa-3">
             <div class="d-flex align-center mb-3">
-              <VAvatar color="primary" class="mr-3">
-                <VIcon color="white">mdi-account</VIcon>
-              </VAvatar>
+              <v-avatar color="primary" class="mr-3">
+                <v-icon color="white">mdi-account</v-icon>
+              </v-avatar>
               <div>
                 <div class="font-weight-bold">{{ authStore.userName }}</div>
                 <div class="text-body-2 text-grey-darken-1">{{ authStore.userEmail }}</div>
               </div>
             </div>
             
-            <VDivider class="mb-2" />
+            <v-divider class="mb-2" />
             
-            <VBtn
+            <v-btn
               block
               variant="outlined"
               color="error"
@@ -36,20 +36,20 @@
               :loading="authStore.isLoading"
             >
               Sair
-            </VBtn>
-          </VCardText>
-        </VCard>
-      </VMenu>
+            </v-btn>
+          </v-card-text>
+        </v-card>
+      </v-menu>
       
       <!-- Botão de login se não estiver autenticado -->
-      <VBtn v-else icon @click="goToLogin">
-        <VIcon class="white--text">mdi-login</VIcon>
-      </VBtn>
-    </VAppBar>
+      <v-btn v-else icon @click="goToLogin">
+        <v-icon class="white--text">mdi-login</v-icon>
+      </v-btn>
+    </v-app-bar>
 
-    <VNavigationDrawer v-model="drawer" app class="sidebar-drawer">
-      <VList class="sidebar-menu" nav>
-        <VListItem
+    <v-navigation-drawer v-model="drawer" app class="sidebar-drawer">
+      <v-list class="sidebar-menu" nav>
+        <v-list-item
           v-for="(item, i) in items"
           :key="i"
           :class="[
@@ -60,27 +60,27 @@
           @click="goTo(item.route)"
         >
           <template #prepend>
-            <VIcon
+            <v-icon
               :color="isActive(item.route) ? '#1976d2' : 'white'"
               size="20"
               class="sidebar-icon"
             >
               {{ item.icon }}
-            </VIcon>
+            </v-icon>
           </template>
-          <VListItemTitle
+          <v-list-item-title
             :class="[
               'sidebar-item-title',
               { 'sidebar-item-title-active': isActive(item.route) },
             ]"
           >
             {{ item.title }}
-          </VListItemTitle>
+          </v-list-item-title>
           <template #append v-if="item.hasSubmenu">
-            <VIcon color="white" size="16">mdi-chevron-down</VIcon>
+            <v-icon color="white" size="16">mdi-chevron-down</v-icon>
           </template>
-        </VListItem>
-      </VList>
+        </v-list-item>
+      </v-list>
 
       <div class="sidebar-footer">
         <img
@@ -90,9 +90,9 @@
           @error="console.log('Erro ao carregar logo AGETIC')"
         />
 
-        <VImg v-if="false" :src="logoAgetic" max-width="80" alt="Logo AGETIC" />
+        <v-img v-if="false" :src="logoAgetic" max-width="80" alt="Logo AGETIC" />
       </div>
-    </VNavigationDrawer>
+    </v-navigation-drawer>
   </div>
 </template>
 
