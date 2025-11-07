@@ -25,6 +25,7 @@ declare module 'vue-router/auto-routes' {
     '/inventario/': RouteRecordInfo<'/inventario/', '/inventario', Record<never, never>, Record<never, never>>,
     '/inventario/adicionar/': RouteRecordInfo<'/inventario/adicionar/', '/inventario/adicionar', Record<never, never>, Record<never, never>>,
     '/inventario/editar/[id]/': RouteRecordInfo<'/inventario/editar/[id]/', '/inventario/editar/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
+    '/login/': RouteRecordInfo<'/login/', '/login', Record<never, never>, Record<never, never>>,
     '/movimentacao/': RouteRecordInfo<'/movimentacao/', '/movimentacao', Record<never, never>, Record<never, never>>,
     '/movimentacao/adicionar/': RouteRecordInfo<'/movimentacao/adicionar/', '/movimentacao/adicionar', Record<never, never>, Record<never, never>>,
     '/relatorios/': RouteRecordInfo<'/relatorios/', '/relatorios', Record<never, never>, Record<never, never>>,
@@ -33,5 +34,6 @@ declare module 'vue-router/auto-routes' {
     '/relatorios/estoque/': RouteRecordInfo<'/relatorios/estoque/', '/relatorios/estoque', Record<never, never>, Record<never, never>>,
     '/relatorios/saida/': RouteRecordInfo<'/relatorios/saida/', '/relatorios/saida', Record<never, never>, Record<never, never>>,
     '/setores/': RouteRecordInfo<'/setores/', '/setores', Record<never, never>, Record<never, never>>,
+    '/usuarios/': RouteRecordInfo<'/usuarios/', '/usuarios', Record<never, never>, Record<never, never>>,
   }
 }

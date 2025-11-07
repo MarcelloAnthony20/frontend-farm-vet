@@ -4,8 +4,47 @@
       <VAppBarNavIcon @click="drawer = !drawer" />
       <VToolbarTitle class="white--text">FARMVET</VToolbarTitle>
       <VSpacer />
-      <VBtn icon><VIcon class="white--text">mdi-help-circle</VIcon></VBtn>
-      <VBtn icon><VIcon class="white--text">mdi-account</VIcon></VBtn>
+      
+      <!-- Menu do usuário logado -->
+      <VMenu v-if="authStore.isAuthenticated" offset-y>
+        <template #activator="{ props }">
+          <VBtn icon v-bind="props">
+            <VIcon class="white--text">mdi-account-circle</VIcon>
+          </VBtn>
+        </template>
+        
+        <VCard class="user-menu-card">
+          <VCardText class="pa-3">
+            <div class="d-flex align-center mb-3">
+              <VAvatar color="primary" class="mr-3">
+                <VIcon color="white">mdi-account</VIcon>
+              </VAvatar>
+              <div>
+                <div class="font-weight-bold">{{ authStore.userName }}</div>
+                <div class="text-body-2 text-grey-darken-1">{{ authStore.userEmail }}</div>
+              </div>
+            </div>
+            
+            <VDivider class="mb-2" />
+            
+            <VBtn
+              block
+              variant="outlined"
+              color="error"
+              prepend-icon="mdi-logout"
+              @click="handleLogout"
+              :loading="authStore.isLoading"
+            >
+              Sair
+            </VBtn>
+          </VCardText>
+        </VCard>
+      </VMenu>
+      
+      <!-- Botão de login se não estiver autenticado -->
+      <VBtn v-else icon @click="goToLogin">
+        <VIcon class="white--text">mdi-login</VIcon>
+      </VBtn>
     </VAppBar>
 
     <VNavigationDrawer v-model="drawer" app class="sidebar-drawer">
@@ -61,10 +100,12 @@
 import logoAgetic from "@/assets/images/rodape.png";
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useAuthStore } from '@/stores/auth';
 
 const drawer = ref(true);
 const router = useRouter();
 const route = useRoute();
+const authStore = useAuthStore();
 
 const items = [
   {
@@ -114,6 +155,12 @@ const items = [
     route: "/estoque",
     icon: "mdi-cube-outline",
     hasSubmenu: false,
+  },
+  {
+    title: "Usuários",
+    route: "/usuarios",
+    icon: "mdi-account-cog",
+    hasSubmenu: false,
   }
 ];
 
@@ -123,6 +170,21 @@ function goTo(route) {
 
 function isActive(itemRoute) {
   return route.path === itemRoute || route.path.startsWith(itemRoute + "/");
+}
+
+// Função para ir para login
+function goToLogin() {
+  router.push('/login');
+}
+
+// Função para fazer logout
+async function handleLogout() {
+  try {
+    await authStore.logout();
+    router.push('/login');
+  } catch (error) {
+    console.error('Erro no logout:', error);
+  }
 }
 </script>
 
@@ -243,6 +305,18 @@ function isActive(itemRoute) {
   padding: 8px;
   border-radius: 4px;
   border: 1px dashed rgba(255, 255, 255, 0.3);
+}
+
+/* Menu do usuário */
+.user-menu-card {
+  min-width: 280px;
+  border-radius: 8px !important;
+}
+
+.user-menu-card .v-btn {
+  border-radius: 6px !important;
+  text-transform: none;
+  font-weight: 500;
 }
 
 /* Vuetify overrides para garantir o estilo correto */
