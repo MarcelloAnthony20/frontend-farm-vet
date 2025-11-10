@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" max-width="900px" persistent>
+  <v-dialog v-model="dialog" max-width="900px">
     <v-card class="item-viewer-dialog">
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">

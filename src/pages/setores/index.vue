@@ -175,7 +175,7 @@
   </div>
 
   <!-- Dialog de Formulário -->
-  <v-dialog v-model="dialog" max-width="500px" persistent>
+  <v-dialog v-model="dialog" max-width="500px">
     <v-card class="sector-form-dialog">
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">
@@ -249,7 +249,7 @@
   </v-dialog>
 
   <!-- Modal de Confirmação de Desativação -->
-  <v-dialog v-model="deleteDialog" max-width="500px" persistent>
+  <v-dialog v-model="deleteDialog" max-width="500px">
     <v-card class="deactivate-dialog">
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">
