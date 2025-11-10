@@ -115,7 +115,7 @@ export default {
         } else {
           this.snackMessage = "Movimentação salva com sucesso!";
           this.snackbarSuccess = true;
-          setTimeout(() => this.$router.go('/movimentacao'), 2000);
+          setTimeout(() => this.$router.push('/movimentacao'), 2000);
         }
       } catch (e) {
         this.snackMessage =
@@ -150,7 +150,7 @@ export default {
         } else {
           this.snackMessage = "Lote adicionado com sucesso!";
           this.snackbarSuccess = true;
-          setTimeout(() => this.$router.go(), 2000);
+          setTimeout(() => this.$router.push('/movimentacao'), 2000);
         }
       } catch (e) {
         this.snackMessage = e?.message || "Erro ao adicionar lote.";
@@ -168,7 +168,7 @@ export default {
         } else {
           this.snackMessage = "Movimentação adicionada com sucesso!";
           this.snackbarSuccess = true;
-          setTimeout(() => this.$router.go('/movimentacao'), 2000);
+          setTimeout(() => this.$router.push('/movimentacao'), 2000);
         }
       } catch (e) {
         this.snackMessage = e?.message || "Erro inesperado ao salvar.";
