@@ -115,7 +115,7 @@ export default {
         } else {
           this.snackMessage = "Movimentação salva com sucesso!";
           this.snackbarSuccess = true;
-          setTimeout(() => this.$router.go('/movimentacao'), 2000);
+          setTimeout(() => this.$router.push('/movimentacao'), 2000);
         }
       } catch (e) {
         this.snackMessage =
