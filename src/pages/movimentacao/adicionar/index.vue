@@ -71,9 +71,9 @@ export default {
       snackbarError: false,
       snackbarSuccess: false,
       snackMessage: "",
-      tipoMovimentacao: 'Entrada', // valor atual do select
+      tipoMovimentacao: 'Entrada', 
       tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"],
-      serverErrors: {}, // Armazena erros do servidor
+      serverErrors: {}, 
     };
   },
   mounted() {
@@ -97,14 +97,14 @@ export default {
     async movementSubmit(movimentacaoData) {
       try {
         this.loading = true;
-        this.serverErrors = {}; // Limpa erros anteriores
+        this.serverErrors = {}; 
         
         const res = await apiMovement.addMovement(movimentacaoData);
 
         const isError = res?.status === "error" || res?.success === false;
 
         if (isError) {
-          // Captura erros de validação do servidor
+
           if (res?.errors) {
             this.serverErrors = res.errors;
           }
@@ -115,7 +115,7 @@ export default {
         } else {
           this.snackMessage = "Movimentação salva com sucesso!";
           this.snackbarSuccess = true;
-          setTimeout(() => this.$router.go(), 2000);
+          setTimeout(() => this.$router.go('/movimentacao'), 2000);
         }
       } catch (e) {
         this.snackMessage =
@@ -126,22 +126,18 @@ export default {
       }
     },
 
-    handleSuccess(res) {
-      console.log("handleSuccess chamado com:", res);
-      this.serverErrors = {}; // Limpa erros
+    handleSuccess() {
+      this.serverErrors = {}; 
       this.snackMessage = "Movimentação salva com sucesso!";
       this.snackbarSuccess = true;
-      // Só recarrega após sucesso confirmado
       setTimeout(() => {
         this.$router.push('/movimentacao');
       }, 2000);
     },
 
     handleError(message) {
-      console.log("handleError chamado com:", message);
       this.snackMessage = message || "Erro ao salvar movimentação.";
       this.snackbarError = true;
-      // NÃO recarrega - permite que o usuário corrija o erro
     },
 
     async loteSubmit(loteData) {
@@ -172,7 +168,7 @@ export default {
         } else {
           this.snackMessage = "Movimentação adicionada com sucesso!";
           this.snackbarSuccess = true;
-          setTimeout(() => this.$router.go(), 2000);
+          setTimeout(() => this.$router.go('/movimentacao'), 2000);
         }
       } catch (e) {
         this.snackMessage = e?.message || "Erro inesperado ao salvar.";

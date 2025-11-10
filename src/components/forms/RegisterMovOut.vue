@@ -297,7 +297,6 @@ export default {
     async fetchBatch(id, quantity) {
       if (id !== 0) {
         const res = await apiLote.calcBatch(id, quantity);
-        console.log(`Retorno da API calcBatch:`, res);
         if (res.length > 0) {
           const total = res.reduce((sum, b) => sum + b.quantidade_debitada, 0);
           return {
@@ -349,12 +348,6 @@ export default {
         return;
       }
 
-      console.log(`Buscando batch para:`, {
-        itemName: item.name,
-        itemId: item.itemId,
-        quantity: item.quantity,
-      });
-
       try {
         const { total, loteIds, loteNumber } = await this.fetchBatch(
           item.itemId,
@@ -365,14 +358,7 @@ export default {
         item.loteNumber = loteNumber || "Não há lotes ativos";
         item.quantityLimit = total;
 
-        console.log(`Resultado do batch:`, {
-          total,
-          loteIds: item.loteIds,
-          loteNumber: item.loteNumber,
-          quantityLimit: item.quantityLimit,
-        });
-
-        // Força atualização reativa
+   
         this.$forceUpdate();
       } catch (error) {
         console.error("Erro ao buscar lote:", error);
@@ -427,8 +413,6 @@ export default {
           valor_total: parseFloat(item.quantityLimit * item.quantity),
         })),
       };
-
-      console.log("Payload final:", payload);
       
       try {
         const res = await apiMovement.addMovement(payload);
@@ -436,7 +420,6 @@ export default {
         const isError = res?.status === "error" || res?.success === false;
 
         if (isError) {
-          console.log("Erro detectado! Res completo:", JSON.stringify(res, null, 2));
           if (res?.errors) {
             this.localErrors = res.errors;
             await this.$nextTick();
@@ -448,7 +431,6 @@ export default {
           return; 
         } 
         
-        console.log("Sucesso na movimentação!");
         this.$emit("submitSuccess", res);
         this.loading = false; 
       } catch (e) {
@@ -487,7 +469,6 @@ h4 {
 .botoes-acao {
   display: flex;
   gap: 16px;
-  /* margin-top: 16px; */
 }
 .cancel-btn {
   text-transform: none;
