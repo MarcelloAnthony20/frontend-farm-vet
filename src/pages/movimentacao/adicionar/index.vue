@@ -28,7 +28,12 @@
         </div>
 
         <div v-else-if="tipoMovimentacao === 'Saída'">
-          <RegisterMovOut @submitForm="movementSubmit" :loading="loading" />
+          <RegisterMovOut 
+            :loading="loading"
+            :serverErrors="serverErrors"
+            @submitSuccess="handleSuccess"
+            @submitError="handleError"
+          />
         </div>
 
         <v-snackbar v-model="snackbarSuccess" :timeout="2000" color="green">
@@ -67,7 +72,8 @@ export default {
       snackbarSuccess: false,
       snackMessage: "",
       tipoMovimentacao: 'Entrada', // valor atual do select
-      tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"], 
+      tiposMovimentacao: ["Entrada", "Vencimento", "Perda", "Saída"],
+      serverErrors: {}, // Armazena erros do servidor
     };
   },
   mounted() {
@@ -91,11 +97,18 @@ export default {
     async movementSubmit(movimentacaoData) {
       try {
         this.loading = true;
+        this.serverErrors = {}; // Limpa erros anteriores
+        
         const res = await apiMovement.addMovement(movimentacaoData);
 
         const isError = res?.status === "error" || res?.success === false;
 
         if (isError) {
+          // Captura erros de validação do servidor
+          if (res?.errors) {
+            this.serverErrors = res.errors;
+          }
+          
           this.snackMessage =
             res?.message || res?.error || "Erro ao salvar movimentação.";
           this.snackbarError = true;
@@ -111,6 +124,24 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+
+    handleSuccess(res) {
+      console.log("handleSuccess chamado com:", res);
+      this.serverErrors = {}; // Limpa erros
+      this.snackMessage = "Movimentação salva com sucesso!";
+      this.snackbarSuccess = true;
+      // Só recarrega após sucesso confirmado
+      setTimeout(() => {
+        this.$router.push('/movimentacao');
+      }, 2000);
+    },
+
+    handleError(message) {
+      console.log("handleError chamado com:", message);
+      this.snackMessage = message || "Erro ao salvar movimentação.";
+      this.snackbarError = true;
+      // NÃO recarrega - permite que o usuário corrija o erro
     },
 
     async loteSubmit(loteData) {

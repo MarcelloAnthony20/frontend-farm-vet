@@ -89,7 +89,7 @@
               variant="outlined"
               :no-data-text="'Nenhum item encontrado'"
               @update:search="fetchItems"
-              @blur="updateBatch(item)"
+              @update:model-value="updateBatch(item)"
               :rules="requiredRule"
             />
           </v-col>
@@ -99,7 +99,7 @@
               label="Quantidade*"
               variant="outlined"
               :rules="[...requiredRule, ...numberRule, outOfStockRule(item)]"
-              @input="updateBatch(item)"
+              @update:model-value="updateBatch(item)"
             />
           </v-col>
           <v-col cols="12" md="3">
@@ -107,6 +107,9 @@
               v-model="item.request"
               label="Requerimento"
               variant="outlined"
+              :rules="requerimentoRules"
+              :error="!!(localErrors?.requerimento || serverErrors?.requerimento)"
+              :error-messages="localErrors?.requerimento || serverErrors?.requerimento || []"
             />
           </v-col>
         </v-row>
@@ -116,7 +119,7 @@
             <v-textarea
               v-model="item.loteNumber"
               label="Número do Lote (Preenchimento automático)"
-              disabled="true"
+              :disabled="true"
               variant="outlined"
               readonly
               rows="1"
@@ -177,15 +180,24 @@
 import apiItem from "@/services/apiItem";
 import apiLote from "@/services/apiLote";
 import apiSector from "@/services/apiSector";
+import apiMovement from "@/services/apiMovement";
 
 export default {
+  props: {
+    serverErrors: {
+      type: Object,
+      default: () => ({})
+    }
+  },
   data() {
     return {
       loading: false,
+      localErrors: {}, 
       itemList: [],
       itemNames: [],
       setorList: [],
       setorNames: [],
+      updateBatchTimeout: null,
       items: [
         {
           itemId: 0,
@@ -212,6 +224,28 @@ export default {
       ],
       requiredRule: [(v) => !!v || "Obrigatório"],
     };
+  },
+
+  watch: {
+    'items.0.request'(newVal) {
+      if (newVal && this.localErrors?.requerimento) {
+        delete this.localErrors.requerimento;
+      }
+    }
+  },
+
+  computed: {
+    requerimentoRules() {
+      const errors = this.localErrors?.requerimento || this.serverErrors?.requerimento;
+      if (errors) {
+        const message = Array.isArray(errors) ? errors[0] : errors;
+        return [
+          (v) => !!v || message,
+          (v) => (v && v.trim().length > 0) || message
+        ];
+      }
+      return [];
+    }
   },
 
   methods: {
@@ -273,14 +307,46 @@ export default {
     },
 
     async updateBatch(item) {
-      if (item.name && item.quantity) {
-        item.itemId = this.itemList.find((i) => i.name === item.name)?.id || 0;
-        console.log(`Atualizando batch para o item:`, {
-          itemName: item.name,
-          itemId: item.itemId,
-          quantity: item.quantity,
-        });
 
+      if (!item.name || !item.quantity) {
+        item.loteNumber = "";
+        item.quantityLimit = 0;
+        return;
+      }
+
+      let itemData = this.itemList.find((i) => i.name === item.name);
+      
+      if (!itemData) {
+        try {
+          const res = await apiItem.getSearchItems(item.name);
+          if (res && res.length > 0) {
+            itemData = res.find((i) => i.nome === item.name);
+            if (itemData) {
+              this.itemList.push({ id: itemData.id, name: itemData.nome });
+              item.itemId = itemData.id;
+            }
+          }
+        } catch (error) {
+          console.error("Erro ao buscar item:", error);
+        }
+      } else {
+        item.itemId = itemData.id;
+      }
+      
+      if (!item.itemId || item.itemId === 0) {
+        console.warn("Item não encontrado!");
+        item.loteNumber = "Item não encontrado";
+        item.quantityLimit = 0;
+        return;
+      }
+
+      console.log(`Buscando batch para:`, {
+        itemName: item.name,
+        itemId: item.itemId,
+        quantity: item.quantity,
+      });
+
+      try {
         const { total, loteIds, loteNumber } = await this.fetchBatch(
           item.itemId,
           item.quantity
@@ -291,10 +357,18 @@ export default {
         item.quantityLimit = total;
 
         console.log(`Resultado do batch:`, {
+          total,
           loteIds: item.loteIds,
           loteNumber: item.loteNumber,
           quantityLimit: item.quantityLimit,
         });
+
+        // Força atualização reativa
+        this.$forceUpdate();
+      } catch (error) {
+        console.error("Erro ao buscar lote:", error);
+        item.loteNumber = "Erro ao buscar lote";
+        item.quantityLimit = 0;
       }
     },
 
@@ -312,6 +386,8 @@ export default {
 
     async submitForm() {
       this.loading = true;
+      this.localErrors = {};
+      
       const valid = await this.$refs.form.validate();
       if (!valid.valid) {
         this.loading = false;
@@ -344,14 +420,45 @@ export default {
       };
 
       console.log("Payload final:", payload);
-      this.$emit("submitForm", payload);
-      this.loading = false;
+      
+      try {
+        const res = await apiMovement.addMovement(payload);
+        
+        const isError = res?.status === "error" || res?.success === false;
+
+        if (isError) {
+          console.log("Erro detectado! Res completo:", JSON.stringify(res, null, 2));
+          if (res?.errors) {
+            this.localErrors = res.errors;
+            await this.$nextTick();
+            await this.$refs.form.validate();
+          }
+          
+          this.$emit("submitError", res?.message || "Erro ao salvar movimentação.");
+          this.loading = false;
+          return; 
+        } 
+        
+        console.log("Sucesso na movimentação!");
+        this.$emit("submitSuccess", res);
+        this.loading = false; 
+      } catch (e) {
+        console.error("Exceção ao salvar movimentação:", e);
+        this.$emit("submitError", e?.message || "Erro inesperado ao salvar movimentação.");
+        this.loading = false;
+      }
     },
   },
 
   mounted() {
     this.fetchItems();
     this.fetchSetores();
+  },
+
+  beforeUnmount() {
+    if (this.updateBatchTimeout) {
+      clearTimeout(this.updateBatchTimeout);
+    }
   },
 };
 </script>
