@@ -227,10 +227,19 @@ export default {
   },
 
   watch: {
-    'items.0.request'(newVal) {
-      if (newVal && this.localErrors?.requerimento) {
-        delete this.localErrors.requerimento;
-      }
+    items: {
+      handler(newItems) {
+        // Clear requerimento error if any item's request field is non-empty
+        if (this.localErrors?.requerimento) {
+          for (const item of newItems) {
+            if (item.request && item.request.trim().length > 0) {
+              delete this.localErrors.requerimento;
+              break;
+            }
+          }
+        }
+      },
+      deep: true
     }
   },
 
