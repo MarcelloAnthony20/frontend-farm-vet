@@ -6,15 +6,14 @@
         <h1 class="page-title">Fornecedores</h1>
         <p class="page-subtitle">Use os filtros para facilitar a busca</p>
       </div>
-    
+
       <!-- Conteúdo Principal -->
       <div class="content-card">
         <!-- Barra de filtros e ações -->
         <div class="filters-bar mb-4">
           <div class="d-flex align-center gap-3">
-
             <v-spacer />
-            
+
             <!-- Campo de pesquisa -->
             <v-text-field
               id="search-input"
@@ -26,11 +25,11 @@
               variant="lined"
               density="compact"
               class="search-field"
-              style="max-width: 500px;"
+              style="max-width: 500px"
             />
-            
+
             <v-spacer />
-            
+
             <!-- Botão Adicionar Fornecedor -->
             <v-btn
               color="success"
@@ -63,7 +62,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="supplier in pageSuppliers" :key="supplier.fornecedor_id" class="table-row">
+              <tr
+                v-for="supplier in pageSuppliers"
+                :key="supplier.fornecedor_id"
+                class="table-row"
+              >
                 <td class="table-cell">{{ supplier.fornecedor_id }}</td>
                 <td class="table-cell">{{ supplier.nome }}</td>
                 <td class="table-cell">{{ formatPhone(supplier.telefone) }}</td>
@@ -79,17 +82,27 @@
                         size="small"
                         class="gear-btn"
                       >
-                        <img src="@/assets/icons/engrenagem.svg" alt="Ações" class="gear-icon" />
+                        <img
+                          src="@/assets/icons/engrenagem.svg"
+                          alt="Ações"
+                          class="gear-icon"
+                        />
                       </v-btn>
                     </template>
                     <v-list density="compact" class="action-menu">
-                      <v-list-item @click="onEdit(supplier)" class="menu-item-edit">
+                      <v-list-item
+                        @click="onEdit(supplier)"
+                        class="menu-item-edit"
+                      >
                         <template v-slot:prepend>
                           <v-icon color="primary">mdi-pencil</v-icon>
                         </template>
                         <v-list-item-title>Editar</v-list-item-title>
                       </v-list-item>
-                      <v-list-item @click="onDelete(supplier.fornecedor_id)" class="menu-item-delete">
+                      <v-list-item
+                        @click="onDelete(supplier.fornecedor_id)"
+                        class="menu-item-delete"
+                      >
                         <template v-slot:prepend>
                           <v-icon color="warning">mdi-archive</v-icon>
                         </template>
@@ -101,24 +114,31 @@
               </tr>
             </tbody>
           </v-table>
-    
 
           <!-- Mensagens de erro ou vazio -->
           <div v-else class="empty-state text-center pa-8">
             <div v-if="errorMessage">
-              <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+              <v-icon size="64" color="error" class="mb-4"
+                >mdi-alert-circle-outline</v-icon
+              >
               <p class="text-h6 mb-2">Erro ao carregar fornecedores</p>
-              <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+              <p class="text-body-2 text-grey-darken-1">
+                Um erro ocorreu no sistema. Por favor, tente novamente mais
+                tarde.
+              </p>
             </div>
             <div v-else>
-              <v-icon size="64" color="primary" class="mb-4">mdi-folder-open-outline</v-icon>
+              <v-icon size="64" color="primary" class="mb-4"
+                >mdi-folder-open-outline</v-icon
+              >
               <p class="text-h6 mb-2">Nenhum fornecedor encontrado</p>
-              <p class="text-body-2 text-grey-darken-1 mb-4">
-                {{ query ? 'Não há fornecedores que correspondam à sua busca.' : 'Ainda não há fornecedores cadastrados no sistema.' }}
+              <p class="text-body-2 text-grey-darken-1">
+                {{
+                  query
+                    ? "Não há fornecedores que correspondam à sua busca."
+                    : "Ainda não há fornecedores cadastrados no sistema."
+                }}
               </p>
-              <v-btn v-if="!query" color="success" prepend-icon="mdi-plus" @click="openForm()">
-                Cadastrar primeiro fornecedor
-              </v-btn>
             </div>
           </div>
 
@@ -133,15 +153,17 @@
                   variant="outlined"
                   density="compact"
                   hide-details
-                  style="width: 70px;"
+                  style="width: 70px"
                   @update:model-value="onItemsPerPageChange"
                 />
               </div>
-              
+
               <div class="text-body-2">
-                {{ Math.min((page - 1) * itemsPerPage + 1, totalItems) }} - {{ Math.min(page * itemsPerPage, totalItems) }} de {{ totalItems }}
+                {{ Math.min((page - 1) * itemsPerPage + 1, totalItems) }} -
+                {{ Math.min(page * itemsPerPage, totalItems) }} de
+                {{ totalItems }}
               </div>
-              
+
               <v-pagination
                 v-model="page"
                 :length="maxPage"
@@ -172,20 +194,33 @@
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">
           <span>Desativar Fornecedor</span>
-          <v-btn icon variant="text" size="small" @click="cancelDelete" :disabled="loading">
+          <v-btn
+            icon
+            variant="text"
+            size="small"
+            @click="cancelDelete"
+            :disabled="loading"
+          >
             <v-icon>mdi-close</v-icon>
           </v-btn>
         </div>
       </v-card-title>
-      
+
       <v-card-text class="dialog-content">
         <div class="confirmation-message">
-          <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
-          <p class="text-h6 mb-2">Tem certeza que deseja desativar o Fornecedor selecionado?</p>
-          <p class="text-body-2 text-grey-darken-1">Esta ação irá remover o fornecedor das listagens principais, mas poderá ser reativado posteriormente.</p>
+          <v-icon size="48" color="warning" class="mb-4"
+            >mdi-alert-circle-outline</v-icon
+          >
+          <p class="text-h6 mb-2">
+            Tem certeza que deseja desativar o Fornecedor selecionado?
+          </p>
+          <p class="text-body-2 text-grey-darken-1">
+            Esta ação irá remover o fornecedor das listagens principais, mas
+            poderá ser reativado posteriormente.
+          </p>
         </div>
       </v-card-text>
-      
+
       <v-card-actions class="dialog-actions pa-4">
         <v-btn
           variant="outlined"
@@ -220,8 +255,8 @@
 </template>
 
 <script>
-import SupplierForm from '@/components/forms/SupplierForm.vue'
-import apiSupplier from '@/services/apiSupplier'
+import SupplierForm from "@/components/forms/SupplierForm.vue";
+import apiSupplier from "@/services/apiSupplier";
 
 export default {
   components: { SupplierForm },
@@ -232,11 +267,11 @@ export default {
       deleteDialog: false,
       supplierToDelete: null,
       loading: false,
-      currentSupplier: { name: '', phone: '', cnpj: '', email: '' },
+      currentSupplier: { name: "", phone: "", cnpj: "", email: "" },
       editingId: null,
       snackbarError: false,
       snackbarSuccess: false,
-      snackMessage: '',
+      snackMessage: "",
       errorMessage: false,
       suppliers: [],
       pageSuppliers: [],
@@ -244,189 +279,197 @@ export default {
       maxPage: 0,
       itemsPerPage: 10,
       totalItems: 0,
-      query: '',
-      serverErrors: {}
-    }
+      query: "",
+      serverErrors: {},
+    };
   },
 
   methods: {
     openForm() {
-      this.editingId = null
-      this.currentSupplier = { name: '', phone: '', cnpj: '', email: '' }
-      this.serverErrors = {}
-      this.snackMessage = ''
-      this.snackbarError = false
-      this.dialog = true
+      this.editingId = null;
+      this.currentSupplier = { name: "", phone: "", cnpj: "", email: "" };
+      this.serverErrors = {};
+      this.snackMessage = "";
+      this.snackbarError = false;
+      this.dialog = true;
     },
 
     onEdit(supplier) {
-      this.editingId = supplier.fornecedor_id
+      this.editingId = supplier.fornecedor_id;
       this.currentSupplier = {
-        name:  supplier.nome,
+        name: supplier.nome,
         phone: supplier.telefone,
-        cnpj:  supplier.cnpj,
-        email: supplier.email
-      }
-      this.serverErrors = {}
-      this.snackMessage = ''
-      this.snackbarError = false
-      this.dialog = true
+        cnpj: supplier.cnpj,
+        email: supplier.email,
+      };
+      this.serverErrors = {};
+      this.snackMessage = "";
+      this.snackbarError = false;
+      this.dialog = true;
     },
 
     onDelete(id) {
-      this.supplierToDelete = id
-      this.deleteDialog = true
+      this.supplierToDelete = id;
+      this.deleteDialog = true;
     },
 
     cancelDelete() {
-      this.deleteDialog = false
-      this.supplierToDelete = null
+      this.deleteDialog = false;
+      this.supplierToDelete = null;
     },
 
     async confirmDelete() {
-      if (!this.supplierToDelete) return
-      
-      this.loading = true
+      if (!this.supplierToDelete) return;
+
+      this.loading = true;
       try {
-        const res = await apiSupplier.deleteSupplier(this.supplierToDelete)
+        const res = await apiSupplier.deleteSupplier(this.supplierToDelete);
         if (res.success) {
-          this.snackMessage = 'Fornecedor desativado com sucesso!'
-          this.snackbarSuccess = true
-          this.deleteDialog = false
-          this.supplierToDelete = null
-          await this.loadData(this.query, this.page)
+          this.snackMessage = "Fornecedor desativado com sucesso!";
+          this.snackbarSuccess = true;
+          this.deleteDialog = false;
+          this.supplierToDelete = null;
+          await this.loadData(this.query, this.page);
         } else {
-          this.snackMessage = res.message || 'Erro ao desativar fornecedor.'
-          this.snackbarError = true
+          this.snackMessage = res.message || "Erro ao desativar fornecedor.";
+          this.snackbarError = true;
         }
       } catch (error) {
-        this.snackMessage = 'Erro inesperado ao desativar fornecedor.'
-        this.snackbarError = true
+        this.snackMessage = "Erro inesperado ao desativar fornecedor.";
+        this.snackbarError = true;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     async onSubmitForm(payload) {
-      this.loading = true
-      this.serverErrors = {} // Limpa erros anteriores
-      this.snackMessage = ''
-      this.snackbarError = false
-      
+      this.loading = true;
+      this.serverErrors = {}; // Limpa erros anteriores
+      this.snackMessage = "";
+      this.snackbarError = false;
+
       try {
-        let res
+        let res;
         if (this.editingId) {
-          res = await apiSupplier.updateSupplier(this.editingId, payload)
+          res = await apiSupplier.updateSupplier(this.editingId, payload);
         } else {
-          res = await apiSupplier.addSupplier(payload)
+          res = await apiSupplier.addSupplier(payload);
         }
 
         if (res.success) {
-          this.dialog = false
+          this.dialog = false;
           this.snackMessage = this.editingId
-            ? 'Fornecedor atualizado com sucesso!'
-            : 'Fornecedor adicionado com sucesso!'
-          this.snackbarSuccess = true
-          this.page = 1
-          await this.loadData(this.query, this.page)
+            ? "Fornecedor atualizado com sucesso!"
+            : "Fornecedor adicionado com sucesso!";
+          this.snackbarSuccess = true;
+          this.page = 1;
+          await this.loadData(this.query, this.page);
         } else {
           // NÃO fecha o dialog quando há erro
-          const errors = res.errors || {}
-          this.serverErrors = errors // Passa os erros para o componente filho
-          
+          const errors = res.errors || {};
+          this.serverErrors = errors; // Passa os erros para o componente filho
+
           if (errors.nome && errors.nome._isUnique) {
-            this.snackMessage = 'Já existe um fornecedor com esse nome.'
+            this.snackMessage = "Já existe um fornecedor com esse nome.";
           } else if (errors.cnpj && errors.cnpj._isUnique) {
-            this.snackMessage = 'Esse CNPJ já está cadastrado.'
+            this.snackMessage = "Esse CNPJ já está cadastrado.";
           } else if (errors.email && errors.email._isUnique) {
-            this.snackMessage = 'Esse e-mail já está em uso.'
+            this.snackMessage = "Esse e-mail já está em uso.";
           } else if (errors.telefone && errors.telefone._isUnique) {
-            this.snackMessage = 'Esse telefone já está em uso.'
+            this.snackMessage = "Esse telefone já está em uso.";
           } else {
-            this.snackMessage = res.message || 'Ocorreu um erro.'
+            this.snackMessage = res.message || "Ocorreu um erro.";
           }
-          this.snackbarError = true
+          this.snackbarError = true;
         }
       } catch (error) {
-        const responseData = error.response?.data || {}
-        const errors = responseData.errors || {}
-        this.serverErrors = errors
-        
+        const responseData = error.response?.data || {};
+        const errors = responseData.errors || {};
+        this.serverErrors = errors;
+
         if (errors.cnpj && errors.cnpj._isUnique) {
-          this.snackMessage = 'Esse CNPJ já está cadastrado.'
+          this.snackMessage = "Esse CNPJ já está cadastrado.";
         } else if (errors.nome && errors.nome._isUnique) {
-          this.snackMessage = 'Já existe um fornecedor com esse nome.'
+          this.snackMessage = "Já existe um fornecedor com esse nome.";
         } else {
-          this.snackMessage = responseData.message || 'Erro inesperado no servidor.'
+          this.snackMessage =
+            responseData.message || "Erro inesperado no servidor.";
         }
-        this.snackbarError = true
+        this.snackbarError = true;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     async loadData(query, page = 1) {
-      this.errorMessage = false
-      this.loading = true
+      this.errorMessage = false;
+      this.loading = true;
       try {
-        const response = await apiSupplier.searchSupplier(query, page, this.itemsPerPage)
+        const response = await apiSupplier.searchSupplier(
+          query,
+          page,
+          this.itemsPerPage
+        );
 
         if (!response || !Array.isArray(response.data)) {
-          throw new Error('Resposta inválida ao buscar fornecedores')
+          throw new Error("Resposta inválida ao buscar fornecedores");
         }
 
-        const { data, pagination } = response
+        const { data, pagination } = response;
 
-        this.suppliers = data
-        this.pageSuppliers = data
-        this.totalItems = pagination?.total_fornecedor ?? data.length
-        this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
-        this.page = pagination?.current_page ?? 1
+        this.suppliers = data;
+        this.pageSuppliers = data;
+        this.totalItems = pagination?.total_fornecedor ?? data.length;
+        this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0);
+        this.page = pagination?.current_page ?? 1;
       } catch (error) {
-        this.errorMessage = true
-        this.suppliers = []
-        this.pageSuppliers = []
-        this.totalItems = 0
-        this.maxPage = 0
-        this.page = 1
+        this.errorMessage = true;
+        this.suppliers = [];
+        this.pageSuppliers = [];
+        this.totalItems = 0;
+        this.maxPage = 0;
+        this.page = 1;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     pageChange(page) {
-      this.loadData(this.query, page)
+      this.loadData(this.query, page);
     },
 
     onItemsPerPageChange() {
-      this.page = 1
-      this.loadData(this.query, 1)
+      this.page = 1;
+      this.loadData(this.query, 1);
     },
 
     formatPhone(phone) {
-      if (!phone) return ''
-      const cleaned = phone.replace(/\D/g, '')
-      return cleaned.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3')
+      if (!phone) return "";
+      const cleaned = phone.replace(/\D/g, "");
+      return cleaned.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3");
     },
 
     formatCNPJ(cnpj) {
-      if (!cnpj) return ''
-      const cleaned = cnpj.replace(/\D/g, '')
-      return cleaned.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/, '$1.$2.$3/$4-$5')
+      if (!cnpj) return "";
+      const cleaned = cnpj.replace(/\D/g, "");
+      return cleaned.replace(
+        /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/,
+        "$1.$2.$3/$4-$5"
+      );
     },
 
     clearServerError(field) {
       if (this.serverErrors[field]) {
-        this.serverErrors = { ...this.serverErrors }
-        delete this.serverErrors[field]
+        this.serverErrors = { ...this.serverErrors };
+        delete this.serverErrors[field];
       }
     },
   },
 
   mounted() {
-    this.loadData(this.query, this.page)
-  }
-}
+    this.loadData(this.query, this.page);
+  },
+};
 </script>
 
 <style scoped>
@@ -438,33 +481,39 @@ export default {
 }
 
 .suppliers-page::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 20%, rgba(74, 144, 164, 0.05) 0%, transparent 50%),
-              radial-gradient(circle at 70% 80%, rgba(91, 163, 184, 0.05) 0%, transparent 50%);
+  background: radial-gradient(
+      circle at 30% 20%,
+      rgba(74, 144, 164, 0.05) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 80%,
+      rgba(91, 163, 184, 0.05) 0%,
+      transparent 50%
+    );
   pointer-events: none;
   z-index: 1;
 }
 
 .page-header {
-  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
   color: white;
   padding: 24px;
   border-radius: 8px;
   margin-bottom: 24px;
-  margin-left: 40px ;
+  margin-left: 40px;
   margin-right: 25px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   position: absolute;
   z-index: 5;
   width: 93%;
-  
 }
-
 
 .page-title {
   font-size: 28px;
@@ -487,7 +536,6 @@ export default {
   z-index: 2;
   margin-top: 60px;
   margin-left: 20px;
-  
 }
 
 .filters-bar {
@@ -499,7 +547,6 @@ export default {
   border-radius: 8px;
   margin: 30px;
   position: relative;
-
 }
 
 .filter-btn {
@@ -525,7 +572,7 @@ export default {
 }
 
 .search-field {
-  background: #D9D9D9;
+  background: #d9d9d9;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); /* sombra sempre presente */
   transition: all 0.3s ease;
@@ -604,7 +651,7 @@ export default {
 .gear-btn {
   width: 32px;
   height: 32px;
-  background-color: #1887B4;
+  background-color: #1887b4;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
@@ -641,7 +688,7 @@ export default {
 }
 
 .dialog-title {
-  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
   color: white;
   padding: 20px 24px;
   font-size: 20px;
@@ -815,19 +862,19 @@ export default {
     flex-direction: column !important;
     gap: 12px !important;
   }
-  
+
   .search-field {
     max-width: 100% !important;
   }
-  
+
   .add-btn {
     width: 100% !important;
   }
-  
+
   .suppliers-page {
     padding: 10px 0;
   }
-  
+
   .page-header,
   .filters-bar,
   .table-container {
@@ -835,12 +882,12 @@ export default {
     margin-right: -8px;
     border-radius: 0;
   }
-  
+
   .dialog-actions .v-btn {
     min-width: 100px;
     font-size: 13px;
   }
-  
+
   @media (min-width: 769px) {
     .page-header,
     .filters-bar,
