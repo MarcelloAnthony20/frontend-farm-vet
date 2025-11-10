@@ -2,130 +2,148 @@
   <div>
     <!-- Barra de filtros e ações -->
     <div class="filters-bar mb-4">
-      <div class="filters-section">
-        <!-- Linha 1: Filtros principais -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 1: Filtros principais -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-autocomplete
             v-model="filtros.setor"
             :items="setores"
             item-title="nome"
             item-value="codigo"
-            label="Setor de Saída"
+            label="Filtrar por Setor"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
-            @update:model-value="val => { filtros.setor_codigo = val || '' }"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
+            @update:model-value="
+              (val) => {
+                filtros.setor_codigo = val || '';
+              }
+            "
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-select
             v-model="filtros.tipoSaida"
             :items="tipoSaidas"
-            label="Tipo de Saída"
+            label="Filtrar por Tipo"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
           />
+        </v-col>
 
-          <v-text-field
-            v-model="filtros.nome_item"
-            label="Nome do Item"
-            variant="outlined"
-            density="compact"
-            class="search-field"
-            style="max-width: 250px;"
-            prepend-inner-icon="mdi-magnify"
-          />
-
-          <v-text-field
-            v-model="filtros.ficha_clinica"
-            label="Ficha Clínica"
-            variant="outlined"
-            density="compact"
-            class="search-field"
-            style="max-width: 200px;"
-          />
-
-          <v-spacer />
-
-          <!-- Botões de exportação -->
-          <v-btn
-            variant="outlined"
-            class="export-btn pdf-btn"
-            @click="exportarPDF"
-            prepend-icon="mdi-file-pdf-box"
-          >
-            Exportar PDF
+        <v-col cols="12" md="6" class="d-flex align-center gap-2">
+          <v-btn color="primary" @click="buscar" prepend-icon="mdi-magnify">
+            Buscar
           </v-btn>
           <v-btn
-            variant="outlined" 
-            class="export-btn excel-btn"
-            @click="exportarPlanilha"
-            prepend-icon="mdi-file-excel"
+            variant="outlined"
+            color="grey"
+            @click="limparFiltros"
+            prepend-icon="mdi-filter-remove"
           >
-            Exportar Excel
+            Limpar Filtros
           </v-btn>
-        </div>
+        </v-col>
+      </v-row>
 
-        <!-- Linha 2: Datas e categoria -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 2: Campos de data e categoria -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
             label="Data Inicial *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_inicio"
             :error-messages="erros.data_inicio ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_fim"
             label="Data Final *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_fim"
             :error-messages="erros.data_fim ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-select
             v-model="filtros.categoria"
             :items="categorias"
             item-title="text"
             item-value="value"
-            label="Categoria"
+            label="Filtrar por Categoria"
             variant="outlined"
             density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
           />
+        </v-col>
 
-          <v-spacer />
+        <v-col cols="12" md="3">
+          <v-text-field
+            v-model="filtros.nome_item"
+            label="Nome do Item"
+            variant="outlined"
+            density="compact"
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+          />
+        </v-col>
+      </v-row>
 
-          <!-- Botões de ação -->
+      <!-- Linha 3: Campos adicionais -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
+          <v-text-field
+            v-model="filtros.ficha_clinica"
+            label="Ficha Clínica"
+            variant="outlined"
+            density="compact"
+            hide-details
+          />
+        </v-col>
+      </v-row>
+
+      <!-- Linha 4: Botões de Exportação -->
+      <v-row>
+        <v-col cols="12" class="d-flex gap-2 align-center">
+          <span class="export-label">
+            <v-icon size="20">mdi-download</v-icon>
+            Exportar:
+          </span>
           <v-btn
             variant="outlined"
-            color="grey"
-            @click="limparFiltros"
-            class="action-btn"
+            class="pdf-btn"
+            @click="exportarPDF"
+            prepend-icon="mdi-file-pdf-box"
+            size="small"
           >
-            Limpar
+            PDF
           </v-btn>
           <v-btn
-            color="primary"
-            @click="buscar"
-            class="action-btn search-btn"
+            variant="outlined"
+            class="excel-btn"
+            @click="exportarPlanilha"
+            prepend-icon="mdi-file-excel"
+            size="small"
           >
-            Buscar
+            Excel
           </v-btn>
-        </div>
-      </div>
+        </v-col>
+      </v-row>
     </div>
 
     <!-- Conteúdo Principal -->
@@ -151,7 +169,9 @@
         <tbody>
           <tr v-for="(item, index) in pageItems" :key="index" class="table-row">
             <td class="table-cell">{{ item.item_nome }}</td>
-            <td class="table-cell">{{ item.valor_unitario?.toFixed(2) ?? '' }}</td>
+            <td class="table-cell">
+              {{ item.valor_unitario?.toFixed(2) ?? "" }}
+            </td>
             <td class="table-cell">{{ item.quantidade }}</td>
             <td class="table-cell">{{ item.data_saida }}</td>
             <td class="table-cell">{{ item.setor }}</td>
@@ -164,15 +184,22 @@
       <!-- Mensagens de erro ou vazio -->
       <div v-else class="empty-state text-center pa-8">
         <div v-if="errorMessage">
-          <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+          <v-icon size="64" color="error" class="mb-4"
+            >mdi-alert-circle-outline</v-icon
+          >
           <p class="text-h6 mb-2">Erro ao carregar relatório</p>
-          <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+          <p class="text-body-2 text-grey-darken-1">
+            Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.
+          </p>
         </div>
         <div v-else>
-          <v-icon size="64" color="primary" class="mb-4">mdi-file-document-outline</v-icon>
+          <v-icon size="64" color="primary" class="mb-4"
+            >mdi-file-document-outline</v-icon
+          >
           <p class="text-h6 mb-2">Nenhum dado encontrado</p>
           <p class="text-body-2 text-grey-darken-1">
-            Não há saídas de estoque para os filtros aplicados. Ajuste os filtros e tente novamente.
+            Não há saídas de estoque para os filtros aplicados. Ajuste os
+            filtros e tente novamente.
           </p>
         </div>
       </div>
@@ -188,15 +215,17 @@
               variant="outlined"
               density="compact"
               hide-details
-              style="width: 70px;"
+              style="width: 70px"
               @update:model-value="updatePagination"
             />
           </div>
-          
+
           <div class="text-body-2">
-            {{ Math.min((currentPage - 1) * itemsPerPage + 1, totalItems) }} - {{ Math.min(currentPage * itemsPerPage, totalItems) }} de {{ totalItems }}
+            {{ Math.min((currentPage - 1) * itemsPerPage + 1, totalItems) }} -
+            {{ Math.min(currentPage * itemsPerPage, totalItems) }} de
+            {{ totalItems }}
           </div>
-          
+
           <v-pagination
             v-model="currentPage"
             :length="totalPages"
@@ -211,67 +240,68 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
-import * as XLSX from 'xlsx'
-import apiRelatorio from '@/services/apiRelatorio'
-import apiSector from '@/services/apiSector'
+import { ref, onMounted, watch } from "vue";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
+import apiRelatorio from "@/services/apiRelatorio";
+import apiSector from "@/services/apiSector";
 
 interface SaidaEstoque {
-  item_nome: string
-  quantidade: number
-  data_saida: string
-  setor: string
-  ficha_clinica: string
-  valor_unitario: number
-  valor_total: number
+  item_nome: string;
+  quantidade: number;
+  data_saida: string;
+  setor: string;
+  ficha_clinica: string;
+  valor_unitario: number;
+  valor_total: number;
 }
 
-const saidas = ref<SaidaEstoque[]>([])
-const saidasFiltradas = ref<SaidaEstoque[]>([])
-const pageItems = ref<SaidaEstoque[]>([])
-const loading = ref(false)
-const errorMessage = ref(false)
-const currentPage = ref(1)
-const itemsPerPage = ref(10)
-const totalItems = ref(0)
-const totalPages = ref(0)
+const saidas = ref<SaidaEstoque[]>([]);
+const saidasFiltradas = ref<SaidaEstoque[]>([]);
+const pageItems = ref<SaidaEstoque[]>([]);
+const loading = ref(false);
+const errorMessage = ref(false);
+const currentPage = ref(1);
+const itemsPerPage = ref(10);
+const totalItems = ref(0);
+const totalPages = ref(0);
 
 const filtros = ref({
-  setor: '',
-  categoria: '',
-  tipoSaida: '',
-  setor_codigo: '',
-  nome_item: '',
-  ficha_clinica: '',
-  data_inicio: '',
-  data_fim: ''
-})
+  setor: "",
+  categoria: "",
+  tipoSaida: "Todos os Tipos", // Valor padrão definido
+  setor_codigo: "",
+  nome_item: "",
+  ficha_clinica: "",
+  data_inicio: "",
+  data_fim: "",
+});
 
 const erros = ref({
   data_inicio: false,
-  data_fim: false
-})
+  data_fim: false,
+});
 
-const setores = ref<any[]>([])
-const tipoSaidas = ['TODOS', 'Consumo FAMEZ', 'Empréstimo']
+const setores = ref<any[]>([]);
+const tipoSaidas = ["Todos os Tipos", "Consumo FAMEZ", "Empréstimo"];
 const categorias = [
-  { text: 'Medicamento Veterinário', value: 'medicamento_vet' },
-  { text: 'Medicamento Humano', value: 'farmacologico' },
-  { text: 'Material', value: 'material' }
-]
+  { text: "Todas as Categorias", value: "" },
+  { text: "Medicamento Veterinário", value: "medicamento_vet" },
+  { text: "Medicamento Humano", value: "farmacologico" },
+  { text: "Material", value: "material" },
+];
 
 async function buscar() {
-  erros.value.data_inicio = !filtros.value.data_inicio
-  erros.value.data_fim = !filtros.value.data_fim
+  erros.value.data_inicio = !filtros.value.data_inicio;
+  erros.value.data_fim = !filtros.value.data_fim;
 
   if (erros.value.data_inicio || erros.value.data_fim) {
-    return
+    return;
   }
 
-  loading.value = true
-  errorMessage.value = false
+  loading.value = true;
+  errorMessage.value = false;
 
   try {
     const { success, data } = await apiRelatorio.getRelatorioSaidas({
@@ -280,9 +310,12 @@ async function buscar() {
       setor_codigo: filtros.value.setor_codigo,
       nome_item: filtros.value.nome_item,
       ficha_clinica: filtros.value.ficha_clinica,
-      tipo_saida: filtros.value.tipoSaida === 'TODOS' ? null : filtros.value.tipoSaida,
-      categoria: filtros.value.categoria
-    })
+      tipo_saida:
+        filtros.value.tipoSaida === "Todos os Tipos"
+          ? null
+          : filtros.value.tipoSaida,
+      categoria: filtros.value.categoria,
+    });
 
     if (success && data) {
       const mapped = data.map((item: any) => ({
@@ -292,227 +325,221 @@ async function buscar() {
         setor: item.setor,
         ficha_clinica: item.ficha_clinica,
         valor_unitario: item.valor_unitario,
-        valor_total: item.valor_total ?? 0
-      }))
+        valor_total: item.valor_total ?? 0,
+      }));
 
       // Filtro apenas por nome do item (local)
-      saidas.value = mapped.filter(item => {
-        return !filtros.value.nome_item ||
-          item.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
-      })
+      saidas.value = mapped.filter((item) => {
+        return (
+          !filtros.value.nome_item ||
+          item.item_nome
+            .toLowerCase()
+            .includes(filtros.value.nome_item.toLowerCase())
+        );
+      });
 
       saidasFiltradas.value = [...saidas.value].sort((a, b) => {
-        const dateA = a.data_saida.split('-').reverse().join('-')
-        const dateB = b.data_saida.split('-').reverse().join('-')
-        return dateA.localeCompare(dateB)
-      })
+        const dateA = a.data_saida.split("-").reverse().join("-");
+        const dateB = b.data_saida.split("-").reverse().join("-");
+        return dateA.localeCompare(dateB);
+      });
 
       // Atualizar paginação
-      totalItems.value = saidasFiltradas.value.length
-      totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value)
-      currentPage.value = 1
-      updatePageItems()
+      totalItems.value = saidasFiltradas.value.length;
+      totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value);
+      currentPage.value = 1;
+      updatePageItems();
     } else {
-      saidas.value = []
-      saidasFiltradas.value = []
-      pageItems.value = []
-      totalItems.value = 0
-      totalPages.value = 0
+      saidas.value = [];
+      saidasFiltradas.value = [];
+      pageItems.value = [];
+      totalItems.value = 0;
+      totalPages.value = 0;
     }
   } catch (error) {
-    console.error('Erro ao buscar relatório de saídas:', error)
-    errorMessage.value = true
-    saidas.value = []
-    saidasFiltradas.value = []
-    pageItems.value = []
-    totalItems.value = 0
-    totalPages.value = 0
+    console.error("Erro ao buscar relatório de saídas:", error);
+    errorMessage.value = true;
+    saidas.value = [];
+    saidasFiltradas.value = [];
+    pageItems.value = [];
+    totalItems.value = 0;
+    totalPages.value = 0;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function limparFiltros() {
   filtros.value = {
-    setor: '',
-    categoria: '',
-    tipoSaida: '',
-    setor_codigo: '',
-    nome_item: '',
-    ficha_clinica: '',
-    data_inicio: '',
-    data_fim: ''
-  }
-  saidas.value = []
-  saidasFiltradas.value = []
-  pageItems.value = []
-  totalItems.value = 0
-  totalPages.value = 0
-  currentPage.value = 1
-  erros.value.data_inicio = false
-  erros.value.data_fim = false
-  errorMessage.value = false
+    setor: "",
+    categoria: "",
+    tipoSaida: "Todos os Tipos", // Manter valor padrão
+    setor_codigo: "",
+    nome_item: "",
+    ficha_clinica: "",
+    data_inicio: "",
+    data_fim: "",
+  };
+  saidas.value = [];
+  saidasFiltradas.value = [];
+  pageItems.value = [];
+  totalItems.value = 0;
+  totalPages.value = 0;
+  currentPage.value = 1;
+  erros.value.data_inicio = false;
+  erros.value.data_fim = false;
+  errorMessage.value = false;
 }
 
 function updatePageItems() {
-  const start = (currentPage.value - 1) * itemsPerPage.value
-  const end = start + itemsPerPage.value
-  pageItems.value = saidasFiltradas.value.slice(start, end)
+  const start = (currentPage.value - 1) * itemsPerPage.value;
+  const end = start + itemsPerPage.value;
+  pageItems.value = saidasFiltradas.value.slice(start, end);
 }
 
 function updatePagination() {
-  totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value)
-  currentPage.value = 1
-  updatePageItems()
+  totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value);
+  currentPage.value = 1;
+  updatePageItems();
 }
 
 function exportarPDF() {
   if (saidasFiltradas.value.length === 0) {
-    alert('Não há dados para exportar')
-    return
+    alert("Não há dados para exportar");
+    return;
   }
 
-  const dataHoje = new Date().toISOString().split('T')[0]
-  const doc = new jsPDF()
-  doc.setFontSize(18)
-  doc.text('Relatório - Saídas de Estoque', 14, 22)
-  const tableColumn = ['Item', 'V.Unitário', 'Qtd', 'Data', 'Setor', 'Ficha', 'V.Total']
-  const tableRows = saidasFiltradas.value.map(item => [
+  const dataHoje = new Date().toISOString().split("T")[0];
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Relatório - Saídas de Estoque", 14, 22);
+  const tableColumn = [
+    "Item",
+    "V.Unitário",
+    "Qtd",
+    "Data",
+    "Setor",
+    "Ficha",
+    "V.Total",
+  ];
+  const tableRows = saidasFiltradas.value.map((item) => [
     item.item_nome,
-    item.valor_unitario?.toFixed(2) ?? '',
+    item.valor_unitario?.toFixed(2) ?? "",
     item.quantidade,
     item.data_saida,
     item.setor,
     item.ficha_clinica,
-    item.valor_total.toFixed(2)
-  ])
+    item.valor_total.toFixed(2),
+  ]);
   autoTable(doc, {
     head: [tableColumn],
     body: tableRows,
-    startY: 30
-  })
-  doc.save(`relatorio_saidas_estoque_${dataHoje}.pdf`)
+    startY: 30,
+  });
+  doc.save(`relatorio_saidas_estoque_${dataHoje}.pdf`);
 }
 
 function exportarPlanilha() {
   if (saidasFiltradas.value.length === 0) {
-    alert('Não há dados para exportar')
-    return
+    alert("Não há dados para exportar");
+    return;
   }
 
-  const dataHoje = new Date().toISOString().split('T')[0]
-  const data = saidasFiltradas.value.map(item => ({
-    'Item': item.item_nome,
-    'Valor Unitário': item.valor_unitario,
-    'Quantidade Retirada': item.quantidade,
-    'Data da Saída': item.data_saida,
-    'Setor de Saída': item.setor,
-    'Ficha Clínica': item.ficha_clinica,
-    'Valor Total de Saída': item.valor_total
-  }))
-  const worksheet = XLSX.utils.json_to_sheet(data)
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Saídas')
-  XLSX.writeFile(workbook, `relatorio_saidas_estoque_${dataHoje}.xlsx`)
+  const dataHoje = new Date().toISOString().split("T")[0];
+  const data = saidasFiltradas.value.map((item) => ({
+    Item: item.item_nome,
+    "Valor Unitário": item.valor_unitario,
+    "Quantidade Retirada": item.quantidade,
+    "Data da Saída": item.data_saida,
+    "Setor de Saída": item.setor,
+    "Ficha Clínica": item.ficha_clinica,
+    "Valor Total de Saída": item.valor_total,
+  }));
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Saídas");
+  XLSX.writeFile(workbook, `relatorio_saidas_estoque_${dataHoje}.xlsx`);
 }
 
 function formatarDataParaApi(data: string): string {
-  if (!data) return ''
-  const [ano, mes, dia] = data.split('-')
-  return `${dia}-${mes}-${ano}`
+  if (!data) return "";
+  const [ano, mes, dia] = data.split("-");
+  return `${dia}-${mes}-${ano}`;
 }
 
 async function fetchSectors() {
   try {
-    const res = await apiSector.getSectors()
-    setores.value = res.map((sector: any) => ({
-      codigo: sector.codigo,
-      nome: sector.nome
-    }))
+    const res = await apiSector.getSectors();
+    setores.value = [
+      { codigo: "", nome: "Todos os Setores" }, // Opção para todos os setores
+      ...res.map((sector: any) => ({
+        codigo: sector.codigo,
+        nome: sector.nome,
+      })),
+    ];
   } catch (error) {
-    console.error('Erro ao buscar setores:', error)
+    console.error("Erro ao buscar setores:", error);
   }
 }
 
 // watch para limpar erros automaticamente
-watch(() => filtros.value.data_inicio, (newVal) => {
-  if (newVal) erros.value.data_inicio = false
-})
+watch(
+  () => filtros.value.data_inicio,
+  (newVal) => {
+    if (newVal) erros.value.data_inicio = false;
+  }
+);
 
-watch(() => filtros.value.data_fim, (newVal) => {
-  if (newVal) erros.value.data_fim = false
-})
+watch(
+  () => filtros.value.data_fim,
+  (newVal) => {
+    if (newVal) erros.value.data_fim = false;
+  }
+);
 
 onMounted(() => {
-  fetchSectors()
-})
+  fetchSectors();
+});
 </script>
 
 <style scoped>
-.filters-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
+.filters-bar {
+  background: transparent;
+  padding: 30px;
+  margin: 0;
+  border-radius: 0;
+  position: relative;
+  z-index: 2;
+  box-shadow: none;
 }
 
-.filter-select {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.search-field .v-field--focused {
-  box-shadow: 0 6px 20px rgba(74, 144, 164, 0.25) !important;
-  transform: translateY(-2px);
-}
-
-.date-field {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.export-btn {
-  text-transform: none;
+.export-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  border: 1px solid #e0e0e0;
+  color: #757575;
 }
 
 .pdf-btn {
-  color: #d32f2f;
-  border-color: #d32f2f;
+  color: #d32f2f !important;
+  border-color: #d32f2f !important;
 }
 
 .pdf-btn:hover {
-  background-color: #d32f2f;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  background-color: #d32f2f !important;
+  color: white !important;
 }
 
 .excel-btn {
-  color: #2e7d32;
-  border-color: #2e7d32;
+  color: #2e7d32 !important;
+  border-color: #2e7d32 !important;
 }
 
 .excel-btn:hover {
-  background-color: #2e7d32;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
-}
-
-.action-btn {
-  text-transform: none;
-  font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  min-width: 100px;
-}
-
-.search-btn {
-  background-color: #1887B4;
-  box-shadow: 0 3px 12px rgba(24, 135, 180, 0.3);
+  background-color: #2e7d32 !important;
+  color: white !important;
 }
 
 .table-container {
@@ -521,7 +548,8 @@ onMounted(() => {
   position: relative;
   z-index: 2;
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  margin: 0;
 }
 
 .reports-table {
@@ -562,11 +590,11 @@ onMounted(() => {
 }
 
 .gap-2 {
-  gap: 8px;
+  gap: 8px !important;
 }
 
 .gap-3 {
-  gap: 12px;
+  gap: 12px !important;
 }
 
 /* Estado vazio */
