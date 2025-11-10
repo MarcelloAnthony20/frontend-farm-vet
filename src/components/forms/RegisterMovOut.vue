@@ -108,8 +108,8 @@
               label="Requerimento"
               variant="outlined"
               :rules="requerimentoRules"
-              :error="!!(localErrors?.requerimento || serverErrors?.requerimento)"
-              :error-messages="localErrors?.requerimento || serverErrors?.requerimento || []"
+              :error="!!(localErrors?.[index]?.request || serverErrors?.[index]?.request)"
+              :error-messages="localErrors?.[index]?.request || serverErrors?.[index]?.request || []"
             />
           </v-col>
         </v-row>
