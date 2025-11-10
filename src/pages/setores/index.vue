@@ -128,21 +128,13 @@
                 >mdi-folder-open-outline</v-icon
               >
               <p class="text-h6 mb-2">Nenhum setor encontrado</p>
-              <p class="text-body-2 text-grey-darken-1 mb-4">
+              <p class="text-body-2 text-grey-darken-1">
                 {{
                   search
                     ? "Não há setores que correspondam à sua busca."
                     : "Ainda não há setores cadastrados no sistema."
                 }}
               </p>
-              <v-btn
-                v-if="!search"
-                color="success"
-                prepend-icon="mdi-plus"
-                @click="openForm()"
-              >
-                Cadastrar primeiro setor
-              </v-btn>
             </div>
           </div>
 
