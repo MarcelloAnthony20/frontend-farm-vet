@@ -33,11 +33,7 @@
         </v-col>
 
         <v-col cols="12" md="6" class="d-flex align-center gap-2">
-          <v-btn
-            color="primary"
-            @click="buscar"
-            prepend-icon="mdi-magnify"
-          >
+          <v-btn color="primary" @click="buscar" prepend-icon="mdi-magnify">
             Buscar
           </v-btn>
           <v-btn
@@ -157,7 +153,9 @@
             <td class="table-cell">{{ item.lote }}</td>
             <td class="table-cell">{{ item.data_entrada }}</td>
             <td class="table-cell">{{ item.validade }}</td>
-            <td class="table-cell">{{ formatarOrigemParaExibicao(item.origem) }}</td>
+            <td class="table-cell">
+              {{ formatarOrigemParaExibicao(item.origem) }}
+            </td>
             <td class="table-cell">{{ item.documento_origem }}</td>
           </tr>
         </tbody>
@@ -166,15 +164,22 @@
       <!-- Mensagens de erro ou vazio -->
       <div v-else class="empty-state text-center pa-8">
         <div v-if="errorMessage">
-          <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+          <v-icon size="64" color="error" class="mb-4"
+            >mdi-alert-circle-outline</v-icon
+          >
           <p class="text-h6 mb-2">Erro ao carregar relatório</p>
-          <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+          <p class="text-body-2 text-grey-darken-1">
+            Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.
+          </p>
         </div>
         <div v-else>
-          <v-icon size="64" color="primary" class="mb-4">mdi-file-document-outline</v-icon>
+          <v-icon size="64" color="primary" class="mb-4"
+            >mdi-file-document-outline</v-icon
+          >
           <p class="text-h6 mb-2">Nenhum dado encontrado</p>
           <p class="text-body-2 text-grey-darken-1">
-            Não há entradas de estoque para os filtros aplicados. Ajuste os filtros e tente novamente.
+            Não há entradas de estoque para os filtros aplicados. Ajuste os
+            filtros e tente novamente.
           </p>
         </div>
       </div>
@@ -190,15 +195,17 @@
               variant="outlined"
               density="compact"
               hide-details
-              style="width: 70px;"
+              style="width: 70px"
               @update:model-value="updatePagination"
             />
           </div>
-          
+
           <div class="text-body-2">
-            {{ Math.min((currentPage - 1) * itemsPerPage + 1, totalItems) }} - {{ Math.min(currentPage * itemsPerPage, totalItems) }} de {{ totalItems }}
+            {{ Math.min((currentPage - 1) * itemsPerPage + 1, totalItems) }} -
+            {{ Math.min(currentPage * itemsPerPage, totalItems) }} de
+            {{ totalItems }}
           </div>
-          
+
           <v-pagination
             v-model="currentPage"
             :length="totalPages"
@@ -213,80 +220,89 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
-import * as XLSX from 'xlsx'
-import apiRelatorio from '@/services/apiRelatorio'
+import { ref, watch } from "vue";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
+import apiRelatorio from "@/services/apiRelatorio";
 
 interface EntradaEstoque {
-  item_nome: string
-  quantidade: number
-  data_entrada: string
-  origem: string
-  documento_origem: string
-  validade: string
-  lote: string
+  item_nome: string;
+  quantidade: number;
+  data_entrada: string;
+  origem: string;
+  documento_origem: string;
+  validade: string;
+  lote: string;
 }
 
-const entradas = ref<EntradaEstoque[]>([])
-const entradasFiltradas = ref<EntradaEstoque[]>([])
-const pageItems = ref<EntradaEstoque[]>([])
-const loading = ref(false)
-const errorMessage = ref(false)
-const currentPage = ref(1)
-const itemsPerPage = ref(10)
-const totalItems = ref(0)
-const totalPages = ref(0)
+const entradas = ref<EntradaEstoque[]>([]);
+const entradasFiltradas = ref<EntradaEstoque[]>([]);
+const pageItems = ref<EntradaEstoque[]>([]);
+const loading = ref(false);
+const errorMessage = ref(false);
+const currentPage = ref(1);
+const itemsPerPage = ref(10);
+const totalItems = ref(0);
+const totalPages = ref(0);
 
 const filtros = ref({
-  categoria: '',
-  origem: '',
-  data_inicio: '',
-  data_fim: '',
-  nome_item: '',
-  documento_origem: ''
-})
+  categoria: "",
+  origem: "",
+  data_inicio: "",
+  data_fim: "",
+  nome_item: "",
+  documento_origem: "",
+});
 
 const erros = ref({
   data_inicio: false,
-  data_fim: false
-})
+  data_fim: false,
+});
 
 const categorias = [
-  { text: 'Todas as Categorias', value: '' },
-  { text: 'Material', value: 'Material' },
-  { text: 'Farmacológico', value: 'Farmacológico' },
-  { text: 'Medicamento Veterinário', value: 'Medicamento Veterinário' }
-]
+  { text: "Todas as Categorias", value: "" },
+  { text: "Material", value: "Material" },
+  { text: "Farmacológico", value: "Farmacológico" },
+  { text: "Medicamento Veterinário", value: "Medicamento Veterinário" },
+];
 
 const origens = [
-  { text: 'Todas as Origens', value: '' },
-  { text: 'Compra', value: 'compra' },
-  { text: 'Devolução', value: 'devolucao' },
-  { text: 'Empréstimo', value: 'emprestimo' }
-]
+  { text: "Todas as Origens", value: "" },
+  { text: "Compra", value: "compra" },
+  { text: "Devolução", value: "devolucao" },
+  { text: "Empréstimo", value: "emprestimo" },
+];
 
 async function buscar() {
   // Validação campos obrigatórios
-  erros.value.data_inicio = !filtros.value.data_inicio
-  erros.value.data_fim = !filtros.value.data_fim
+  erros.value.data_inicio = !filtros.value.data_inicio;
+  erros.value.data_fim = !filtros.value.data_fim;
 
   if (erros.value.data_inicio || erros.value.data_fim) {
-    return
+    return;
   }
 
-  loading.value = true
-  errorMessage.value = false
+  loading.value = true;
+  errorMessage.value = false;
 
   try {
-    let tipo_item: '' | 'material' | 'farmacologico' | 'medicamento_vet' | undefined
+    let tipo_item: "material" | "farmacologico" | "medicamento_vet" | undefined;
     switch (filtros.value.categoria) {
-      case '': tipo_item = ''; break // Todas as categorias
-      case 'Material': tipo_item = 'material'; break
-      case 'Farmacológico': tipo_item = 'farmacologico'; break
-      case 'Medicamento Veterinário': tipo_item = 'medicamento_vet'; break
-      default: tipo_item = undefined
+      case "":
+        tipo_item = undefined;
+        break; // Todas as categorias
+      case "Material":
+        tipo_item = "material";
+        break;
+      case "Farmacológico":
+        tipo_item = "farmacologico";
+        break;
+      case "Medicamento Veterinário":
+        tipo_item = "medicamento_vet";
+        break;
+      default:
+        tipo_item = undefined;
     }
 
     const { success, data } = await apiRelatorio.getRelatorioEntradas({
@@ -294,7 +310,7 @@ async function buscar() {
       data_fim: formatarDataParaApi(filtros.value.data_fim),
       categoria: tipo_item,
       origem: filtros.value.origem, // Adicionar o filtro de origem
-    })
+    });
 
     if (success && data) {
       entradas.value = data.map((item: any) => ({
@@ -304,153 +320,173 @@ async function buscar() {
         origem: item.subtipo, // Corrigido: usar 'subtipo' em vez de 'tipo_entrada'
         validade: item.validade,
         lote: item.lote,
-        documento_origem: item.documento_origem
-      }))
+        documento_origem: item.documento_origem,
+      }));
 
       // Aplicar todos os filtros de texto localmente
-      entradasFiltradas.value = entradas.value.filter(e => {
-        const contemDocumento = !filtros.value.documento_origem ||
-          e.documento_origem.toLowerCase().includes(filtros.value.documento_origem.toLowerCase())
+      entradasFiltradas.value = entradas.value.filter((e) => {
+        const contemDocumento =
+          !filtros.value.documento_origem ||
+          e.documento_origem
+            .toLowerCase()
+            .includes(filtros.value.documento_origem.toLowerCase());
 
-        const contemOrigem = !filtros.value.origem ||
-          e.origem === filtros.value.origem
+        const contemOrigem =
+          !filtros.value.origem || e.origem === filtros.value.origem;
 
-        const contemNomeItem = !filtros.value.nome_item ||
-          e.item_nome.toLowerCase().includes(filtros.value.nome_item.toLowerCase())
+        const contemNomeItem =
+          !filtros.value.nome_item ||
+          e.item_nome
+            .toLowerCase()
+            .includes(filtros.value.nome_item.toLowerCase());
 
-        return contemDocumento && contemOrigem && contemNomeItem
-      })
+        return contemDocumento && contemOrigem && contemNomeItem;
+      });
 
       // Atualizar paginação
-      totalItems.value = entradasFiltradas.value.length
-      totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value)
-      currentPage.value = 1
-      updatePageItems()
+      totalItems.value = entradasFiltradas.value.length;
+      totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value);
+      currentPage.value = 1;
+      updatePageItems();
     } else {
-      entradas.value = []
-      entradasFiltradas.value = []
-      pageItems.value = []
-      totalItems.value = 0
-      totalPages.value = 0
+      entradas.value = [];
+      entradasFiltradas.value = [];
+      pageItems.value = [];
+      totalItems.value = 0;
+      totalPages.value = 0;
     }
   } catch (error) {
-    console.error('Erro ao buscar relatório:', error)
-    errorMessage.value = true
-    entradas.value = []
-    entradasFiltradas.value = []
-    pageItems.value = []
-    totalItems.value = 0
-    totalPages.value = 0
+    console.error("Erro ao buscar relatório:", error);
+    errorMessage.value = true;
+    entradas.value = [];
+    entradasFiltradas.value = [];
+    pageItems.value = [];
+    totalItems.value = 0;
+    totalPages.value = 0;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function limparFiltros() {
   filtros.value = {
-    categoria: '',
-    origem: '',
-    data_inicio: '',
-    data_fim: '',
-    nome_item: '',
-    documento_origem: ''
-  }
-  entradas.value = []
-  entradasFiltradas.value = []
-  pageItems.value = []
-  totalItems.value = 0
-  totalPages.value = 0
-  currentPage.value = 1
-  erros.value.data_inicio = false
-  erros.value.data_fim = false
-  errorMessage.value = false
+    categoria: "",
+    origem: "",
+    data_inicio: "",
+    data_fim: "",
+    nome_item: "",
+    documento_origem: "",
+  };
+  entradas.value = [];
+  entradasFiltradas.value = [];
+  pageItems.value = [];
+  totalItems.value = 0;
+  totalPages.value = 0;
+  currentPage.value = 1;
+  erros.value.data_inicio = false;
+  erros.value.data_fim = false;
+  errorMessage.value = false;
 }
 
 function updatePageItems() {
-  const start = (currentPage.value - 1) * itemsPerPage.value
-  const end = start + itemsPerPage.value
-  pageItems.value = entradasFiltradas.value.slice(start, end)
+  const start = (currentPage.value - 1) * itemsPerPage.value;
+  const end = start + itemsPerPage.value;
+  pageItems.value = entradasFiltradas.value.slice(start, end);
 }
 
 function updatePagination() {
-  totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value)
-  currentPage.value = 1
-  updatePageItems()
+  totalPages.value = Math.ceil(totalItems.value / itemsPerPage.value);
+  currentPage.value = 1;
+  updatePageItems();
 }
 
 function exportarPDF() {
   if (entradasFiltradas.value.length === 0) {
-    alert('Não há dados para exportar')
-    return
+    alert("Não há dados para exportar");
+    return;
   }
-  
-  const dataHoje = new Date().toISOString().split('T')[0]
-  const doc = new jsPDF()
-  doc.setFontSize(18)
-  doc.text('Relatório - Entradas de Estoque', 14, 22)
-  const tableColumn = ['Item', 'Qtd', 'Lote', 'Data', 'Vencimento', 'Origem', 'Documento']
-  const tableRows = entradasFiltradas.value.map(item => [
+
+  const dataHoje = new Date().toISOString().split("T")[0];
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Relatório - Entradas de Estoque", 14, 22);
+  const tableColumn = [
+    "Item",
+    "Qtd",
+    "Lote",
+    "Data",
+    "Vencimento",
+    "Origem",
+    "Documento",
+  ];
+  const tableRows = entradasFiltradas.value.map((item) => [
     item.item_nome,
     item.quantidade.toString(),
     item.lote,
     item.data_entrada,
     item.validade,
     formatarOrigemParaExibicao(item.origem),
-    item.documento_origem
-  ])
+    item.documento_origem,
+  ]);
   autoTable(doc, {
     head: [tableColumn],
     body: tableRows,
-    startY: 30
-  })
-  doc.save(`relatorio_entradas_estoque_${dataHoje}.pdf`)
+    startY: 30,
+  });
+  doc.save(`relatorio_entradas_estoque_${dataHoje}.pdf`);
 }
 
 function exportarPlanilha() {
   if (entradasFiltradas.value.length === 0) {
-    alert('Não há dados para exportar')
-    return
+    alert("Não há dados para exportar");
+    return;
   }
-  
-  const dataHoje = new Date().toISOString().split('T')[0]
-  const data = entradasFiltradas.value.map(item => ({
-    'Item': item.item_nome,
-    'Quantidade Entrada': item.quantidade,
-    'Lote Correspondente': item.lote,
-    'Data da Entrada': item.data_entrada,
-    'Vencimento': item.validade,
-    'Origem da Entrada': formatarOrigemParaExibicao(item.origem),
-    'Documento de Origem': item.documento_origem
-  }))
-  const worksheet = XLSX.utils.json_to_sheet(data)
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Entradas')
-  XLSX.writeFile(workbook, `relatorio_entradas_estoque_${dataHoje}.xlsx`)
+
+  const dataHoje = new Date().toISOString().split("T")[0];
+  const data = entradasFiltradas.value.map((item) => ({
+    Item: item.item_nome,
+    "Quantidade Entrada": item.quantidade,
+    "Lote Correspondente": item.lote,
+    "Data da Entrada": item.data_entrada,
+    Vencimento: item.validade,
+    "Origem da Entrada": formatarOrigemParaExibicao(item.origem),
+    "Documento de Origem": item.documento_origem,
+  }));
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Entradas");
+  XLSX.writeFile(workbook, `relatorio_entradas_estoque_${dataHoje}.xlsx`);
 }
 
 function formatarOrigemParaExibicao(origem: string): string {
   const mapeamento: { [key: string]: string } = {
-    'compra': 'Compra',
-    'devolucao': 'Devolução',
-    'emprestimo': 'Empréstimo'
-  }
-  return mapeamento[origem] || origem
+    compra: "Compra",
+    devolucao: "Devolução",
+    emprestimo: "Empréstimo",
+  };
+  return mapeamento[origem] || origem;
 }
 
 function formatarDataParaApi(data: string): string {
-  if (!data) return ''
-  const [ano, mes, dia] = data.split('-')
-  return `${dia}-${mes}-${ano}`
+  if (!data) return "";
+  const [ano, mes, dia] = data.split("-");
+  return `${dia}-${mes}-${ano}`;
 }
 
 // watch para limpar erros automaticamente
-watch(() => filtros.value.data_inicio, (newVal) => {
-  if (newVal) erros.value.data_inicio = false
-})
+watch(
+  () => filtros.value.data_inicio,
+  (newVal) => {
+    if (newVal) erros.value.data_inicio = false;
+  }
+);
 
-watch(() => filtros.value.data_fim, (newVal) => {
-  if (newVal) erros.value.data_fim = false
-})
+watch(
+  () => filtros.value.data_fim,
+  (newVal) => {
+    if (newVal) erros.value.data_fim = false;
+  }
+);
 </script>
 
 <style scoped>
@@ -501,7 +537,6 @@ watch(() => filtros.value.data_fim, (newVal) => {
   border-radius: 8px;
   box-shadow: none;
   margin: 0;
- 
 }
 
 .reports-table {
