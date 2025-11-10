@@ -67,7 +67,7 @@ export default {
     }
   },
 
-  async updateItem(id: number, updatedFields: ItemData) {
+  async updateItem(id: number, updatedFields: any) {
     try {
       const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
       console.log('Dados atualizados com sucesso:', response.data);
@@ -80,8 +80,8 @@ export default {
 
   async deleteItem(id: number): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/softDelete/${id}`);
-      console.log('Item deletado com sucesso:', response.data);
+      const response: AxiosResponse<ApiResponse> = await axios.patch(`${API_URL}/item/softDelete/${id}`);
+      console.log('Item desativado com sucesso:', response.data);
 
       // Atualizar o front diretamente (exemplo: emitir um evento ou chamar um callback)
       if (typeof window !== 'undefined' && window.dispatchEvent) {
@@ -91,7 +91,30 @@ export default {
 
       return response.data;
     } catch (error: any) {
-      console.error('Erro ao deletar o item:' + error.message);
+      console.error('Erro ao desativar o item:', error.message);
+      throw error;
+    }
+  },
+
+  async searchDesativados(query: string = '', page: number = 1, limit: number = 60): Promise<SearchResponse> {
+    try {
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/item/desativados/search`, { 
+        params: { query, page, limit } 
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Erro ao buscar itens desativados:', error.message);
+      return { error: error.message };
+    }
+  },
+
+  async reactivateItem(id: number): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.patch(`${API_URL}/item/reativar/${id}`);
+      console.log('Item reativado com sucesso:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Erro ao reativar o item:', error.message);
       throw error;
     }
   }

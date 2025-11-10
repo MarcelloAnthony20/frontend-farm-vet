@@ -1,0 +1,28 @@
+#!/bin/bash
+# Commit-msg hook - FarmVet Frontend
+
+commit_msg_file=$1
+commit_msg=$(cat "$commit_msg_file")
+
+# Executar commitlint e capturar resultado
+commitlint_output=$(npx --no-install commitlint --edit "$commit_msg_file" 2>&1)
+exit_code=$?
+
+if [ $exit_code -ne 0 ]; then
+  echo "" >&2
+  echo "❌ Mensagem de commit inválida: $commit_msg" >&2
+  echo "" >&2
+  echo "📋 Erro do commitlint:" >&2
+  echo "$commitlint_output" >&2
+  echo "" >&2
+
+  # Mostrar histórico de exemplos
+  bash .husky/scripts/show-commit-history.sh >&2
+
+  # Sugerir correção
+  bash .husky/scripts/suggest-commit-fix.sh "$commit_msg" >&2
+
+  exit 1
+fi
+
+exit 0

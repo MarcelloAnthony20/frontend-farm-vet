@@ -7,8 +7,8 @@ describe('F002 - Validação de obrigatoriedade de campos no cadastro de Fornece
   // 2) Page-object simplificado
   const form = {
     abrirDialog: () => cy.contains('button', 'Adicionar Fornecedor'),
-    campoTelefone: () => cy.contains('label', 'Telefone').parent().find('input'),
-    campoEmail: () => cy.contains('label', 'E-mail').parent().find('input'),
+    campoTelefone: () => cy.contains('label', /Telefone/).parent().find('input'),
+    campoEmail: () => cy.contains('label', /E-mail/).parent().find('input'),
     botaoSalvar: () => cy.contains('button', 'Salvar'),
     feedbackSucesso: () => cy.contains('Fornecedor adicionado com sucesso!')
   }

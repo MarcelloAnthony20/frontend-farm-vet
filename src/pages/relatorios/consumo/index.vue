@@ -98,8 +98,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import pdfIcon from '@/assets/icon_pdf.png'
-import excelIcon from '@/assets/icon_planilha.png'
+import pdfIcon from '@/assets/icons/icon_pdf.png'
+import excelIcon from '@/assets/icons/icon_planilha.png'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import apiRelatorio from '@/services/apiRelatorio'
@@ -137,7 +137,7 @@ const mostrarCompleto = ref(false)
 const categorias = Object.keys(categoriaApiMap)
 const units: string[] = [
   'AM 1.00 ML','AM 10.00 ML','AM 2.00 ML','AM 2.50 ML','AM 20.00 ML','AM 3.00 ML','AM 4.00 ML','AM 5.00 ML',
-  'BIS 15.00 G','BOL 100.00 ML','BOL 250.00 ML','BOL 500.00 ML','CX 100.00 UN','CX 3.00 UN','CX 50',
+  'BIS 15.00 G','BOL 100.00 ML','BOL 250.00 ML','BOL 500.00 ML','CX 100.00 UN','CX 3.00 UN','CX 50.00 UN',
   'EMB 100.00 UN','EMB 4.50 KG','EMB 500.00 G','ENV',
   'FR 1.00 L','FR 1.00 ML','FR 10.00 ML','FR 100.00 ML','FR 1000.00 ML','FR 15.00 ML','FR 150.00 ML',
   'FR 2.00 ML','FR 20.00 ML','FR 200.00 G','FR 250.00 ML','FR 3.00 ML','FR 30.00 ML','FR 5.00 ML',
@@ -289,7 +289,7 @@ async function exportarExcel() {
 // Watchers
 watch(() => filtros.value.data_inicio, v => { if (v) erros.value.data_inicio = false })
 watch(() => filtros.value.data_fim,    v => { if (v) erros.value.data_fim    = false })
-watch(mostrarCompleto, completo => {
+watch(mostrarCompleto, () => {
   if (filtros.value.data_inicio && filtros.value.data_fim) buscar()
 })
 

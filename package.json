@@ -6,12 +6,16 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint . --fix --ignore-path .gitignore",
-    "postinstall": "lefthook install",
-    "hooks:install": "lefthook install",
-    "hooks:uninstall": "lefthook uninstall",
-    "hooks:reinstall": "lefthook uninstall && lefthook install"
+    "test": "cypress run",
+    "test:open": "cypress open",
+    "test:ci": "cypress run --browser chrome --headless",
+    "type-check": "vue-tsc --noEmit",
+    "prepare": "husky",
+    "commit": "cz",
+    "commit:wizard": ".husky/scripts/commit-wizard.sh"
   },
   "dependencies": {
+    "@fnando/cnpj": "^2.0.0",
     "@jamescoyle/vue-icon": "^0.1.2",
     "@mdi/font": "7.4.47",
     "axios": "^1.7.7",
@@ -25,6 +29,8 @@
   },
   "devDependencies": {
     "@babel/types": "^7.24.7",
+    "@commitlint/cli": "^19.0.3",
+    "@commitlint/config-conventional": "^19.0.3",
     "@mdi/js": "^7.4.47",
     "@types/cypress": "^1.1.5",
     "@types/jest": "^29.5.14",
@@ -32,7 +38,9 @@
     "@types/node": "^20.17.32",
     "@vitejs/plugin-vue": "^5.0.5",
     "@vue/eslint-config-typescript": "^13.0.0",
+    "commitizen": "^4.3.0",
     "cypress": "^13.17.0",
+    "cz-conventional-changelog": "^3.3.0",
     "eslint": "^8.57.0",
     "eslint-config-standard": "^17.1.0",
     "eslint-plugin-import": "^2.29.1",
@@ -40,7 +48,8 @@
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.4.0",
     "eslint-plugin-vue": "^9.27.0",
-    "lefthook": "^1.12.3",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.0",
     "sass": "1.77.6",
     "typescript": "^5.2.2",
     "unplugin-fonts": "^1.1.1",
@@ -50,5 +59,15 @@
     "vite-plugin-vuetify": "^2.0.3",
     "vue-router": "^4.4.0",
     "vue-tsc": "^2.0.26"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
+  },
+  "lint-staged": {
+    "*.{js,ts,vue}": [
+      "eslint --fix --max-warnings 0"
+    ]
   }
 }

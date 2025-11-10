@@ -5,25 +5,28 @@
  */
 
 // Styles
-import '@mdi/font/css/materialdesignicons.css'
-import 'vuetify/styles'
+import "@mdi/font/css/materialdesignicons.css";
+import "vuetify/styles";
 
 // Composables
-import { createVuetify } from 'vuetify'
+import { createVuetify } from "vuetify";
 
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify({
   theme: {
-    defaultTheme: 'light',
+    defaultTheme: "light",
     themes: {
       light: {
         dark: false,
         colors: {
-          blue: '#0088B7',
-          green: '#1B9E8F',
-          grey: '#8c8585',
+          blue: "#0B4D66",
+          green: "#4CAF50FF",
+          grey: "#8c8585",
+          secondary: "#1887B4FF",
+          background: "#E0E0E0FF",
+          surface: "#FFFFFF",
         },
       },
     },
   },
-})
+});

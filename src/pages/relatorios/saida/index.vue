@@ -28,7 +28,7 @@
           dense
           :no-data-text="'Nenhum setor encontrado'"
           @update:modelValue="val => {
-            filtros.setor_id = val || ''
+            filtros.setor_codigo = val || ''
           }"
         />
       </v-col>
@@ -111,7 +111,7 @@
           class="elevation-1 custom-table"
           :sort-by="[{ key: 'data_saida', order: 'asc' }]"
         >
-          <template #item.data_saida="{ item }">
+          <template #[`item.data_saida`]="{ item }">
             {{ item.data_saida }}
           </template>
           <template #no-data>
@@ -127,8 +127,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
-import pdfIcon from '@/assets/icon_pdf.png'
-import excelIcon from '@/assets/icon_planilha.png'
+import pdfIcon from '@/assets/icons/icon_pdf.png'
+import excelIcon from '@/assets/icons/icon_planilha.png'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import * as XLSX from 'xlsx'
@@ -152,7 +152,7 @@ const filtros = ref({
   setor: '',
   categoria: '',
   tipoSaida: '',
-  setor_id: '',
+  setor_codigo: '',
   nome_item: '',
   ficha_clinica: '',
   data_inicio: '',
@@ -196,7 +196,7 @@ async function buscar() {
   const { success, data } = await apiRelatorio.getRelatorioSaidas({
     data_inicio: formatarDataParaApi(filtros.value.data_inicio),
     data_fim: formatarDataParaApi(filtros.value.data_fim),
-    setor_id: filtros.value.setor_id,
+    setor_codigo: filtros.value.setor_codigo,
     nome_item: filtros.value.nome_item,
     ficha_clinica: filtros.value.ficha_clinica,
     tipo_saida: filtros.value.tipoSaida === 'TODOS' ? null : filtros.value.tipoSaida,
@@ -236,7 +236,7 @@ function limparFiltros() {
     setor: '',
     categoria: '',
     tipoSaida: '',
-    setor_id: '',
+    setor_codigo: '',
     nome_item: '',
     ficha_clinica: '',
     data_inicio: '',

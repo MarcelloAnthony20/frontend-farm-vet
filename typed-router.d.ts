@@ -19,6 +19,8 @@ declare module 'vue-router/auto-routes' {
    */
   export interface RouteNamedMap {
     '/': RouteRecordInfo<'/', '/', Record<never, never>, Record<never, never>>,
+    '/desativados/': RouteRecordInfo<'/desativados/', '/desativados', Record<never, never>, Record<never, never>>,
+    '/estoque/': RouteRecordInfo<'/estoque/', '/estoque', Record<never, never>, Record<never, never>>,
     '/fornecedores/': RouteRecordInfo<'/fornecedores/', '/fornecedores', Record<never, never>, Record<never, never>>,
     '/inventario/': RouteRecordInfo<'/inventario/', '/inventario', Record<never, never>, Record<never, never>>,
     '/inventario/adicionar/': RouteRecordInfo<'/inventario/adicionar/', '/inventario/adicionar', Record<never, never>, Record<never, never>>,
@@ -26,6 +28,7 @@ declare module 'vue-router/auto-routes' {
     '/movimentacao/': RouteRecordInfo<'/movimentacao/', '/movimentacao', Record<never, never>, Record<never, never>>,
     '/movimentacao/adicionar/': RouteRecordInfo<'/movimentacao/adicionar/', '/movimentacao/adicionar', Record<never, never>, Record<never, never>>,
     '/relatorios/': RouteRecordInfo<'/relatorios/', '/relatorios', Record<never, never>, Record<never, never>>,
+    '/relatorios/consumo/': RouteRecordInfo<'/relatorios/consumo/', '/relatorios/consumo', Record<never, never>, Record<never, never>>,
     '/relatorios/entrada/': RouteRecordInfo<'/relatorios/entrada/', '/relatorios/entrada', Record<never, never>, Record<never, never>>,
     '/relatorios/estoque/': RouteRecordInfo<'/relatorios/estoque/', '/relatorios/estoque', Record<never, never>, Record<never, never>>,
     '/relatorios/saida/': RouteRecordInfo<'/relatorios/saida/', '/relatorios/saida', Record<never, never>, Record<never, never>>,

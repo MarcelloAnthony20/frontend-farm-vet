@@ -1,0 +1,76 @@
+# .dockerignore - FarmVet Frontend
+# Arquivos e pastas que não devem ser copiados para a imagem Docker
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Dependências (serão instaladas no container)
+node_modules/
+
+# Build artifacts (serão gerados no container)
+dist/
+dist-ssr/
+build/
+
+# Arquivos de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Cache
+.cache/
+.vite/
+.eslintcache
+
+# Testes
+coverage/
+.nyc_output/
+*.lcov
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Sistema Operacional
+Thumbs.db
+
+# Documentação
+README.md
+docs/
+*.md
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Husky e hooks
+.husky/
+commitlint.config.js
+
+# Cypress
+cypress/videos/
+cypress/screenshots/
+cypress.config.ts
+
+# TypeScript
+*.tsbuildinfo
+
+# Misc
+.prettierrc
+.eslintrc*
+.editorconfig
