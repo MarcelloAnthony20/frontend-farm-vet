@@ -18,7 +18,7 @@
     "@fnando/cnpj": "^2.0.0",
     "@jamescoyle/vue-icon": "^0.1.2",
     "@mdi/font": "7.4.47",
-    "axios": "^1.7.7",
+    "axios": "^1.13.2",
     "core-js": "^3.37.1",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
