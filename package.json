@@ -30,7 +30,7 @@
   "devDependencies": {
     "@babel/types": "^7.24.7",
     "@commitlint/cli": "^19.0.3",
-    "@commitlint/config-conventional": "^19.0.3",
+    "@commitlint/config-conventional": "^20.0.0",
     "@mdi/js": "^7.4.47",
     "@types/cypress": "^1.1.5",
     "@types/jest": "^29.5.14",
