@@ -135,7 +135,7 @@
   </div>
 
   <!-- Modal de Confirmação de Reativação -->
-  <v-dialog v-model="showReactivateDialog" max-width="500px" persistent>
+  <v-dialog v-model="showReactivateDialog" max-width="500px">
     <v-card class="reactivate-dialog">
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">

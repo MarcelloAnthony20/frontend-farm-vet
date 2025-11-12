@@ -34,7 +34,7 @@
           </div>
           <div class="stats-content">
             <div class="stats-value">{{ allItemsCount || "0" }}</div>
-            <div class="stats-label">Total de Itens</div>
+            <div class="stats-label">Itens Registrados</div>
             <div class="stats-description">Quantidade de itens que estão registrados no inventário.</div>
           </div>
         </div>

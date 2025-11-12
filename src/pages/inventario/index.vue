@@ -164,7 +164,7 @@
     />
 
     <!-- Modal de Confirmação de Desativação -->
-    <v-dialog v-model="dialogConfirm" max-width="500px" persistent>
+    <v-dialog v-model="dialogConfirm" max-width="500px">
       <v-card class="deactivate-dialog">
         <v-card-title class="dialog-title">
           <div class="d-flex align-center justify-space-between">
