@@ -19,10 +19,21 @@
               <v-avatar color="primary" class="mr-3">
                 <v-icon color="white">mdi-account</v-icon>
               </v-avatar>
-              <div>
+              <div class="flex-grow-1">
                 <div class="font-weight-bold">{{ authStore.userName }}</div>
                 <div class="text-body-2 text-grey-darken-1">{{ authStore.userEmail }}</div>
               </div>
+              <!-- Botão de configurações dentro do modal -->
+              <v-btn 
+                icon 
+                size="small" 
+                color="primary" 
+                variant="outlined"
+                @click="goToUserSettings"
+                title="Editar perfil"
+              >
+                <v-icon>mdi-cog</v-icon>
+              </v-btn>
             </div>
             
             <v-divider class="mb-2" />
@@ -155,12 +166,6 @@ const items = [
     route: "/estoque",
     icon: "mdi-cube-outline",
     hasSubmenu: false,
-  },
-  {
-    title: "Usuários",
-    route: "/usuarios",
-    icon: "mdi-account-cog",
-    hasSubmenu: false,
   }
 ];
 
@@ -175,6 +180,11 @@ function isActive(itemRoute) {
 // Função para ir para login
 function goToLogin() {
   router.push('/login');
+}
+
+// Função para ir para configurações do usuário
+function goToUserSettings() {
+  router.push('/perfil');
 }
 
 // Função para fazer logout

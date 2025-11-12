@@ -105,6 +105,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Atualizar dados do usuário
+  const updateUser = (userData: Partial<User>) => {
+    if (user.value) {
+      user.value = { ...user.value, ...userData }
+      localStorage.setItem('farmvet_user', JSON.stringify(user.value))
+    }
+  }
+
   // Inicializar ao criar a store
   initAuth()
 
@@ -123,6 +131,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     logout,
     checkAuth,
-    initAuth
+    initAuth,
+    updateUser
   }
 })
