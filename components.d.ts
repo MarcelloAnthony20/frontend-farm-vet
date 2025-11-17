@@ -13,11 +13,15 @@ declare module 'vue' {
     ItemLoteViewer: typeof import('./src/components/dialogs/ItemLoteViewer.vue')['default']
     ItemStepper: typeof import('./src/components/dialogs/ItemStepper.vue')['default']
     ItemViewer: typeof import('./src/components/dialogs/ItemViewer.vue')['default']
+    KitStepper: typeof import('./src/components/dialogs/KitStepper.vue')['default']
+    KitViwer: typeof import('./src/components/dialogs/KitViwer.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
     LowStock: typeof import('./src/components/LowStock.vue')['default']
     MovementStepper: typeof import('./src/components/dialogs/MovementStepper.vue')['default']
     MovementViewer: typeof import('./src/components/dialogs/MovementViewer.vue')['default']
+    MovimentacaoKit: typeof import('./src/components/MovimentacaoKit.vue')['default']
     MovimentacaoLoteViewer: typeof import('./src/components/dialogs/MovimentacaoLoteViewer.vue')['default']
+    NewKitTemplate: typeof import('./src/components/forms/NewKitTemplate.vue')['default']
     RegisterMovDue: typeof import('./src/components/forms/RegisterMovDue.vue')['default']
     RegisterMovIn: typeof import('./src/components/forms/RegisterMovIn.vue')['default']
     RegisterMovLoss: typeof import('./src/components/forms/RegisterMovLoss.vue')['default']
@@ -29,5 +33,6 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     SectorForm: typeof import('./src/components/forms/SectorForm.vue')['default']
     SupplierForm: typeof import('./src/components/forms/SupplierForm.vue')['default']
+    TemplateKit: typeof import('./src/components/TemplateKit.vue')['default']
   }
 }
