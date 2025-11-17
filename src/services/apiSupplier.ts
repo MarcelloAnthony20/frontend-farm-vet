@@ -28,7 +28,7 @@ export default {
   async addSupplier(data: SupplierData): Promise<ApiResponse<SupplierData>> {
     try {
       const response: AxiosResponse<ApiResponse<SupplierData>> =
-        await axios.post(`${API_URL}/fornecedores/add`, data);
+        await axios.post(`${API_URL}/fornecedores`, data);
       return response.data;
     } catch (error: any) {
       return error.response?.data ?? { success: false, message: error.message };
@@ -38,7 +38,7 @@ export default {
   async getSupplier(): Promise<SupplierData[]> {
     try {
       const response: AxiosResponse<ApiResponse<SupplierData[]>> =
-        await axios.get(`${API_URL}/fornecedores/listagem`);
+        await axios.get(`${API_URL}/fornecedores`);
       return response.data.data ?? [];
     } catch (error: any) {
       throw new Error('Erro ao buscar fornecedores: ' + error.message);
@@ -48,8 +48,8 @@ export default {
   async searchSupplier(query: string, page = 1, limit = 10): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> =
-        await axios.get(`${API_URL}/fornecedores/nome/search`, {
-          params: { query, page, limit }
+        await axios.get(`${API_URL}/fornecedores`, {
+          params: { q: query, page, limit }
         });
       return response.data;
     } catch (error: any) {
@@ -72,21 +72,10 @@ export default {
     data: Partial<SupplierData>
   ): Promise<ApiResponse<SupplierData>> {
     try {
-
-      const form = new URLSearchParams();
-      Object.entries(data).forEach(([key, val]) => {
-        if (val != null) form.append(key, String(val));
-      });
-
       const response: AxiosResponse<ApiResponse<SupplierData>> =
-        await axios.post(
-          `${API_URL}/fornecedores/edit/${id}`,
-          form,
-          {
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded'
-            }
-          }
+        await axios.patch(
+          `${API_URL}/fornecedores/${id}`,
+          data
         );
       return response.data;
     } catch (error: any) {
@@ -98,7 +87,8 @@ export default {
     try {
       const response: AxiosResponse<ApiResponse<null>> =
         await axios.patch(
-          `${API_URL}/fornecedores/${id}/deactivate`
+          `${API_URL}/fornecedores/${id}`,
+          { is_ativo: false }
         );
       return response.data;
     } catch (error: any) {
@@ -110,7 +100,8 @@ export default {
     try {
       const response: AxiosResponse<ApiResponse<null>> =
         await axios.patch(
-          `${API_URL}/fornecedores/${id}/activate`
+          `${API_URL}/fornecedores/${id}`,
+          { is_ativo: true }
         );
       return response.data;
     } catch (error: any) {
@@ -121,8 +112,8 @@ export default {
   async searchDesativados(query: string, page = 1, limit = 10): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> =
-        await axios.get(`${API_URL}/fornecedores/desativados/search`, {
-          params: { query, page, limit }
+        await axios.get(`${API_URL}/fornecedores`, {
+          params: { status: 'inativo', q: query, page, limit }
         });
       return response.data;
     } catch (error: any) {

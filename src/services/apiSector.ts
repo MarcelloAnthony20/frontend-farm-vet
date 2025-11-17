@@ -31,12 +31,12 @@ export default {
   async searchSectors(filters: { query?: string; page?: string | number; limit?: string | number }): Promise<ApiResponse<SectorData[]>> {
     try {
       const params: any = {};
-      if (filters.query) params.query = filters.query;
+      if (filters.query) params.q = filters.query;
       if (filters.page) params.page = filters.page;
       if (filters.limit) params.limit = filters.limit;
 
       const response: AxiosResponse<ApiResponse<SectorData[]>> = await axios.get(
-        `${API_URL}/setores/search`,
+        `${API_URL}/setores`,
         { params }
       );
       return response.data;
@@ -54,7 +54,8 @@ export default {
   async deleteSector(codigo: string): Promise<{ success: boolean; message: string }> {
     try {
       const response: AxiosResponse<{ success: boolean; message: string }> = await axios.patch(
-        `${API_URL}/setores/${codigo}/deactivate`
+        `${API_URL}/setores/${codigo}`,
+        { is_ativo: false }
       );
       return response.data;
     } catch (error: any) {
@@ -64,7 +65,8 @@ export default {
   async reactivateSector(codigo: string): Promise<{ success: boolean; message: string }> {
     try {
       const response: AxiosResponse<{ success: boolean; message: string }> = await axios.patch(
-        `${API_URL}/setores/${codigo}/activate`
+        `${API_URL}/setores/${codigo}`,
+        { is_ativo: true }
       );
       return response.data;
     } catch (error: any) {
@@ -85,13 +87,13 @@ export default {
   },
   async searchDesativados(filters: { query?: string; page?: string | number; limit?: string | number }): Promise<any> {
     try {
-      const params: any = {};
-      if (filters.query) params.query = filters.query;
+      const params: any = { status: 'inativo' };
+      if (filters.query) params.q = filters.query;
       if (filters.page) params.page = filters.page;
       if (filters.limit) params.limit = filters.limit;
 
       const response: AxiosResponse<any> = await axios.get(
-        `${API_URL}/setores/desativados/search`,
+        `${API_URL}/setores`,
         { params }
       );
       return response.data;
