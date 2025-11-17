@@ -86,8 +86,8 @@ export default {
 
   async getTotalValue(): Promise<number> {
     try {
-      const response: AxiosResponse<{ valor_total: number }> = await axios.get(`${API_URL}/lotes/estatisticas`);
-      return response.data.valor_total;
+      const response: AxiosResponse<{ success: boolean; data: { valor_total: number } }> = await axios.get(`${API_URL}/lotes/estatisticas`);
+      return response.data.data.valor_total;
     } catch (error: any) {
       throw new Error('Erro ao buscar valor total do inventário: ' + error.message);
     }
@@ -104,9 +104,8 @@ export default {
 
   async getExpiringItems(): Promise<Array<{ item: string; lote: string; validade: string }>> {
     try {
-      const response: AxiosResponse<{ data: Array<{ item: string; lote: string; validade: string }> }> =
-        await axios.get(`${API_URL}/lotes`, { params: { vencimento: 'proximo' } });
-      console.log("Aqui ó: ", response.data);
+      const response: AxiosResponse<{ success: boolean; data: Array<{ item: string; lote: string; validade: string }> }> =
+        await axios.get(`${API_URL}/lotes`, { params: { vencimento_em_dias: 30 } });
       return response.data.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens próximos ao vencimento: ' + error.message);
