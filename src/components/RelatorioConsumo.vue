@@ -2,108 +2,121 @@
   <div>
     <!-- Barra de filtros e ações -->
     <div class="filters-bar mb-4">
-      <div class="filters-section">
-        <!-- Linha 1: Filtros principais -->
-        <div class="d-flex align-center gap-3 mb-3">
+      <!-- Linha 1: Filtros principais -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_inicio"
             label="Data Inicial *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_inicio"
             :error-messages="erros.data_inicio ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
+        <v-col cols="12" md="3">
           <v-text-field
             v-model="filtros.data_fim"
             label="Data Final *"
             type="date"
             variant="outlined"
             density="compact"
-            class="date-field"
-            style="max-width: 200px;"
+            hide-details
             :error="erros.data_fim"
             :error-messages="erros.data_fim ? 'Campo obrigatório' : ''"
           />
+        </v-col>
 
-          <v-select
-            v-model="filtros.categoria"
-            :items="categorias"
-            label="Categoria"
-            placeholder="Todas as categorias"
-            variant="outlined"
-            density="compact"
-            class="filter-select"
-            style="max-width: 200px;"
-            clearable
-          />
-
-          <v-select
-            v-model="filtros.unidade"
-            :items="units"
-            label="Unidade"
-            placeholder="Todas as unidades"
-            variant="outlined"
-            density="compact"
-            class="filter-select"
-            style="max-width: 150px;"
-            :menu-props="{ maxHeight: '300px' }"
-            clearable
-          />
-
-          <v-spacer />
-
-          <!-- Botões de exportação -->
+        <v-col cols="12" md="6" class="d-flex align-center gap-2">
           <v-btn
-            variant="outlined"
-            class="export-btn pdf-btn"
-            @click="exportarPDF"
-            prepend-icon="mdi-file-pdf-box"
+            color="primary"
+            @click="buscar"
+            prepend-icon="mdi-magnify"
           >
-            Exportar PDF
+            Buscar
           </v-btn>
-          <v-btn
-            variant="outlined" 
-            class="export-btn excel-btn"
-            @click="exportarExcel"
-            prepend-icon="mdi-file-excel"
-          >
-            Exportar Excel
-          </v-btn>
-        </div>
-
-        <!-- Linha 2: Opções e ações -->
-        <div class="d-flex align-center gap-3 mb-3">
-          <v-checkbox
-            v-model="mostrarCompleto"
-            label="Relatório completo (CATMAT, Descrição, Unidade)"
-            density="compact"
-            class="checkbox-option"
-          />
-
-          <v-spacer />
-
-          <!-- Botões de ação -->
           <v-btn
             variant="outlined"
             color="grey"
             @click="limparFiltros"
-            class="action-btn"
+            prepend-icon="mdi-filter-remove"
           >
-            Limpar
+            Limpar Filtros
+          </v-btn>
+        </v-col>
+      </v-row>
+
+      <!-- Linha 2: Filtros avançados -->
+      <v-row class="mb-3">
+        <v-col cols="12" md="3">
+          <v-select
+            v-model="filtros.categoria"
+            :items="categorias"
+            label="Filtrar por Categoria"
+            placeholder="Todas as categorias"
+            variant="outlined"
+            density="compact"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
+            clearable
+          />
+        </v-col>
+
+        <v-col cols="12" md="3">
+          <v-select
+            v-model="filtros.unidade"
+            :items="units"
+            label="Filtrar por Unidade"
+            placeholder="Todas as unidades"
+            variant="outlined"
+            density="compact"
+            hide-details
+            prepend-inner-icon="mdi-filter-variant"
+            :menu-props="{ maxHeight: '300px' }"
+            clearable
+          />
+        </v-col>
+
+        <v-col cols="12" md="6">
+          <v-checkbox
+            v-model="mostrarCompleto"
+            label="Relatório completo (CATMAT, Descrição, Unidade)"
+            density="compact"
+            hide-details
+          />
+        </v-col>
+      </v-row>
+
+      <!-- Linha 3: Botões de Exportação -->
+      <v-row>
+        <v-col cols="12" class="d-flex gap-2 align-center">
+          <span class="export-label">
+            <v-icon size="20">mdi-download</v-icon>
+            Exportar:
+          </span>
+          <v-btn
+            variant="outlined"
+            class="pdf-btn"
+            @click="exportarPDF"
+            prepend-icon="mdi-file-pdf-box"
+            size="small"
+          >
+            PDF
           </v-btn>
           <v-btn
-            color="primary"
-            @click="buscar"
-            class="action-btn search-btn"
+            variant="outlined"
+            class="excel-btn"
+            @click="exportarExcel"
+            prepend-icon="mdi-file-excel"
+            size="small"
           >
-            Buscar
+            Excel
           </v-btn>
-        </div>
-      </div>
+        </v-col>
+      </v-row>
     </div>
 
     <!-- Card de Resumo de Consumo -->
@@ -249,8 +262,8 @@ const menorConsumo = ref<{ nome: string; quantidade: number } | null>(null)
 const filtros = ref({
   data_inicio: '',
   data_fim: '',
-  categoria: '',
-  unidade: ''
+  categoria: 'Todas as Categorias', // Valor padrão definido
+  unidade: 'Todas as Unidades' // Valor padrão definido
 })
 
 const erros = ref({ 
@@ -261,8 +274,9 @@ const erros = ref({
 const mostrarCompleto = ref(false)
 
 // Opções de selects
-const categorias = Object.keys(categoriaApiMap)
+const categorias = ['Todas as Categorias', ...Object.keys(categoriaApiMap)]
 const units: string[] = [
+  'Todas as Unidades',
   'AM 1.00 ML','AM 10.00 ML','AM 2.00 ML','AM 2.50 ML','AM 20.00 ML','AM 3.00 ML','AM 4.00 ML','AM 5.00 ML',
   'BIS 15.00 G','BOL 100.00 ML','BOL 250.00 ML','BOL 500.00 ML','CX 100.00 UN','CX 3.00 UN','CX 50.00 UN',
   'EMB 100.00 UN','EMB 4.50 KG','EMB 500.00 G','ENV',
@@ -339,10 +353,12 @@ async function buscar() {
   try {
     const inicio = filtros.value.data_inicio
     const fim = filtros.value.data_fim
-    const tipo_item = filtros.value.categoria
+    const tipo_item = filtros.value.categoria && filtros.value.categoria !== 'Todas as Categorias'
       ? (categoriaApiMap[filtros.value.categoria as keyof typeof categoriaApiMap] as TipoItemApi)
       : undefined
-    const unidade = filtros.value.unidade || undefined
+    const unidade = filtros.value.unidade && filtros.value.unidade !== 'Todas as Unidades'
+      ? filtros.value.unidade 
+      : undefined
 
     const resp = await apiRelatorio.getEstatisticaConsumo({
       periodo_inicio: inicio,
@@ -396,8 +412,8 @@ function limparFiltros() {
   filtros.value = {
     data_inicio: '',
     data_fim: '',
-    categoria: '',
-    unidade: ''
+    categoria: 'Todas as Categorias', // Manter valor padrão
+    unidade: 'Todas as Unidades' // Manter valor padrão
   }
   estatisticas.value = []
   pageItems.value = []
@@ -463,10 +479,12 @@ async function exportarExcel() {
 
   const inicio = filtros.value.data_inicio
   const fim = filtros.value.data_fim
-  const tipo_item = filtros.value.categoria
+  const tipo_item = filtros.value.categoria && filtros.value.categoria !== 'Todas as Categorias'
     ? categoriaApiMap[filtros.value.categoria as keyof typeof categoriaApiMap]
     : undefined
-  const unidade = filtros.value.unidade || undefined
+  const unidade = filtros.value.unidade && filtros.value.unidade !== 'Todas as Unidades'
+    ? filtros.value.unidade 
+    : undefined
 
   try {
     const blob = await apiRelatorio.exportarEstatisticasConsumoExcel({
@@ -513,69 +531,43 @@ onMounted(buscar)
 </script>
 
 <style scoped>
-.filters-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
+.filters-bar {
+  background: transparent;
+  padding: 30px;
+  margin: 0;
+  border-radius: 0;
+  position: relative;
+  z-index: 2;
+  box-shadow: none;
 }
 
-.filter-select {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.date-field {
-  background-color: #fafafa;
-  border-radius: 8px;
-}
-
-.checkbox-option {
-  flex: 0 0 auto;
-}
-
-.export-btn {
-  text-transform: none;
+.export-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  border: 1px solid #e0e0e0;
+  color: #757575;
 }
 
 .pdf-btn {
-  color: #d32f2f;
-  border-color: #d32f2f;
+  color: #d32f2f !important;
+  border-color: #d32f2f !important;
 }
 
 .pdf-btn:hover {
-  background-color: #d32f2f;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+  background-color: #d32f2f !important;
+  color: white !important;
 }
 
 .excel-btn {
-  color: #2e7d32;
-  border-color: #2e7d32;
+  color: #2e7d32 !important;
+  border-color: #2e7d32 !important;
 }
 
 .excel-btn:hover {
-  background-color: #2e7d32;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
-}
-
-.action-btn {
-  text-transform: none;
-  font-weight: 500;
-  height: 40px;
-  transition: all 0.2s ease;
-  min-width: 100px;
-}
-
-.search-btn {
-  background-color: #1887B4;
-  box-shadow: 0 3px 12px rgba(24, 135, 180, 0.3);
+  background-color: #2e7d32 !important;
+  color: white !important;
 }
 
 .table-container {
@@ -584,7 +576,8 @@ onMounted(buscar)
   position: relative;
   z-index: 2;
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  margin: 0;
 }
 
 .reports-table {
@@ -625,11 +618,11 @@ onMounted(buscar)
 }
 
 .gap-2 {
-  gap: 8px;
+  gap: 8px !important;
 }
 
 .gap-3 {
-  gap: 12px;
+  gap: 12px !important;
 }
 
 /* Cards de Estatísticas */

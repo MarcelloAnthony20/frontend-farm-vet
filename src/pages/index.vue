@@ -78,13 +78,13 @@ export default {
     headerSubtitle() {
       switch (this.activeTab) {
         case 0:
-          return 'visão geral do sistema';
+          return 'Visão geral do sistema';
         case 1:
-          return 'itens com estoque baixo';
+          return 'Itens com estoque baixo';
         case 2:
-          return 'itens próximos ao vencimento';
+          return 'Itens próximos ao vencimento';
         default:
-          return 'visão geral do sistema';
+          return 'Visão geral do sistema';
       }
     },
   },

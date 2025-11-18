@@ -45,6 +45,9 @@ export default {
       );
       return response.data;
     } catch (error: any) {
+      if (error.response?.status === 400 && error.response?.data) {
+        return error.response.data;
+      }
       throw new Error("Erro ao adicionar movimentação: " + error.message);
     }
   },

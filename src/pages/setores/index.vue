@@ -4,17 +4,18 @@
       <!-- Cabeçalho -->
       <div class="page-header mb-4">
         <h1 class="page-title">Setores</h1>
-        <p class="page-subtitle">Selecione uma das opções para mostrar os itens do setor</p>
+        <p class="page-subtitle">
+          Selecione uma das opções para mostrar os itens do setor
+        </p>
       </div>
-    
+
       <!-- Conteúdo Principal -->
       <div class="content-card">
         <!-- Barra de filtros e ações -->
         <div class="filters-bar mb-4">
           <div class="d-flex align-center gap-3">
-
             <v-spacer />
-            
+
             <!-- Campo de pesquisa -->
             <v-text-field
               id="search-input"
@@ -26,11 +27,11 @@
               variant="lined"
               density="compact"
               class="search-field"
-              style="max-width: 500px;"
+              style="max-width: 500px"
             />
-            
+
             <v-spacer />
-            
+
             <!-- Botão Adicionar Setor -->
             <v-btn
               color="success"
@@ -60,7 +61,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="setor in pageSetores" :key="setor.codigo" class="table-row">
+              <tr
+                v-for="setor in pageSetores"
+                :key="setor.codigo"
+                class="table-row"
+              >
                 <td class="table-cell">{{ setor.codigo }}</td>
                 <td class="table-cell">{{ setor.nome }}</td>
                 <td class="table-cell text-center">
@@ -73,17 +78,27 @@
                         size="small"
                         class="gear-btn"
                       >
-                        <img src="@/assets/icons/engrenagem.svg" alt="Ações" class="gear-icon" />
+                        <img
+                          src="@/assets/icons/engrenagem.svg"
+                          alt="Ações"
+                          class="gear-icon"
+                        />
                       </v-btn>
                     </template>
                     <v-list density="compact" class="action-menu">
-                      <v-list-item @click="onEdit(setor)" class="menu-item-edit">
+                      <v-list-item
+                        @click="onEdit(setor)"
+                        class="menu-item-edit"
+                      >
                         <template v-slot:prepend>
                           <v-icon color="primary">mdi-pencil</v-icon>
                         </template>
                         <v-list-item-title>Editar</v-list-item-title>
                       </v-list-item>
-                      <v-list-item @click="onDelete(setor.codigo)" class="menu-item-delete">
+                      <v-list-item
+                        @click="onDelete(setor.codigo)"
+                        class="menu-item-delete"
+                      >
                         <template v-slot:prepend>
                           <v-icon color="warning">mdi-archive</v-icon>
                         </template>
@@ -95,24 +110,31 @@
               </tr>
             </tbody>
           </v-table>
-    
 
           <!-- Mensagens de erro ou vazio -->
           <div v-else class="empty-state text-center pa-8">
             <div v-if="errorMessage">
-              <v-icon size="64" color="error" class="mb-4">mdi-alert-circle-outline</v-icon>
+              <v-icon size="64" color="error" class="mb-4"
+                >mdi-alert-circle-outline</v-icon
+              >
               <p class="text-h6 mb-2">Erro ao carregar setores</p>
-              <p class="text-body-2 text-grey-darken-1">Um erro ocorreu no sistema. Por favor, tente novamente mais tarde.</p>
+              <p class="text-body-2 text-grey-darken-1">
+                Um erro ocorreu no sistema. Por favor, tente novamente mais
+                tarde.
+              </p>
             </div>
             <div v-else>
-              <v-icon size="64" color="primary" class="mb-4">mdi-folder-open-outline</v-icon>
+              <v-icon size="64" color="primary" class="mb-4"
+                >mdi-folder-open-outline</v-icon
+              >
               <p class="text-h6 mb-2">Nenhum setor encontrado</p>
-              <p class="text-body-2 text-grey-darken-1 mb-4">
-                {{ search ? 'Não há setores que correspondam à sua busca.' : 'Ainda não há setores cadastrados no sistema.' }}
+              <p class="text-body-2 text-grey-darken-1">
+                {{
+                  search
+                    ? "Não há setores que correspondam à sua busca."
+                    : "Ainda não há setores cadastrados no sistema."
+                }}
               </p>
-              <v-btn v-if="!search" color="success" prepend-icon="mdi-plus" @click="openForm()">
-                Cadastrar primeiro setor
-              </v-btn>
             </div>
           </div>
 
@@ -127,15 +149,17 @@
                   variant="outlined"
                   density="compact"
                   hide-details
-                  style="width: 70px;"
+                  style="width: 70px"
                   @update:model-value="onItemsPerPageChange"
                 />
               </div>
-              
+
               <div class="text-body-2">
-                {{ Math.min((page - 1) * itemsPerPage + 1, totalItems) }} - {{ Math.min(page * itemsPerPage, totalItems) }} de {{ totalItems }}
+                {{ Math.min((page - 1) * itemsPerPage + 1, totalItems) }} -
+                {{ Math.min(page * itemsPerPage, totalItems) }} de
+                {{ totalItems }}
               </div>
-              
+
               <v-pagination
                 v-model="page"
                 :length="maxPage"
@@ -151,61 +175,112 @@
   </div>
 
   <!-- Dialog de Formulário -->
-  <v-dialog v-model="dialog" max-width="500px" persistent>
-    <v-card>
-      <v-card-title>
-        <span class="text-h6">{{ editingCodigo ? 'Editar Setor' : 'Adicionar Setor' }}</span>
+  <v-dialog v-model="dialog" max-width="500px">
+    <v-card class="sector-form-dialog">
+      <v-card-title class="dialog-title">
+        <div class="d-flex align-center justify-space-between">
+          <span>{{ editingCodigo ? "Editar Setor" : "Adicionar Setor" }}</span>
+          <v-btn
+            icon
+            variant="text"
+            size="small"
+            @click="dialog = false"
+            :disabled="loading"
+          >
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
       </v-card-title>
+
       <v-form ref="setorForm" @submit.prevent="onSubmitForm">
-        <v-card-text>
-          <v-text-field
-            v-model="currentSetor.codigo"
-            label="Código"
-            :rules="codigoRules"
-            maxlength="255"
-            counter
-            required
-            @input="clearCodigoError"
-          />
-          <v-text-field
-            v-model="currentSetor.nome"
-            label="Nome"
-            :rules="nomeRules"
-            maxlength="255"
-            counter
-            required
-            @input="clearNomeError"
-          />
+        <v-card-text class="dialog-content">
+          <div class="form-fields">
+            <v-text-field
+              v-model="currentSetor.codigo"
+              label="Código"
+              :rules="codigoRules"
+              maxlength="255"
+              counter
+              required
+              variant="outlined"
+              density="comfortable"
+              @input="clearCodigoError"
+            />
+            <v-text-field
+              v-model="currentSetor.nome"
+              label="Nome"
+              :rules="nomeRules"
+              maxlength="255"
+              counter
+              required
+              variant="outlined"
+              density="comfortable"
+              @input="clearNomeError"
+            />
+          </div>
         </v-card-text>
-        <v-card-actions>
+
+        <v-card-actions class="dialog-actions pa-4">
+          <v-btn
+            variant="outlined"
+            color="grey"
+            @click="dialog = false"
+            :disabled="loading"
+          >
+            <v-icon start>mdi-close</v-icon>
+            CANCELAR
+          </v-btn>
           <v-spacer />
-          <v-btn color="grey" @click="dialog = false" :disabled="loading">Cancelar</v-btn>
-          <v-btn color="success" type="submit" :loading="loading">Salvar</v-btn>
+          <v-btn
+            variant="flat"
+            color="success"
+            type="submit"
+            :loading="loading"
+            :disabled="loading"
+          >
+            <v-icon start>{{
+              editingCodigo ? "mdi-pencil" : "mdi-plus"
+            }}</v-icon>
+            {{ editingCodigo ? "ATUALIZAR" : "ADICIONAR" }}
+          </v-btn>
         </v-card-actions>
       </v-form>
     </v-card>
   </v-dialog>
 
   <!-- Modal de Confirmação de Desativação -->
-  <v-dialog v-model="deleteDialog" max-width="500px" persistent>
+  <v-dialog v-model="deleteDialog" max-width="500px">
     <v-card class="deactivate-dialog">
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">
           <span>Desativar Setor</span>
-          <v-btn icon variant="text" size="small" @click="cancelDelete" :disabled="loading">
+          <v-btn
+            icon
+            variant="text"
+            size="small"
+            @click="cancelDelete"
+            :disabled="loading"
+          >
             <v-icon>mdi-close</v-icon>
           </v-btn>
         </div>
       </v-card-title>
-      
+
       <v-card-text class="dialog-content">
         <div class="confirmation-message">
-          <v-icon size="48" color="warning" class="mb-4">mdi-alert-circle-outline</v-icon>
-          <p class="text-h6 mb-2">Tem certeza que deseja desativar o Setor selecionado?</p>
-          <p class="text-body-2 text-grey-darken-1">Esta ação irá remover o setor das listagens principais, mas poderá ser reativado posteriormente.</p>
+          <v-icon size="48" color="warning" class="mb-4"
+            >mdi-alert-circle-outline</v-icon
+          >
+          <p class="text-h6 mb-2">
+            Tem certeza que deseja desativar o Setor selecionado?
+          </p>
+          <p class="text-body-2 text-grey-darken-1">
+            Esta ação irá remover o setor das listagens principais, mas poderá
+            ser reativado posteriormente.
+          </p>
         </div>
       </v-card-text>
-      
+
       <v-card-actions class="dialog-actions pa-4">
         <v-btn
           variant="outlined"
@@ -213,7 +288,7 @@
           @click="cancelDelete"
           :disabled="loading"
         >
-          <v-icon left>mdi-close</v-icon>
+          <v-icon start>mdi-close</v-icon>
           CANCELAR
         </v-btn>
         <v-spacer />
@@ -224,7 +299,7 @@
           :loading="loading"
           :disabled="loading"
         >
-          <v-icon left>mdi-archive</v-icon>
+          <v-icon start>mdi-archive</v-icon>
           DESATIVAR
         </v-btn>
       </v-card-actions>
@@ -240,7 +315,7 @@
 </template>
 
 <script>
-import apiSector from '@/services/apiSector'
+import apiSector from "@/services/apiSector";
 
 export default {
   data() {
@@ -249,11 +324,11 @@ export default {
       deleteDialog: false,
       sectorToDelete: null,
       loading: false,
-      currentSetor: { codigo: '', nome: '' },
+      currentSetor: { codigo: "", nome: "" },
       editingCodigo: null,
       snackbarError: false,
       snackbarSuccess: false,
-      snackMessage: '',
+      snackMessage: "",
       errorMessage: false,
       setores: [],
       pageSetores: [],
@@ -261,199 +336,222 @@ export default {
       maxPage: 0,
       itemsPerPage: 10,
       totalItems: 0,
-      search: '',
+      search: "",
       serverCodigoError: null,
       serverNomeError: null,
       codigoRules: [
-        v => !!v || 'O campo Código é obrigatório',
-        v => !v || v.length <= 255 || 'Máximo de 255 caracteres',
-        v => !v || /^[A-Za-z0-9_-]+$/.test(v) || 'Use apenas letras, números, hífen ou underscore',
-        () => !this.serverCodigoError || this.serverCodigoError
+        (v) => !!v || "O campo Código é obrigatório",
+        (v) => !v || v.length <= 255 || "Máximo de 255 caracteres",
+        (v) =>
+          !v ||
+          /^[A-Za-z0-9_-]+$/.test(v) ||
+          "Use apenas letras, números, hífen ou underscore",
+        () => !this.serverCodigoError || this.serverCodigoError,
       ],
       nomeRules: [
-        v => !!v || 'O campo Nome é obrigatório',
-        v => !v || v.length <= 255 || 'Máximo de 255 caracteres',
-        () => !this.serverNomeError || this.serverNomeError
-      ]
-    }
+        (v) => !!v || "O campo Nome é obrigatório",
+        (v) => !v || v.length <= 255 || "Máximo de 255 caracteres",
+        () => !this.serverNomeError || this.serverNomeError,
+      ],
+    };
   },
 
   methods: {
     openForm() {
-      this.serverCodigoError = null
-      this.serverNomeError = null
-      this.editingCodigo = null
-      this.currentSetor = { codigo: '', nome: '' }
-      this.dialog = true
+      this.serverCodigoError = null;
+      this.serverNomeError = null;
+      this.editingCodigo = null;
+      this.currentSetor = { codigo: "", nome: "" };
+      this.dialog = true;
     },
 
     onEdit(setor) {
-      this.serverCodigoError = null
-      this.serverNomeError = null
-      this.editingCodigo = setor.codigo
+      this.serverCodigoError = null;
+      this.serverNomeError = null;
+      this.editingCodigo = setor.codigo;
       this.currentSetor = {
         codigo: setor.codigo,
-        nome: setor.nome
-      }
-      this.dialog = true
+        nome: setor.nome,
+      };
+      this.dialog = true;
     },
 
     clearCodigoError() {
       if (this.serverCodigoError) {
-        this.serverCodigoError = null
+        this.serverCodigoError = null;
         // Revalida o formulário para remover o erro visual
         this.$nextTick(() => {
-          this.$refs.setorForm?.validate()
-        })
+          this.$refs.setorForm?.validate();
+        });
       }
     },
 
     clearNomeError() {
       if (this.serverNomeError) {
-        this.serverNomeError = null
+        this.serverNomeError = null;
         // Revalida o formulário para remover o erro visual
         this.$nextTick(() => {
-          this.$refs.setorForm?.validate()
-        })
+          this.$refs.setorForm?.validate();
+        });
       }
     },
 
     onDelete(codigo) {
-      this.sectorToDelete = codigo
-      this.deleteDialog = true
+      this.sectorToDelete = codigo;
+      this.deleteDialog = true;
     },
 
     cancelDelete() {
-      this.deleteDialog = false
-      this.sectorToDelete = null
+      this.deleteDialog = false;
+      this.sectorToDelete = null;
     },
 
     async confirmDelete() {
-      if (!this.sectorToDelete) return
-      
-      this.loading = true
+      if (!this.sectorToDelete) return;
+
+      this.loading = true;
       try {
-        const res = await apiSector.deleteSector(this.sectorToDelete)
+        const res = await apiSector.deleteSector(this.sectorToDelete);
         if (res.success) {
-          this.snackMessage = 'Setor desativado com sucesso!'
-          this.snackbarSuccess = true
-          this.deleteDialog = false
-          this.sectorToDelete = null
-          await this.loadData(this.search, this.page)
+          this.snackMessage = "Setor desativado com sucesso!";
+          this.snackbarSuccess = true;
+          this.deleteDialog = false;
+          this.sectorToDelete = null;
+          await this.loadData(this.search, this.page);
         } else {
-          this.snackMessage = res.message || 'Erro ao desativar setor.'
-          this.snackbarError = true
+          this.snackMessage = res.message || "Erro ao desativar setor.";
+          this.snackbarError = true;
         }
       } catch (error) {
-        this.snackMessage = 'Erro inesperado ao desativar setor.'
-        this.snackbarError = true
+        this.snackMessage = "Erro inesperado ao desativar setor.";
+        this.snackbarError = true;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     async onSubmitForm() {
       // Valida o formulário antes de enviar
-      const { valid } = await this.$refs.setorForm.validate()
+      const { valid } = await this.$refs.setorForm.validate();
       if (!valid) {
-        this.snackMessage = 'Por favor, corrija os erros no formulário.'
-        this.snackbarError = true
-        return
+        this.snackMessage = "Por favor, corrija os erros no formulário.";
+        this.snackbarError = true;
+        return;
       }
 
-      this.loading = true
+      this.loading = true;
       try {
         if (this.editingCodigo) {
-          await apiSector.editSector(this.editingCodigo, this.currentSetor.nome, this.currentSetor.codigo)
-          this.snackMessage = 'Setor atualizado com sucesso!'
+          await apiSector.editSector(
+            this.editingCodigo,
+            this.currentSetor.nome,
+            this.currentSetor.codigo
+          );
+          this.snackMessage = "Setor atualizado com sucesso!";
         } else {
-          await apiSector.createSector(this.currentSetor)
-          this.snackMessage = 'Setor adicionado com sucesso!'
+          await apiSector.createSector(this.currentSetor);
+          this.snackMessage = "Setor adicionado com sucesso!";
         }
-        this.dialog = false
-        this.snackbarSuccess = true
-        this.page = 1
-        await this.loadData(this.search, this.page)
+        this.dialog = false;
+        this.snackbarSuccess = true;
+        this.page = 1;
+        await this.loadData(this.search, this.page);
       } catch (error) {
-        const responseData = error.response?.data || {}
-        const errors = responseData.errors || {}
-        const errorMsg = responseData.message || error.message || ''
-        
+        const responseData = error.response?.data || {};
+        const errors = responseData.errors || {};
+        const errorMsg = responseData.message || error.message || "";
+
         // Limpa erros anteriores
-        this.serverCodigoError = null
-        this.serverNomeError = null
-        
+        this.serverCodigoError = null;
+        this.serverNomeError = null;
+
         // Verifica erros específicos de duplicação
         if (errors.codigo) {
-          const codigoError = errors.codigo._isUnique || errors.codigo[0] || errors.codigo
-          const errorMessage = typeof codigoError === 'string' ? codigoError : 'Já existe um setor com esse código.'
-          this.serverCodigoError = errorMessage
-          this.snackMessage = errorMessage
+          const codigoError =
+            errors.codigo._isUnique || errors.codigo[0] || errors.codigo;
+          const errorMessage =
+            typeof codigoError === "string"
+              ? codigoError
+              : "Já existe um setor com esse código.";
+          this.serverCodigoError = errorMessage;
+          this.snackMessage = errorMessage;
         } else if (errors.nome) {
-          const nomeError = errors.nome._isUnique || errors.nome[0] || errors.nome
-          const errorMessage = typeof nomeError === 'string' ? nomeError : 'Já existe um setor com esse nome.'
-          this.serverNomeError = errorMessage
-          this.snackMessage = errorMessage
-        } else if (errorMsg.includes('Já existe') || errorMsg.includes('único') || errorMsg.includes('Já existente')) {
-          this.snackMessage = errorMsg
+          const nomeError =
+            errors.nome._isUnique || errors.nome[0] || errors.nome;
+          const errorMessage =
+            typeof nomeError === "string"
+              ? nomeError
+              : "Já existe um setor com esse nome.";
+          this.serverNomeError = errorMessage;
+          this.snackMessage = errorMessage;
+        } else if (
+          errorMsg.includes("Já existe") ||
+          errorMsg.includes("único") ||
+          errorMsg.includes("Já existente")
+        ) {
+          this.snackMessage = errorMsg;
         } else {
-          this.snackMessage = errorMsg || 'Erro ao salvar setor.'
+          this.snackMessage = errorMsg || "Erro ao salvar setor.";
         }
-        
+
         // Revalida o formulário para mostrar os erros nos campos
         this.$nextTick(() => {
-          this.$refs.setorForm?.validate()
-        })
-        
-        this.snackbarError = true
+          this.$refs.setorForm?.validate();
+        });
+
+        this.snackbarError = true;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     async loadData(query, page = 1) {
-      this.errorMessage = false
-      this.loading = true
+      this.errorMessage = false;
+      this.loading = true;
       try {
-        const response = await apiSector.searchSectors({ query, page, limit: this.itemsPerPage })
+        const response = await apiSector.searchSectors({
+          query,
+          page,
+          limit: this.itemsPerPage,
+        });
 
         if (!response || !Array.isArray(response.data)) {
-          throw new Error('Resposta inválida ao buscar setores')
+          throw new Error("Resposta inválida ao buscar setores");
         }
 
-        const { data, pagination } = response
+        const { data, pagination } = response;
 
-        this.setores = data
-        this.pageSetores = data
-        this.totalItems = pagination?.total_setores ?? data.length
-        this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0)
-        this.page = pagination?.current_page ?? 1
+        this.setores = data;
+        this.pageSetores = data;
+        this.totalItems = pagination?.total_setores ?? data.length;
+        this.maxPage = pagination?.total_pages ?? (data.length ? 1 : 0);
+        this.page = pagination?.current_page ?? 1;
       } catch (error) {
-        this.errorMessage = true
-        this.setores = []
-        this.pageSetores = []
-        this.totalItems = 0
-        this.maxPage = 0
-        this.page = 1
+        this.errorMessage = true;
+        this.setores = [];
+        this.pageSetores = [];
+        this.totalItems = 0;
+        this.maxPage = 0;
+        this.page = 1;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     pageChange(page) {
-      this.loadData(this.search, page)
+      this.loadData(this.search, page);
     },
 
     onItemsPerPageChange() {
-      this.page = 1
-      this.loadData(this.search, 1)
-    }
+      this.page = 1;
+      this.loadData(this.search, 1);
+    },
   },
 
   mounted() {
-    this.loadData(this.search, this.page)
-  }
-}
+    this.loadData(this.search, this.page);
+  },
+};
 </script>
 
 <style scoped>
@@ -465,31 +563,38 @@ export default {
 }
 
 .sectors-page::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 20%, rgba(74, 144, 164, 0.05) 0%, transparent 50%),
-              radial-gradient(circle at 70% 80%, rgba(91, 163, 184, 0.05) 0%, transparent 50%);
+  background: radial-gradient(
+      circle at 30% 20%,
+      rgba(74, 144, 164, 0.05) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 80%,
+      rgba(91, 163, 184, 0.05) 0%,
+      transparent 50%
+    );
   pointer-events: none;
   z-index: 1;
 }
 
 .page-header {
-  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
   color: white;
   padding: 24px;
   border-radius: 8px;
   margin-bottom: 24px;
-  margin-left: 40px ;
+  margin-left: 40px;
   margin-right: 25px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   position: absolute;
   z-index: 5;
   width: 93%;
-  
 }
 
 .page-title {
@@ -513,7 +618,6 @@ export default {
   z-index: 2;
   margin-top: 60px;
   margin-left: 20px;
-  
 }
 
 .filters-bar {
@@ -550,7 +654,7 @@ export default {
 }
 
 .search-field {
-  background: #D9D9D9;
+  background: #d9d9d9;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   transition: all 0.3s ease;
@@ -624,7 +728,7 @@ export default {
 .gear-btn {
   width: 32px;
   height: 32px;
-  background-color: #1887B4;
+  background-color: #1887b4;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
@@ -660,8 +764,14 @@ export default {
   overflow: hidden;
 }
 
+/* Modal de Formulário */
+.sector-form-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
 .dialog-title {
-  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 100%);
+  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
   color: white;
   padding: 20px 24px;
   font-size: 20px;
@@ -674,6 +784,12 @@ export default {
 
 .dialog-content {
   padding: 32px 24px !important;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .confirmation-message {
@@ -720,6 +836,18 @@ export default {
 
 .dialog-actions .v-btn[color="warning"]:hover {
   box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.dialog-actions .v-btn[color="success"] {
+  background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="success"]:hover {
+  box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
   transform: translateY(-2px);
 }
 
@@ -814,24 +942,49 @@ export default {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Estilos dos campos de formulário */
+:deep(.v-field--variant-outlined) {
+  background-color: #fafafa;
+  border-radius: 8px;
+}
+
+:deep(.v-field--variant-outlined .v-field__outline) {
+  border-color: #e0e0e0;
+}
+
+:deep(.v-field--variant-outlined.v-field--focused .v-field__outline) {
+  border-color: #1887b4;
+  border-width: 2px;
+}
+
+:deep(.v-label) {
+  color: #424242;
+  font-weight: 500;
+}
+
+:deep(.v-field--variant-outlined .v-field__input) {
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
 @media (max-width: 768px) {
   .filters-bar .d-flex {
     flex-direction: column !important;
     gap: 12px !important;
   }
-  
+
   .search-field {
     max-width: 100% !important;
   }
-  
+
   .add-btn {
     width: 100% !important;
   }
-  
+
   .sectors-page {
     padding: 10px 0;
   }
-  
+
   .page-header,
   .filters-bar,
   .table-container {
@@ -839,12 +992,12 @@ export default {
     margin-right: -8px;
     border-radius: 0;
   }
-  
+
   .dialog-actions .v-btn {
     min-width: 100px;
     font-size: 13px;
   }
-  
+
   @media (min-width: 769px) {
     .page-header,
     .filters-bar,
