@@ -134,8 +134,8 @@ export default {
     }
   },
 
-  async deleteMovement(id: number, type: string): Promise<Response> {
-    return deleteMovement(id, type);
+  async deleteMovement(id: number): Promise<Response> {
+    return deleteMovement(id);
   },
 };
 
@@ -153,7 +153,7 @@ function getAxiosErrorMessage(err: any): string {
   return fromData || axErr.message || "Erro desconhecido";
 }
 
-async function deleteMovement(id: number, type: string): Promise<Response> {
+async function deleteMovement(id: number): Promise<Response> {
   try {
     const response: AxiosResponse<Response> = await axios.delete(
       `${API_URL}/movimentacoes/${id}`
