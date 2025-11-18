@@ -1,8 +1,6 @@
 # Docker Compose - FarmVet Frontend
 # Ambiente de desenvolvimento
 
-version: '3.8'
-
 services:
   # ========================================
   # Frontend (Vue 3 + Vite)
