@@ -25,6 +25,8 @@ declare module 'vue-router/auto-routes' {
     '/inventario/': RouteRecordInfo<'/inventario/', '/inventario', Record<never, never>, Record<never, never>>,
     '/inventario/adicionar/': RouteRecordInfo<'/inventario/adicionar/', '/inventario/adicionar', Record<never, never>, Record<never, never>>,
     '/inventario/editar/[id]/': RouteRecordInfo<'/inventario/editar/[id]/', '/inventario/editar/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
+    '/kit/': RouteRecordInfo<'/kit/', '/kit', Record<never, never>, Record<never, never>>,
+    '/kit/adicionar/': RouteRecordInfo<'/kit/adicionar/', '/kit/adicionar', Record<never, never>, Record<never, never>>,
     '/login/': RouteRecordInfo<'/login/', '/login', Record<never, never>, Record<never, never>>,
     '/movimentacao/': RouteRecordInfo<'/movimentacao/', '/movimentacao', Record<never, never>, Record<never, never>>,
     '/movimentacao/adicionar/': RouteRecordInfo<'/movimentacao/adicionar/', '/movimentacao/adicionar', Record<never, never>, Record<never, never>>,

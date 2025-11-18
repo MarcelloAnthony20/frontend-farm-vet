@@ -150,6 +150,12 @@ const items = [
     hasSubmenu: false,
   },
   {
+    title: "Kit",
+    route: "/kit",
+    icon: "mdi-medical-bag",
+    hasSubmenu: false,
+  },
+  {
     title: "Desativados",
     route: "/desativados",
     icon: "mdi-archive-outline",

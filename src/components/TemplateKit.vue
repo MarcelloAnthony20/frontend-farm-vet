@@ -1,0 +1,605 @@
+<template>
+  <v-card flat>
+    <v-card-text>
+      <div class="section-content">
+        <div class="d-flex align-center gap-3 flex-wrap controls-row">
+          <v-spacer />
+
+          <v-text-field
+            v-model="query"
+            :placeholder="placeholder"
+            prepend-inner-icon="mdi-magnify"
+            variant="lined"
+            density="compact"
+            hide-details
+            class="search-field"
+            @update:model-value="onSearchInput"
+          />
+
+          <v-spacer />
+
+          <v-btn
+            color="success"
+            prepend-icon="mdi-plus"
+            class="add-btn"
+            @click="goToAddKitTemplate"
+          >
+            Novo Template de Kit
+          </v-btn>
+        </div>
+
+        <div class="table-container">
+          <div v-if="loading" class="text-center pa-8">
+            <v-progress-circular color="primary" indeterminate />
+          </div>
+
+          <v-table v-else-if="kits.length > 0" class="data-table">
+            <thead>
+              <tr class="table-header">
+                <th class="text-center table-header-cell">Nome</th>
+                <th class="text-center table-header-cell">Descrição</th>
+                <th class="text-center table-header-cell">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="kit in kits" :key="kit.id" class="table-row">
+                <td class="text-center table-cell">{{ kit.nome }}</td>
+                <td class="text-center table-cell">
+                  {{ kit.descricao || kit.description }}
+                </td>
+                <td class="text-center table-cell text-center">
+                  <div class="text-center action-buttons">
+                    <v-menu>
+                      <template v-slot:activator="{ props }">
+                        <v-btn
+                          v-bind="props"
+                          icon
+                          variant="text"
+                          size="small"
+                          class="gear-btn"
+                        >
+                          <img
+                            src="@/assets/icons/engrenagem.svg"
+                            alt="Ações"
+                            class="gear-icon"
+                          />
+                        </v-btn>
+                      </template>
+                      <v-list density="compact">
+                        <v-list-item
+                          @click="visualizarKit(kit)"
+                          class="menu-item-view"
+                        >
+                          <template v-slot:prepend>
+                            <v-icon color="info">mdi-eye</v-icon>
+                          </template>
+                          <v-list-item-title>Visualizar</v-list-item-title>
+                        </v-list-item>
+
+                        <v-list-item
+                          @click="confirmarExclusao(kit)"
+                          class="menu-item-delete"
+                        >
+                          <template v-slot:prepend>
+                            <v-icon color="red">mdi-delete</v-icon>
+                          </template>
+                          <v-list-item-title>Excluir</v-list-item-title>
+                        </v-list-item>
+                      </v-list>
+                    </v-menu>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </v-table>
+
+          <div v-else class="empty-state text-center pa-8">
+            <div v-if="errorMessage">
+              <v-icon size="64" color="error" class="mb-4"
+                >mdi-alert-circle-outline</v-icon
+              >
+              <p class="text-h6 mb-2">Erro ao carregar Kits</p>
+              <p class="text-body-2 text-grey-darken-1">
+                Um erro ocorreu no sistema. Por favor, tente novamente mais
+                tarde.
+              </p>
+            </div>
+            <div v-else>
+              <v-icon size="64" color="#74a4d9" class="mb-4"
+                >mdi-folder-open-outline</v-icon
+              >
+              <p class="text-h6 mb-2">Nenhum kit encontrado</p>
+              <p class="text-body-2 text-grey-darken-1 mb-4">
+                {{
+                  query
+                    ? "Não há kits que correspondam à sua busca."
+                    : "Ainda não há kits cadastrados no sistema."
+                }}
+              </p>
+            </div>
+          </div>
+
+          <div v-if="kits.length > 0" class="table-footer">
+            <div class="d-flex align-center justify-space-between pa-4">
+              <div class="d-flex align-center gap-2">
+                <span class="text-body-2">Itens por página:</span>
+                <v-select
+                  v-model="itemsPerPage"
+                  :items="[10, 25, 50]"
+                  variant="outlined"
+                  density="compact"
+                  hide-details
+                  style="width: 80px"
+                  @update:model-value="onItemsPerPageChange"
+                />
+              </div>
+              <div class="text-body-2">Página {{ page }} de {{ maxPage }}</div>
+              <v-pagination
+                v-model="page"
+                :length="maxPage"
+                :total-visible="5"
+                density="compact"
+                @update:model-value="pageChange"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <v-dialog v-model="dialogConfirm" max-width="500px">
+        <v-card class="deactivate-dialog">
+          <v-card-title class="dialog-title">
+            <div class="d-flex align-center justify-space-between">
+              <span>Excluir Movimentação</span>
+              <v-btn
+                icon
+                variant="text"
+                size="small"
+                @click="dialogConfirm = false"
+                :disabled="loading"
+              >
+                <v-icon>mdi-close</v-icon>
+              </v-btn>
+            </div>
+          </v-card-title>
+
+          <v-card-text class="dialog-content">
+            <div class="confirmation-message">
+              <v-icon size="48" color="warning" class="mb-4"
+                >mdi-alert-circle-outline</v-icon
+              >
+              <p class="text-h6 mb-2">
+                Tem certeza que deseja excluir o Kit selecionado?
+              </p>
+              <p class="text-body-2 text-grey-darken-1">
+                Esta ação irá remover o kit permanentemente.
+              </p>
+            </div>
+          </v-card-text>
+
+          <v-card-actions class="dialog-actions pa-4">
+            <v-btn
+              variant="outlined"
+              color="grey"
+              @click="dialogConfirm = false"
+              :disabled="loading"
+            >
+              <v-icon left>mdi-close</v-icon>
+              CANCELAR
+            </v-btn>
+            <v-spacer />
+            <v-btn
+              variant="flat"
+              color="warning"
+              @click="excluirKitConfirmado"
+              :loading="deleting"
+              :disabled="loading"
+            >
+              <v-icon left>mdi-delete</v-icon>
+              EXCLUIR
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
+      <v-snackbar
+        v-model="snackbar.show"
+        :color="snackbar.color"
+        timeout="3000"
+      >
+        {{ snackbar.message }}
+      </v-snackbar>
+
+      <KitStepper v-model="dialogStepper" :kit="selectedKit" />
+    </v-card-text>
+  </v-card>
+</template>
+
+<script>
+import KitStepper from "@/components/dialogs/KitStepper.vue";
+import apiKit from "@/services/apiKit";
+
+export default {
+  components: { KitStepper },
+  data() {
+    return {
+      loading: false,
+      deleting: false,
+      errorMessage: false,
+      dialogStepper: false,
+      dialogConfirm: false,
+      snackbar: { show: false, message: "", color: "success" },
+
+      kits: [],
+      page: 1,
+      itemsPerPage: 10,
+      maxPage: 1,
+      query: "",
+      debounce: null,
+      selectedKit: null,
+      kitToDelete: null,
+    };
+  },
+  computed: {
+    placeholder() {
+      return "Pesquisar";
+    },
+  },
+  methods: {
+    async loadData() {
+      this.loading = true;
+      this.errorMessage = false;
+      const apiFunctions = {
+        kits: apiKit.searchKit,
+      };
+
+      const searchFunction =
+        apiFunctions["kits"] ||
+        (() =>
+          Promise.resolve({
+            data: [],
+            pagination: { total_pages: 1, total_itens: 0 },
+          }));
+      try {
+        const res = await searchFunction(
+          this.query,
+          this.page,
+          this.itemsPerPage
+        );
+
+        if (res?.error) {
+          this.errorMessage = true;
+          this.kits = [];
+          this.maxPage = 1;
+        } else {
+          this.kits = res?.data || [];
+          const totalItens = res?.pagination?.total_kits || 0;
+          this.maxPage = Math.ceil(totalItens / this.itemsPerPage) || 1;
+        }
+      } catch (err) {
+        console.error("Falha ao carregar kits:", err);
+        this.errorMessage = true;
+        this.kits = [];
+        this.maxPage = 1;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    onSearchInput() {
+      clearTimeout(this.debounce);
+      this.debounce = setTimeout(() => {
+        this.page = 1;
+        this.loadData();
+      }, 500);
+    },
+
+    onItemsPerPageChange() {
+      this.page = 1;
+      this.loadData();
+    },
+
+    pageChange(newPage) {
+      this.page = newPage;
+      this.loadData();
+    },
+
+    goToAddKitTemplate() {
+      this.$router.push({ path: "/kit/adicionar" });
+    },
+
+    async visualizarKit(kit) {
+      try {
+        this.loading = true;
+        const res = await apiKit.getKitById(kit.id);
+        const data = res?.data || res;
+        this.selectedKit = data;
+      } catch (err) {
+        console.error("Erro ao buscar detalhes do kit", err);
+        this.snackbar = {
+          show: true,
+          message: "Erro ao carregar kit",
+          color: "error",
+        };
+        this.selectedKit = kit;
+      } finally {
+        this.loading = false;
+        this.dialogStepper = true;
+      }
+    },
+
+    confirmarExclusao(kit) {
+      this.kitToDelete = kit;
+      this.dialogConfirm = true;
+    },
+
+    async excluirKitConfirmado() {
+      if (!this.kitToDelete) return;
+      this.deleting = true;
+
+      try {
+        await apiKit.deleteKit(this.kitToDelete.id);
+
+        this.snackbar = {
+          show: true,
+          message: "Kit excluído!",
+          color: "success",
+        };
+      } catch (error) {
+        console.error("Erro ao excluir:", error);
+        const msg = error?.message || "Erro ao excluir o kit.";
+        this.snackbar = { show: true, message: msg, color: "error" };
+      } finally {
+        this.deleting = false;
+        this.dialogConfirm = false;
+        this.loadData();
+      }
+    },
+  },
+  mounted() {
+    this.loadData();
+  },
+};
+</script>
+
+<style scoped>
+.section-content {
+  margin-top: -15px;
+  margin-bottom: 40px;
+}
+
+.search-field {
+  background: #d9d9d9;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  min-width: 300px;
+}
+.add-btn {
+  text-transform: none;
+  font-weight: 500;
+  height: 40px;
+  background-color: #4caf50;
+  box-shadow: 0 3px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.2s ease;
+}
+.add-btn:hover {
+  background-color: #45a049;
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  transform: translateY(-2px);
+}
+
+.cancel-btn {
+  text-transform: none;
+  font-weight: 500;
+  height: 40px;
+  background-color: #ababab;
+  transition: all 0.2s ease;
+}
+.cancel-btn:hover {
+  background-color: #ababab;
+  box-shadow: 0 6px 20px #919191;
+  transform: translateY(-2px);
+}
+
+.popup-text {
+  color: #7f7f7f;
+  margin: 5%;
+}
+
+.deactivate-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.dialog-title {
+  background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%);
+  color: white;
+  padding: 20px 24px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialog-title .v-btn {
+  color: white;
+}
+
+.dialog-content {
+  padding: 32px 24px !important;
+}
+
+.confirmation-message {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.confirmation-message p {
+  margin: 0;
+}
+
+.dialog-actions {
+  border-top: 1px solid #e0e0e0;
+  background-color: #fafafa;
+}
+
+.dialog-actions .v-btn {
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  padding: 8px 24px;
+}
+
+.dialog-actions .v-btn[color="grey"] {
+  border: 2px solid #9e9e9e;
+  color: #616161;
+}
+
+.dialog-actions .v-btn[color="grey"]:hover {
+  background-color: #f5f5f5;
+  border-color: #757575;
+}
+
+.dialog-actions .v-btn[color="warning"] {
+  background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dialog-actions .v-btn[color="warning"]:hover {
+  box-shadow: 0 6px 16px rgba(255, 152, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.table-container {
+  background: white;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  border-radius: 0 0 8px 8px;
+  margin-top: 12px;
+}
+
+.controls-row {
+  margin-bottom: 16px;
+}
+.data-table {
+  background: white;
+}
+.table-header {
+  background-color: #f5f5f5;
+}
+.table-header-cell {
+  font-weight: 600;
+  font-size: 14px;
+  color: #424242;
+  padding: 16px 12px;
+  border-bottom: 2px solid #e0e0e0;
+}
+.table-row {
+  border-bottom: 1px solid #e0e0e0;
+  transition: all 0.2s ease;
+}
+.table-row:hover {
+  background-color: #f8f9fa !important;
+}
+.table-cell {
+  padding: 12px;
+  font-size: 14px;
+  color: #424242;
+}
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.action-btn {
+  width: 32px;
+  height: 32px;
+  background-color: #1887b4;
+  color: white;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+.action-btn:hover {
+  background-color: #0b4d66;
+  transform: scale(1.05);
+}
+.gear-btn {
+  width: 32px;
+  height: 32px;
+  background-color: #1887b4;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+.gear-btn:hover {
+  background-color: #156a8f;
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(24, 135, 180, 0.3);
+}
+.gear-icon {
+  width: 20px;
+  height: 20px;
+}
+.table-footer {
+  border-top: 1px solid #e0e0e0;
+  background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
+}
+.gap-2 {
+  gap: 8px;
+}
+.gap-3 {
+  gap: 12px;
+}
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.type-select {
+  max-width: 250px;
+  min-width: 200px;
+}
+
+.menu-item-view:hover {
+  background-color: #e3f2fd;
+}
+
+.menu-item-delete:hover {
+  background-color: #ffebee;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .search-field {
+    max-width: 100% !important;
+  }
+
+  .add-btn {
+    width: 100% !important;
+  }
+
+  .filters-bar,
+  .table-container {
+    margin-left: -8px;
+    margin-right: -8px;
+    border-radius: 0;
+  }
+
+  .dialog-actions .v-btn {
+    min-width: 100px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 769px) {
+  .filters-bar,
+  .table-container {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 8px;
+  }
+}
+</style>
