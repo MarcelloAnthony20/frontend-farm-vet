@@ -80,7 +80,7 @@ class ApiUser {
   async updateUser(id: number, userData: UpdateUserData): Promise<UserResponse> {
     try {
       const response = await fetch(`${this.baseUrl}/${id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },

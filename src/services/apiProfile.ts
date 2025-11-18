@@ -38,8 +38,8 @@ export interface DeleteAccountResponse {
 export const profileApi = {
   updateProfile: async (profileData: ProfileData): Promise<UpdateProfileResponse> => {
     try {
-      const response = await fetch(`${API_URL}/auth/profile`, {
-        method: 'PUT',
+      const response = await fetch(`${API_URL}/auth/perfil`, {
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -62,7 +62,7 @@ export const profileApi = {
 
   createUser: async (userData: CreateUserData): Promise<CreateUserResponse> => {
     try {
-      const response = await fetch(`${API_URL}/auth/create-user`, {
+      const response = await fetch(`${API_URL}/users`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -86,7 +86,7 @@ export const profileApi = {
 
   deleteAccount: async (deleteData: DeleteAccountData): Promise<DeleteAccountResponse> => {
     try {
-      const response = await fetch(`${API_URL}/auth/delete-account`, {
+      const response = await fetch(`${API_URL}/users/me`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',

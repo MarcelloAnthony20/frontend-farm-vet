@@ -38,26 +38,6 @@ class ApiAuth {
     this.baseUrl = `${API_URL}/auth`
   }
 
-  async testConnection(): Promise<any> {
-    try {
-      console.log('🔍 Testando conectividade com:', `${this.baseUrl}/test`)
-      const response = await fetch(`${this.baseUrl}/test`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
-
-      console.log('🔍 Status da conexão:', response.status)
-      const data = await response.json()
-      console.log('🔍 Dados de teste:', data)
-      return data
-    } catch (error) {
-      console.error('❌ Erro na conexão:', error)
-      throw error
-    }
-  }
-
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
       console.log('🔍 Iniciando login com URL:', `${this.baseUrl}/login`)
