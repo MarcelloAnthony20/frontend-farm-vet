@@ -9,7 +9,7 @@ export default defineConfig({
     supportFile: "cypress/support/e2e.ts",
 
     // Padrão de localização dos testes
-    specPattern: "cypress/e2e/**/*.cy.{js,ts}",
+    specPattern: "cypress/E2E/**/*.cy.{js,ts}",
     // Aqui você pode adicionar event listeners, se necessário futuramente
     //setupNodeEvents(on, config) {
 
