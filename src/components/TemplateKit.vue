@@ -210,7 +210,7 @@
         {{ snackbar.message }}
       </v-snackbar>
 
-      <KitStepper v-model="dialogStepper" :kit="selectedKit" :type="type" />
+      <KitStepper v-model="dialogStepper" :kit="selectedKit" />
     </v-card-text>
   </v-card>
 </template>
@@ -305,7 +305,7 @@ export default {
     },
 
     goToAddKitTemplate() {
-      this.$router.push({ path: "kit/adicionar" });
+      this.$router.push({ path: "/kit/adicionar" });
     },
 
     async visualizarKit(kit) {
@@ -592,14 +592,14 @@ export default {
     min-width: 100px;
     font-size: 13px;
   }
+}
 
-  @media (min-width: 769px) {
-    .filters-bar,
-    .table-container {
-      margin-left: 0;
-      margin-right: 0;
-      border-radius: 8px;
-    }
+@media (min-width: 769px) {
+  .filters-bar,
+  .table-container {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 8px;
   }
 }
 </style>
