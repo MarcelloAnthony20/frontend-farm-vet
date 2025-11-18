@@ -89,9 +89,6 @@ export default {
         this.loading = false;
       }
     },
-    clearCatmatError() {
-      this.catmatError = null;
-    },
   },
 };
 </script>

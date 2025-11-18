@@ -40,7 +40,7 @@ export default {
   async addMovement(data: MovementData): Promise<ApiResponse> {
     try {
       const response: AxiosResponse<ApiResponse> = await axios.post(
-        `${API_URL}/movimentacao/add`,
+        `${API_URL}/movimentacoes`,
         data
       );
       return response.data;
@@ -59,8 +59,8 @@ export default {
   ): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> = await axios.get(
-        `${API_URL}/movimentacoes/saida/search`,
-        { params: { query, page, limit } }
+        `${API_URL}/movimentacoes`,
+        { params: { tipo: 'saida', q: query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -75,8 +75,8 @@ export default {
   ): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> = await axios.get(
-        `${API_URL}/movimentacoes/perda/search`,
-        { params: { query, page, limit } }
+        `${API_URL}/movimentacoes`,
+        { params: { tipo: 'perda', q: query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -91,8 +91,8 @@ export default {
   ): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> = await axios.get(
-        `${API_URL}/movimentacoes/vencimento/search`,
-        { params: { query, page, limit } }
+        `${API_URL}/movimentacoes`,
+        { params: { tipo: 'vencimento', q: query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -107,8 +107,8 @@ export default {
   ): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> = await axios.get(
-        `${API_URL}/movimentacoes/entrada/search`,
-        { params: { query, page, limit } }
+        `${API_URL}/movimentacoes`,
+        { params: { tipo: 'entrada', q: query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -118,7 +118,7 @@ export default {
 
   async getBatchByBatchId(id: number): Promise<any> {
     try {
-      const response = await axios.get(`${API_URL}/movimentacao/lote/${id}`);
+      const response = await axios.get(`${API_URL}/lotes/${id}/movimentacoes`);
       return response.data;
     } catch {
       throw new Error(`Erro ao buscar o lote com ID ${id}`);
@@ -127,7 +127,7 @@ export default {
 
   async getMovementDetailsById(id: number): Promise<any> {
     try {
-      const response = await axios.get(`${API_URL}/movimentacao/detalhe/${id}`);
+      const response = await axios.get(`${API_URL}/movimentacoes/${id}`);
       return response.data;
     } catch (err: any) {
       throw new Error(`Erro ao buscar detalhes da movimentação ${id}: ${err?.message || err}`);
@@ -156,7 +156,7 @@ function getAxiosErrorMessage(err: any): string {
 async function deleteMovement(id: number, type: string): Promise<Response> {
   try {
     const response: AxiosResponse<Response> = await axios.delete(
-      `${API_URL}/movimentacao/${type}/${id}`
+      `${API_URL}/movimentacoes/${id}`
     );
 
     if (response.data?.success === false) {
