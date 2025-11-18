@@ -86,7 +86,7 @@ export const profileApi = {
 
   deleteAccount: async (deleteData: DeleteAccountData): Promise<DeleteAccountResponse> => {
     try {
-      const response = await fetch(`${API_URL}/users/me`, {
+      const response = await fetch(`${API_URL}/auth/me`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
