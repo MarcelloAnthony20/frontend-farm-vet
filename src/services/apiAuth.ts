@@ -13,7 +13,6 @@ interface LoginResponse {
     email: string
     nome: string
   }
-  token?: string
 }
 
 interface MeResponse {
@@ -97,6 +96,26 @@ class ApiAuth {
       return data
     } catch (error) {
       console.error('Erro na requisição me:', error)
+      throw error
+    }
+  }
+
+  async testConnection(): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await fetch(`${API_URL}/health`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      const data = await response.json()
+      return {
+        success: response.ok,
+        message: data.status === 'healthy' ? 'Conectividade OK' : 'Backend indisponível',
+      }
+    } catch (error) {
+      console.error('Erro ao testar conectividade:', error)
       throw error
     }
   }
