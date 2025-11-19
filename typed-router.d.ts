@@ -27,13 +27,16 @@ declare module 'vue-router/auto-routes' {
     '/inventario/editar/[id]/': RouteRecordInfo<'/inventario/editar/[id]/', '/inventario/editar/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/kit/': RouteRecordInfo<'/kit/', '/kit', Record<never, never>, Record<never, never>>,
     '/kit/adicionar/': RouteRecordInfo<'/kit/adicionar/', '/kit/adicionar', Record<never, never>, Record<never, never>>,
+    '/login/': RouteRecordInfo<'/login/', '/login', Record<never, never>, Record<never, never>>,
     '/movimentacao/': RouteRecordInfo<'/movimentacao/', '/movimentacao', Record<never, never>, Record<never, never>>,
     '/movimentacao/adicionar/': RouteRecordInfo<'/movimentacao/adicionar/', '/movimentacao/adicionar', Record<never, never>, Record<never, never>>,
+    '/perfil/': RouteRecordInfo<'/perfil/', '/perfil', Record<never, never>, Record<never, never>>,
     '/relatorios/': RouteRecordInfo<'/relatorios/', '/relatorios', Record<never, never>, Record<never, never>>,
     '/relatorios/consumo/': RouteRecordInfo<'/relatorios/consumo/', '/relatorios/consumo', Record<never, never>, Record<never, never>>,
     '/relatorios/entrada/': RouteRecordInfo<'/relatorios/entrada/', '/relatorios/entrada', Record<never, never>, Record<never, never>>,
     '/relatorios/estoque/': RouteRecordInfo<'/relatorios/estoque/', '/relatorios/estoque', Record<never, never>, Record<never, never>>,
     '/relatorios/saida/': RouteRecordInfo<'/relatorios/saida/', '/relatorios/saida', Record<never, never>, Record<never, never>>,
     '/setores/': RouteRecordInfo<'/setores/', '/setores', Record<never, never>, Record<never, never>>,
+    '/usuarios/': RouteRecordInfo<'/usuarios/', '/usuarios', Record<never, never>, Record<never, never>>,
   }
 }
