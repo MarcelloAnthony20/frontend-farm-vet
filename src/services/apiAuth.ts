@@ -39,9 +39,6 @@ class ApiAuth {
 
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
-      console.log('🔍 Iniciando login com URL:', `${this.baseUrl}/login`)
-      console.log('🔍 Credenciais:', { email: credentials.email, password: '***' })
-      
       const response = await fetch(`${this.baseUrl}/login`, {
         method: 'POST',
         headers: {
@@ -51,11 +48,7 @@ class ApiAuth {
         body: JSON.stringify(credentials),
       })
 
-      console.log('🔍 Status da resposta:', response.status)
-      console.log('🔍 Response OK:', response.ok)
-
       const data = await response.json()
-      console.log('🔍 Dados da resposta:', data)
       
       return data
     } catch (error) {
