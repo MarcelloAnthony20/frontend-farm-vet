@@ -23,20 +23,21 @@
                 <div class="font-weight-bold">{{ authStore.userName }}</div>
                 <div class="text-body-2 text-grey-darken-1">{{ authStore.userEmail }}</div>
               </div>
-              <!-- Botão de configurações dentro do modal -->
-              <v-btn 
-                icon 
-                size="small" 
-                color="primary" 
-                variant="outlined"
-                @click="goToUserSettings"
-                title="Editar perfil"
-              >
-                <v-icon>mdi-cog</v-icon>
-              </v-btn>
             </div>
             
             <v-divider class="mb-2" />
+            
+            <v-btn
+              block
+              variant="outlined"
+              color="primary"
+              prepend-icon="mdi-cog"
+              @click="goToUserSettings"
+              class="mb-2"
+              title="Editar perfil"
+            >
+              Configurações
+            </v-btn>
             
             <v-btn
               block
