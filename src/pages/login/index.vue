@@ -7,11 +7,11 @@
             <v-card class="login-card pa-6">
               <!-- Logo/Cabeçalho -->
               <div class="text-center mb-6">
-                <v-avatar size="80" class="mb-4">
-                  <v-img src="/src/assets/logos/logo.png" alt="FarmVet Logo" />
+                <v-avatar class="mb-4 logo-avatar">
+                  <v-img src="@/assets/images/farmvetlogo.png" alt="FarmVet Logo" />
                 </v-avatar>
-                <h1 class="text-h4 font-weight-bold primary--text">FarmVet</h1>
-                <p class="text-body-1 text-grey-darken-1">Sistema de Gestão Veterinária</p>
+                <h1 class="text-h4 font-weight-bold primary--text">Farm<span class="vet-text">VET</span></h1>
+                <p class="text-body-1 text-grey-darken-1">Sistema de gestão de produtos farmacêuticos e hospitalares da Farmácia do Hospital Veterinário da FAMEZ</p>
               </div>
 
               <!-- Formulário de Login -->
@@ -58,12 +58,11 @@
                 <!-- Botão de Login -->
                 <v-btn
                   type="submit"
-                  color="primary"
                   size="large"
                   block
                   :loading="authStore.isLoading"
                   :disabled="!formValid"
-                  class="mb-4"
+                  class="mb-4 login-btn"
                 >
                   <template #prepend>
                     <v-icon>mdi-login</v-icon>
@@ -181,12 +180,15 @@ apiAuth.testConnection().then(() => {
 <style scoped>
 .login-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1887B4 0%, #5ba3b8 50%, #a8ccd4 100%);
+  background: #0B4D66;
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .fill-height {
-  height: 100vh;
+  height: auto;
 }
 
 .login-card {
@@ -229,5 +231,23 @@ apiAuth.testConnection().then(() => {
   border-radius: 8px !important;
   font-weight: 600;
   text-transform: none;
+}
+
+.login-btn {
+  background-color: #4CAF50 !important;
+  color: white !important;
+}
+
+.login-btn:hover {
+  background-color: #45a049 !important;
+}
+
+.logo-avatar {
+  width: 200px !important;
+  height: 200px !important;
+}
+
+.vet-text {
+  color: #4CAF50 !important;
 }
 </style>
