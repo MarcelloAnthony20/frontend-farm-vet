@@ -263,7 +263,7 @@
     </v-row>
 
     <!-- Dialog de confirmação de exclusão -->
-    <v-dialog v-model="showDeleteConfirmDialog" max-width="500" persistent>
+    <v-dialog v-model="showDeleteConfirmDialog" max-width="500">
       <v-card class="sector-form-dialog">
         <v-card-title class="dialog-title">
           <div class="d-flex align-center justify-space-between">
