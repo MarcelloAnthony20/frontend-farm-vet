@@ -4,31 +4,23 @@
       <v-col cols="12" md="10" lg="8">
         <!-- Cartão principal com abas -->
         <v-card class="elevation-4">
-          <v-card-title class="text-h5 pa-4">
-            <v-icon color="primary" class="mr-3">mdi-account-cog</v-icon>
-            Configurações da Conta
-          </v-card-title>
+          <!-- Cabeçalho azul -->
+          <div class="header-blue pa-4">
+            <v-icon color="white" class="mr-3">mdi-account-multiple</v-icon>
+            <div>
+              <h2 class="text-h5 white--text mb-1">Gerenciar Usuários</h2>
+              <p class="text-body-2 white--text">Gerenciar usuários do sistema.</p>
+            </div>
+          </div>
           
-          <v-divider />
-          
-          <v-tabs v-model="activeTab" color="primary" grow>
-            <v-tab value="profile">
-              <v-icon class="mr-2">mdi-account-edit</v-icon>
-              Editar Perfil
-            </v-tab>
-            <v-tab value="create-user">
-              <v-icon class="mr-2">mdi-account-plus</v-icon>
-              Criar Usuário
-            </v-tab>
-            <v-tab value="delete-account">
-              <v-icon class="mr-2">mdi-account-remove</v-icon>
-              Excluir Conta
-            </v-tab>
+          <!-- Abas -->
+          <v-tabs v-model="activeTab" color="primary" grow class="tabs-container">
+            <v-tab value="profile">Editar Perfil</v-tab>
+            <v-tab value="create-user">Criar Usuário</v-tab>
+            <v-tab value="delete-account">Excluir Conta</v-tab>
           </v-tabs>
           
-          <v-divider />
-          
-          <v-card-text class="pa-6">
+          <v-card-text class="pa-8 content-area">
             <v-tabs-window v-model="activeTab">
               
               <!-- ABA 1: Editar Perfil -->
@@ -46,7 +38,7 @@
                 <v-form ref="profileForm" v-model="profileFormValid" @submit.prevent="handleUpdateProfile">
                   <v-text-field
                     v-model="profileFormData.nome"
-                    label="Nome completo"
+                    placeholder="Nome completo"
                     variant="outlined"
                     density="comfortable"
                     prepend-inner-icon="mdi-account"
@@ -57,7 +49,7 @@
 
                   <v-text-field
                     v-model="profileFormData.email"
-                    label="Email"
+                    placeholder="Email"
                     type="email"
                     variant="outlined"
                     density="comfortable"
@@ -69,7 +61,7 @@
 
                   <v-text-field
                     v-model="profileFormData.currentPassword"
-                    label="Senha atual (obrigatória para alterar dados)"
+                    placeholder="Senha atual (obrigatória para alterar dados)"
                     :type="showProfileCurrentPassword ? 'text' : 'password'"
                     variant="outlined"
                     density="comfortable"
@@ -77,17 +69,15 @@
                     :append-inner-icon="showProfileCurrentPassword ? 'mdi-eye' : 'mdi-eye-off'"
                     :rules="currentPasswordRules"
                     required
-                    class="mb-3"
+                    class="mb-4"
                     @click:append-inner="showProfileCurrentPassword = !showProfileCurrentPassword"
                   />
 
-                  <v-divider class="my-4" />
-                  
-                  <h4 class="mb-3">Alterar senha (opcional)</h4>
+                  <h4 class="mb-3 text-grey-darken-2">Alterar senha (opcional)</h4>
 
                   <v-text-field
                     v-model="profileFormData.newPassword"
-                    label="Nova senha (deixe vazio para não alterar)"
+                    placeholder="Nova senha (deixe vazio para não alterar)"
                     :type="showNewPassword ? 'text' : 'password'"
                     variant="outlined"
                     density="comfortable"
@@ -100,7 +90,7 @@
 
                   <v-text-field
                     v-model="profileFormData.confirmPassword"
-                    label="Confirmar nova senha"
+                    placeholder="Confirmar nova senha"
                     :type="showConfirmPassword ? 'text' : 'password'"
                     variant="outlined"
                     density="comfortable"
@@ -148,7 +138,7 @@
                 <v-form ref="createUserForm" v-model="createUserFormValid" @submit.prevent="handleCreateUser">
                   <v-text-field
                     v-model="createUserFormData.nome"
-                    label="Nome completo do novo usuário"
+                    placeholder="Nome completo do novo usuário"
                     variant="outlined"
                     density="comfortable"
                     prepend-inner-icon="mdi-account"
@@ -159,7 +149,7 @@
 
                   <v-text-field
                     v-model="createUserFormData.email"
-                    label="Email do novo usuário"
+                    placeholder="Email do novo usuário"
                     type="email"
                     variant="outlined"
                     density="comfortable"
@@ -171,7 +161,7 @@
 
                   <v-text-field
                     v-model="createUserFormData.password"
-                    label="Senha do novo usuário"
+                    placeholder="Senha do novo usuário"
                     :type="showNewUserPassword ? 'text' : 'password'"
                     variant="outlined"
                     density="comfortable"
@@ -179,18 +169,16 @@
                     :append-inner-icon="showNewUserPassword ? 'mdi-eye' : 'mdi-eye-off'"
                     :rules="passwordRules"
                     required
-                    class="mb-3"
+                    class="mb-4"
                     @click:append-inner="showNewUserPassword = !showNewUserPassword"
                   />
 
-                  <v-divider class="my-4" />
-                  
-                  <h4 class="mb-3 text-error">Confirmação de Segurança</h4>
+                  <h4 class="mb-3 text-error font-weight-bold">Confirmação de Segurança</h4>
                   <p class="text-caption mb-3">Digite sua senha atual para confirmar esta ação</p>
 
                   <v-text-field
                     v-model="createUserFormData.currentPassword"
-                    label="Sua senha atual"
+                    placeholder="Sua senha atual"
                     :type="showCreateUserCurrentPassword ? 'text' : 'password'"
                     variant="outlined"
                     density="comfortable"
@@ -198,7 +186,7 @@
                     :append-inner-icon="showCreateUserCurrentPassword ? 'mdi-eye' : 'mdi-eye-off'"
                     :rules="currentPasswordRules"
                     required
-                    class="mb-3"
+                    class="mb-4"
                     @click:append-inner="showCreateUserCurrentPassword = !showCreateUserCurrentPassword"
                   />
 
@@ -231,24 +219,12 @@
               <!-- ABA 3: Excluir Conta -->
               <v-tabs-window-item value="delete-account">
                 <div class="text-center mb-6">
-                  <v-icon color="error" size="60">mdi-alert-circle</v-icon>
-                  <h3 class="mt-3 text-error">Zona de Perigo</h3>
+                  <div class="delete-icon-container">
+                    <v-icon color="error" size="60">mdi-account-remove</v-icon>
+                  </div>
+                  <h3 class="mt-3 text-error">Excluir Usuário Existente</h3>
                   <p class="text-grey-darken-1">Esta ação é irreversível</p>
                 </div>
-
-                <v-alert
-                  type="warning"
-                  variant="tonal"
-                  class="mb-4"
-                  prepend-icon="mdi-alert-triangle"
-                >
-                  <strong>ATENÇÃO!</strong> Ao excluir sua conta:
-                  <ul class="mt-2">
-                    <li>Todos os seus dados serão permanentemente removidos</li>
-                    <li>Você será desconectado imediatamente</li>
-                    <li>Esta ação NÃO pode ser desfeita</li>
-                  </ul>
-                </v-alert>
 
                 <v-form ref="deleteAccountForm" v-model="deleteAccountFormValid" @submit.prevent="confirmDeleteAccount">
                   <h4 class="mb-3 text-error">Confirmação de Segurança</h4>
@@ -301,43 +277,42 @@
     </v-row>
 
     <!-- Dialog de confirmação de exclusão -->
-    <v-dialog v-model="showDeleteConfirmDialog" max-width="500" persistent>
-      <v-card>
-        <v-card-title class="text-h6 bg-error text-white">
-          <v-icon class="mr-2">mdi-alert-circle</v-icon>
-          Confirmar Exclusão de Conta
-        </v-card-title>
+    <v-dialog v-model="showDeleteConfirmDialog" max-width="450" persistent>
+      <v-card class="dialog-card">
+        <!-- Cabeçalho com fundo azul -->
+        <div class="dialog-header-blue pa-4 d-flex align-center justify-space-between">
+          <h3 class="text-h6 white--text mb-0">Excluir Usuário</h3>
+          <v-icon color="white" @click="showDeleteConfirmDialog = false" style="cursor: pointer;">mdi-close</v-icon>
+        </div>
         
-        <v-card-text class="pa-6">
-          <p class="text-h6 mb-3">Tem certeza que deseja excluir sua conta?</p>
-          <p class="mb-2">Esta ação irá:</p>
-          <ul>
-            <li>Remover permanentemente todos os seus dados</li>
-            <li>Desconectar você imediatamente</li>
-            <li>Impossibilitar o acesso à sua conta</li>
-          </ul>
-          <p class="text-error font-weight-bold mt-3">Esta ação NÃO pode ser desfeita!</p>
+        <v-card-text class="pa-8">
+          <div class="text-center mb-6">
+            <v-icon color="warning" size="60">mdi-alert-circle</v-icon>
+          </div>
+          
+          <p class="text-h6 mb-3 text-center font-weight-bold">Tem certeza que deseja excluir o usuário atual?</p>
+          <p class="text-body-2 text-center text-grey-darken-1">Esta ação irá remover o usuário permanentemente.</p>
         </v-card-text>
         
-        <v-card-actions class="pa-4">
+        <v-card-actions class="pa-4 d-flex gap-3">
           <v-btn 
-            color="grey" 
-            variant="outlined" 
+            variant="outlined"
+            color="grey"
+            prepend-icon="mdi-close"
             @click="showDeleteConfirmDialog = false"
-            :disabled="isLoadingDeleteAccount"
           >
-            Cancelar
+            CANCELAR
           </v-btn>
           
           <v-spacer />
           
-          <v-btn 
-            color="error" 
-            variant="flat"
-            :loading="isLoadingDeleteAccount"
+          <v-btn
             @click="handleDeleteAccount"
+            :loading="isLoadingDeleteAccount"
+            prepend-icon="mdi-delete"
+            class="btn-excluir"
           >
-            Sim, Excluir Permanentemente
+            EXCLUIR
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -669,6 +644,102 @@ async function handleDeleteAccount() {
 <style scoped>
 .v-card {
   border-radius: 12px;
+}
+
+.header-blue {
+  background: linear-gradient(135deg, #1887B4 0%, #0B4D66 100%);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.white--text {
+  color: white !important;
+}
+
+.header-blue .v-icon {
+  margin-top: 2px;
+  font-size: 32px;
+}
+
+.tabs-container {
+  background: white !important;
+  border-bottom: 3px solid #e0e0e0 !important;
+}
+
+:deep(.tabs-container .v-tab) {
+  text-transform: none !important;
+  font-weight: 500 !important;
+  color: #666 !important;
+  border-bottom: 3px solid transparent !important;
+  transition: all 0.3s ease !important;
+}
+
+:deep(.tabs-container .v-tab.v-tab--selected) {
+  color: #1887B4 !important;
+  border-bottom: 3px solid #1887B4 !important;
+}
+
+:deep(.tabs-container .v-tab:hover) {
+  color: #1887B4 !important;
+}
+
+:deep(.v-text-field .v-field) {
+  border-radius: 6px !important;
+  background: white !important;
+}
+
+:deep(.v-text-field .v-field:hover) {
+  background: #f9f9f9 !important;
+}
+
+:deep(.v-text-field .v-field--focused) {
+  border-color: #1887B4 !important;
+}
+
+.delete-icon-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: #ffebee;
+}
+
+.dialog-header {
+  background: linear-gradient(135deg, #c41e3a 0%, #8B0000 100%) !important;
+}
+
+.dialog-header-blue {
+  background: linear-gradient(135deg, #1887B4 0%, #0B4D66 100%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.bg-error {
+  background-color: #c41e3a !important;
+}
+
+.white--text {
+  color: white !important;
+}
+
+.dialog-card {
+  border-radius: 8px !important;
+}
+
+.btn-excluir {
+  background-color: #FF9800 !important;
+  color: white !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+}
+
+.content-area {
+  min-height: 600px !important;
+  padding: 32px !important;
 }
 
 .v-btn {
