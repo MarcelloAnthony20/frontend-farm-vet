@@ -14,7 +14,6 @@ declare module 'vue' {
     ItemStepper: typeof import('./src/components/dialogs/ItemStepper.vue')['default']
     ItemViewer: typeof import('./src/components/dialogs/ItemViewer.vue')['default']
     KitStepper: typeof import('./src/components/dialogs/KitStepper.vue')['default']
-    KitViwer: typeof import('./src/components/dialogs/KitViwer.vue')['default']
     LeftBar: typeof import('./src/components/LeftBar.vue')['default']
     LowStock: typeof import('./src/components/LowStock.vue')['default']
     MovementStepper: typeof import('./src/components/dialogs/MovementStepper.vue')['default']
