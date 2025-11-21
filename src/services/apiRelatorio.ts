@@ -55,7 +55,7 @@ export default {
       if (unidade)    params.unidade   = unidade
 
       const resp: AxiosResponse<ApiResponse<PosicaoEstoqueData>> =
-        await axios.get(`${API_URL}/relatorio/estoque/posicao`, { params })
+        await axios.get(`${API_URL}/relatorios/estoque`, { params })
 
       if (resp.status === 204) {
         return { success: true, data: null, message: 'Sem conteúdo' }
@@ -80,7 +80,7 @@ export default {
       };
   
       const resp: AxiosResponse<ApiResponse<any[]>> =
-        await axios.get(`${API_URL}/relatorio/movimentacao`, { params });
+        await axios.get(`${API_URL}/relatorios/movimentacoes`, { params });
   
       if (resp.status === 204) {
         return { success: true, data: [], message: 'Sem conteúdo' };
@@ -112,7 +112,7 @@ export default {
       };
   
       const resp: AxiosResponse<ApiResponse<any[]>> =
-        await axios.get(`${API_URL}/relatorio/movimentacao`, { params });
+        await axios.get(`${API_URL}/relatorios/movimentacoes`, { params });
   
       if (resp.status === 204) {
         return { success: true, data: [], message: 'Sem conteúdo' };
@@ -139,7 +139,7 @@ export default {
   }): Promise<ApiResponse<ConsumoData>> {
     try {
       const resp: AxiosResponse<ApiResponse<ConsumoData>> =
-        await axios.get(`${API_URL}/relatorio/consumo`, { params })
+        await axios.get(`${API_URL}/relatorios/consumo`, { params })
 
       if (resp.status === 204) {
         return {
@@ -162,7 +162,7 @@ export default {
     unidade?: string | null
   }): Promise<Blob> {
     const resp: AxiosResponse<Blob> = await axios.get(
-      `${API_URL}/relatorio/consumo/export/excel`,  
+      `${API_URL}/relatorios/consumo/export/excel`,
       {
         params,
         responseType: 'blob'

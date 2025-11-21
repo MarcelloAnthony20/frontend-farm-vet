@@ -421,8 +421,7 @@ export default {
 
       try {
         await apiMovement.deleteMovement(
-          this.movementToDelete.id,
-          this.movementToDelete.tipo_movimentacao
+          this.movementToDelete.id
         );
 
         this.snackbar = {

@@ -30,7 +30,7 @@ interface PageResponse {
 export default {
   async addLote(data: LoteData): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/lote/add`, data);
+      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/lotes`, data);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao adicionar lote: ' + (error.response?.data?.message || error.message));
@@ -39,7 +39,7 @@ export default {
 
   async calcBatch(id: number, quantity: number): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/calcular-debito/${id}/${quantity}`);
+      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/itens/${id}/calculo-debito`, { params: { quantidade: quantity } });
       return response.data.data;
     } catch (error: any) {
       throw new Error("Erro ao resgatar lote: " + error.message);
@@ -48,7 +48,7 @@ export default {
 
   async getLotes(): Promise<LoteData[]> {
     try {
-      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/listagem`);
+      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lotes`);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
@@ -58,9 +58,9 @@ export default {
 
   async getLotesByItemId(item_id: number): Promise<LoteData[]> {
     try {
-      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/lote/item/${item_id}`);
+      const response: AxiosResponse<LoteData[]> = await axios.get(`${API_URL}/itens/${item_id}/lotes`);
       return response.data;
-      
+
     } catch (error: any) {
       throw new Error('Erro ao buscar lotes: ' + error.message);
     }
@@ -68,7 +68,7 @@ export default {
 
   async getBatchByBatchId(id: number): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/lote/buscar/${id}`);
+      const response: AxiosResponse<ApiResponse> = await axios.get(`${API_URL}/lotes/${id}`);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar lote: ' + error);
@@ -77,7 +77,7 @@ export default {
 
   async getBatchBySupplier(query: string, page: number): Promise<PageResponse> {
     try {
-      const response: AxiosResponse<PageResponse> = await axios.get(`${API_URL}/lote/fornecedor/search`, { params: { query, page } });
+      const response: AxiosResponse<PageResponse> = await axios.get(`${API_URL}/lotes`, { params: { fornecedor: query, page } });
       return response.data;
     } catch (error: any) {
       return { error: error.message }
@@ -86,8 +86,8 @@ export default {
 
   async getTotalValue(): Promise<number> {
     try {
-      const response: AxiosResponse<{ valor_total: number }> = await axios.get(`${API_URL}/lotes/valor-total`);
-      return response.data.valor_total;
+      const response: AxiosResponse<{ success: boolean; data: { valor_total: number } }> = await axios.get(`${API_URL}/lotes/estatisticas`);
+      return response.data.data.valor_total;
     } catch (error: any) {
       throw new Error('Erro ao buscar valor total do inventário: ' + error.message);
     }
@@ -95,8 +95,8 @@ export default {
 
   async getLowStockItems() {
     try {
-      const response = await axios.get(`${API_URL}/verificar-estoque-minimo`);
-      return response.data.data; 
+      const response = await axios.get(`${API_URL}/itens/estoque-minimo`);
+      return response.data.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens com estoque baixo: ' + error.message);
     }
@@ -104,9 +104,8 @@ export default {
 
   async getExpiringItems(): Promise<Array<{ item: string; lote: string; validade: string }>> {
     try {
-      const response: AxiosResponse<{ data: Array<{ item: string; lote: string; validade: string }> }> =
-        await axios.get(`${API_URL}/lote/proximos-vencimento`);
-      console.log("Aqui ó: ", response.data);
+      const response: AxiosResponse<{ success: boolean; data: Array<{ item: string; lote: string; validade: string }> }> =
+        await axios.get(`${API_URL}/lotes`, { params: { vencimento_em_dias: 30 } });
       return response.data.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens próximos ao vencimento: ' + error.message);
