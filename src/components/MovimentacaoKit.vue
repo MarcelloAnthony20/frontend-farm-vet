@@ -294,6 +294,7 @@ export default {
       selectedKit: null,
       returnComponent: null,
       kitToDelete: null,
+      kitToCancel: null,
     };
   },
   computed: {
