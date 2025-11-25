@@ -293,7 +293,6 @@ export default {
       debounce: null,
       selectedKit: null,
       returnComponent: null,
-      kitToDelete: null,
       kitToCancel: null,
     };
   },
