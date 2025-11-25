@@ -97,13 +97,13 @@ export default {
 </script>
 
 <style scoped>
-.inventory-page {
+.movimentacao-kit-page {
   min-height: 100vh;
   background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
   padding: 20px 0;
 }
 
-.inventory-page::before {
+.movimentacao-kit-page::before {
   content: "";
   position: absolute;
   top: 0;
