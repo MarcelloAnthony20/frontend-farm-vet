@@ -29,6 +29,29 @@ interface SearchResponse {
   pagination?: any;
 }
 
+interface KitMovData {
+  kit_id: number;
+  pessoa_requerente: string;
+  setor: string;
+  observacoes?: string;
+  data_saida: string;
+  nome_animal?: string;
+  item: {
+    item_id: number;
+    quantidade: number;
+  }[];
+}
+
+interface ReturnItem {
+  lote_id: number;
+  quantidade: number;
+}
+
+interface ReturnPayload {
+  data_retorno?: string;
+  items?: ReturnItem[];
+}
+
 export default {
   async addKit(data: KitData): Promise<ApiResponse> {
     try {
@@ -41,7 +64,7 @@ export default {
       if (error.response?.status === 400 && error.response?.data) {
         return error.response.data;
       }
-      throw new Error("Erro ao adicionar movimentação: " + error.message);
+      throw new Error("Erro ao adicionar kit: " + error.message);
     }
   },
 
@@ -72,8 +95,81 @@ export default {
     }
   },
 
+  async cancelKitMov(id: number): Promise<any> {
+    try {
+      const response = await axios.post(`${API_URL}/kitMov/cancel/${id}`);
+      return response.data;
+    } catch (err: any) {
+      throw new Error(
+        `Erro ao cancelar movimentação do Kit ${id}: ${err?.message || err}`
+      );
+    }
+  },
+
   async deleteKit(id: number): Promise<Response> {
     return deleteKit(id);
+  },
+
+  async registerKitMov(data: KitMovData): Promise<ApiResponse> {
+    try {
+      const response: AxiosResponse<ApiResponse> = await axios.post(
+        `${API_URL}/kitMov/register`,
+        data
+      );
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 400 && error.response?.data) {
+        return error.response.data;
+      }
+      throw new Error("Erro ao adicionar movimentação: " + error.message);
+    }
+  },
+
+  async getKitMovById(id: number): Promise<any> {
+    try {
+      const response = await axios.get(`${API_URL}/kitMov/${id}`);
+      return response.data;
+    } catch (err: any) {
+      throw new Error(
+        `Erro ao buscar detalhes da movimentação de kit ${id}: ${
+          err?.message || err
+        }`
+      );
+    }
+  },
+
+  async searchKitMov(
+    query: string,
+    page: number,
+    limit: number
+  ): Promise<SearchResponse> {
+    try {
+      const response: AxiosResponse<SearchResponse> = await axios.get(
+        `${API_URL}/kitMov/search`,
+        { params: { query, page, limit } }
+      );
+      return response.data;
+    } catch (error: any) {
+      return { error: error.message };
+    }
+  },
+  async returnKitMov(id: number, data: ReturnPayload): Promise<Response> {
+    try {
+      const response: AxiosResponse<Response> = await axios.post(
+        `${API_URL}/kitMov/return/${id}`,
+        data
+      );
+
+      if (response.data?.success === false) {
+        // backend returned an explicit failure payload
+        return response.data;
+      }
+
+      return response.data;
+    } catch (error: any) {
+      const msg = getAxiosErrorMessage(error);
+      throw new Error("Erro ao registrar devolução: " + msg);
+    }
   },
 };
 
