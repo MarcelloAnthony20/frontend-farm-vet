@@ -161,7 +161,6 @@ export default {
       );
 
       if (response.data?.success === false) {
-        // backend returned an explicit failure payload
         return response.data;
       }
 

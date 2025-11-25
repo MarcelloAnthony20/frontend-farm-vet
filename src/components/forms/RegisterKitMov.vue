@@ -1,10 +1,9 @@
 <template>
   <v-form ref="form" validate-on="blur" @submit.prevent="submitForm">
-    <!-- Cabeçalho -->
     <v-row class="mb-2">
       <v-col cols="12" md="4">
         <v-autocomplete
-          v-model="items[0].kit"
+          v-model="header.kit"
           :items="kitNames"
           label="Kit*"
           variant="outlined"
@@ -15,7 +14,7 @@
       </v-col>
       <v-col cols="12" md="4">
         <v-text-field
-          v-model="items[0].outDate"
+          v-model="header.outDate"
           label="Data de Saída*"
           type="date"
           variant="outlined"
@@ -25,12 +24,12 @@
 
       <v-col cols="12" md="4">
         <v-autocomplete
-          v-model="items[0].setor"
+          v-model="header.setor"
           :items="setorNames"
           label="Setor*"
           variant="outlined"
           :no-data-text="'Nenhum setor encontrado'"
-          @change="updateSetorCodigo(items[0])"
+          @change="updateSetorCodigo(header)"
           :rules="requiredRule"
         />
       </v-col>
@@ -39,7 +38,7 @@
     <v-row class="mb-2">
       <v-col cols="12" md="4">
         <v-text-field
-          v-model="items[0].requester"
+          v-model="header.requester"
           label="Pessoa Requerente*"
           variant="outlined"
           :rules="requiredRule"
@@ -47,7 +46,7 @@
       </v-col>
       <v-col cols="12" md="4">
         <v-text-field
-          v-model="items[0].animalName"
+          v-model="header.animalName"
           label="Nome do Animal"
           variant="outlined"
         />
@@ -57,7 +56,7 @@
     <v-row class="mb-2">
       <v-col cols="12">
         <v-textarea
-          v-model="items[0].note"
+          v-model="header.note"
           label="Observações"
           variant="outlined"
           :rules="maxLengthRule"
@@ -65,7 +64,7 @@
       </v-col>
     </v-row>
 
-    <!-- Itens do Kit selecionado -->
+   
     <div
       v-if="selectedKitItems && selectedKitItems.length"
       class="pa-4"
@@ -175,23 +174,16 @@ export default {
       kitNames: [],
       selectedKitItems: [],
       updateBatchTimeout: null,
-      items: [
-        {
-          itemId: 0,
-          loteIds: [],
-          name: "",
-          quantity: "",
-          quantityLimit: "",
-          loteNumber: "",
-          record: "",
-          requester: "",
-          setor: "",
-          setorCodigo: "",
-          animalName: "",
-          outDate: "",
-          note: "",
-        },
-      ],
+      header: {
+        kit: "",
+        requester: "",
+        animalName: "",
+        note: "",
+        setor: "",
+        setorCodigo: "",
+        outDate: "",
+      },
+      items: [],
       maxLengthRule: [(v) => !v || v.length <= 255 || "Máx. 255 caracteres"],
       numberRule: [
         (v) => /^\d+$/.test(String(v)) || "Somente dígitos",
@@ -248,13 +240,38 @@ export default {
         item.loteIds = loteIds;
         item.loteNumber = loteNumber || "Não há lotes ativos";
         item.quantityLimit = total;
-
-        this.$forceUpdate();
       } catch (error) {
         console.error("Erro ao buscar lote:", error);
         item.loteNumber = "Erro ao buscar lote";
         item.quantityLimit = 0;
       }
+    },
+
+    async fetchBatch(id, quantity) {
+      if (id !== 0) {
+        try {
+          const res = await apiLote.calcBatch(id, quantity);
+          if (res && res.length > 0) {
+            const total = res.reduce(
+              (sum, b) => sum + (b.quantidade_debitada || 0),
+              0
+            );
+            return {
+              total,
+              loteIds: res.map((b) => ({
+                id: b.id_lote,
+                qtd: b.quantidade_debitada,
+              })),
+              loteNumber: res
+                .map((b) => `${b.numero_lote} (${b.quantidade_debitada})`)
+                .join(", "),
+            };
+          }
+        } catch (e) {
+          console.error("Erro ao calcular lote:", e);
+        }
+      }
+      return { total: 0, loteIds: [], loteNumber: "" };
     },
 
     fetchSetores() {
@@ -285,16 +302,11 @@ export default {
 
     onKitSelect(selectedName) {
       console.debug("[RegisterKitMov] onKitSelect selectedName:", selectedName);
-      // ensure model updated then call existing logic
-      this.items[0].kit = selectedName;
-      // give Vue a tick then call change handler
-      this.$nextTick(() => {
-        this.onKitChange(this.items[0]);
-      });
+      this.header.kit = selectedName;
+      this.$nextTick(() => this.onKitChange(this.header));
     },
 
     async onKitChange(head) {
-      // head is the first item which holds header fields including head.kit (selected kit name)
       const kitName = head.kit;
       console.debug(
         "[RegisterKitMov] onKitChange kitName:",
@@ -307,23 +319,18 @@ export default {
         return;
       }
 
-      // find kit in kitList by name
       const kitObj = this.kitList.find(
         (k) => (k.nome || k.name) === kitName || k.nome === kitName
       );
 
       try {
         let details = kitObj;
-        console.debug("[RegisterKitMov] found kitObj:", kitObj);
         if (kitObj && (kitObj.id || kitObj._id || kitObj.codigo)) {
           const id = kitObj.id || kitObj._id || kitObj.codigo;
           const res = await apiKit.getKitById(id);
           details = res && (res.data || res) ? res.data || res : res;
         }
 
-        console.debug("[RegisterKitMov] kit details:", details);
-
-        // normalize items inside kit details (support various response keys)
         const kitItems =
           details &&
           (details.item || details.itens || details.items || details.item_kit)
@@ -338,74 +345,49 @@ export default {
             (it.item && it.item.nome) ||
             (it.item && it.item.name) ||
             "",
-          defaultQuantity:
-            it.quantidade ||
-            it.quantidade_padrao ||
-            it.qtd ||
-            it.quantidade ||
-            1,
+          defaultQuantity: it.quantidade || it.quantidade_padrao || it.qtd || 1,
           checked: true,
-          quantity:
-            it.quantidade ||
-            it.quantidade_padrao ||
-            it.qtd ||
-            it.quantidade ||
-            1,
+          quantity: it.quantidade || it.quantidade_padrao || it.qtd || 1,
           quantityLimit: 0,
+          loteNumber: "",
+          loteIds: [],
         }));
 
-        console.debug(
-          "[RegisterKitMov] selectedKitItems (initial):",
-          this.selectedKitItems
-        );
-
-        // If item names are missing, try fetching them by id
+        // fetch missing names if necessary
         const missingNames = this.selectedKitItems.filter(
           (s) => !s.name && s.id
         );
         if (missingNames.length > 0) {
-          try {
-            await Promise.all(
-              this.selectedKitItems.map(async (s, idx) => {
-                if ((!s.name || s.name === "") && s.id) {
-                  try {
-                    const itemRes = await apiItem.getItemById(s.id);
-                    const itemData =
-                      itemRes && (itemRes.data || itemRes)
-                        ? itemRes.data || itemRes
-                        : itemRes;
-                    this.$set(
-                      this.selectedKitItems,
-                      idx,
-                      Object.assign({}, s, {
-                        name: itemData.nome || itemData.name || s.name,
-                      })
-                    );
-                  } catch (e) {
-                    console.warn(
-                      "Não foi possível buscar nome do item id=",
-                      s.id,
-                      e
-                    );
-                  }
+          await Promise.all(
+            this.selectedKitItems.map(async (s, idx) => {
+              if ((!s.name || s.name === "") && s.id) {
+                try {
+                  const itemRes = await apiItem.getItemById(s.id);
+                  const itemData =
+                    itemRes && (itemRes.data || itemRes)
+                      ? itemRes.data || itemRes
+                      : itemRes;
+                  this.selectedKitItems[idx].name =
+                    itemData.nome || itemData.name || s.name;
+                } catch (e) {
+                  console.warn(
+                    "Não foi possível buscar nome do item id=",
+                    s.id,
+                    e
+                  );
                 }
-              })
-            );
-            console.debug(
-              "[RegisterKitMov] selectedKitItems (with names):",
-              this.selectedKitItems
-            );
-          } catch (e) {
-            console.error("Erro ao buscar nomes dos itens do kit:", e);
-          }
+              }
+            })
+          );
         }
 
-        // after normalizing selectedKitItems, fetch availability for each
-        // so that quantityLimit is populated and the UI can show messages
+        // get availability for each kit item
         try {
           await Promise.all(
             this.selectedKitItems.map((s) => this.updateBatch(s))
           );
+          // force reactivity
+          this.selectedKitItems = this.selectedKitItems.map((s) => ({ ...s }));
         } catch (e) {
           console.debug(
             "[RegisterKitMov] updateBatch error for selected items",
@@ -413,7 +395,6 @@ export default {
           );
         }
 
-        // sync into form items
         this.syncItemsFromKit();
       } catch (err) {
         console.error("Erro ao carregar detalhes do kit:", err);
@@ -422,72 +403,43 @@ export default {
     },
 
     syncItemsFromKit() {
-      console.debug(
-        "[RegisterKitMov] syncItemsFromKit called",
-        this.selectedKitItems
-      );
-      // Preserve header fields from current first item
-      const head = Object.assign({}, this.items[0] || {});
-
       const checked = this.selectedKitItems.filter((i) => i.checked);
       if (!checked || checked.length === 0) {
-        // keep at least header
-        this.items = [head];
+        this.items = [];
         return;
       }
 
-      const newItems = [];
-      // First element keeps header + first kit item
-      const first = checked[0];
-      newItems.push(
-        Object.assign({}, head, {
-          itemId: first.id,
-          name: first.name,
-          quantity: first.quantity,
-          loteId: null,
-          loteNumber: "",
-          loteIds: [],
-          quantityLimit: 0,
-        })
-      );
-
-      // remaining items
-      for (let i = 1; i < checked.length; i++) {
-        const it = checked[i];
-        newItems.push({
-          itemId: it.id,
-          name: it.name,
-          quantity: it.quantity,
-          loteId: null,
-          loteNumber: "",
-          loteIds: [],
-          quantityLimit: 0,
-        });
-      }
+      const newItems = checked.map((it) => ({
+        itemId: it.id,
+        name: it.name,
+        quantity: it.quantity,
+        loteId: null,
+        loteNumber: it.loteNumber || "",
+        loteIds: it.loteIds || [],
+        quantityLimit: it.quantityLimit || 0,
+      }));
 
       this.items = newItems;
-      // after syncing items, fetch lote/availability for each item so we can show "available" info
-      this.items.forEach((it) => {
-        // don't await here to keep UI responsive; updateBatch will set quantityLimit on the item
+
+      // refresh availability for rows (non-blocking)
+      this.items.forEach((it) =>
         this.updateBatch(it).catch((e) =>
           console.debug("updateBatch error:", e)
-        );
-      });
-      // force update in case some bindings don't refresh immediately
-      this.$nextTick(() => this.$forceUpdate());
+        )
+      );
     },
 
     onKitItemQuantityChange(kitItem) {
       this.syncItemsFromKit();
-      // refresh availability for this specific item
       this.updateBatch(kitItem).catch((e) =>
         console.debug("updateBatch error:", e)
       );
     },
 
     updateSetorCodigo(item) {
-      const setorObj = this.setorList.find((s) => s.name === item.setor);
-      item.setorCodigo = setorObj ? setorObj.codigo : "";
+      const target = item || this.header;
+      const setorObj = this.setorList.find((s) => s.name === target.setor);
+      target.setorCodigo = setorObj ? setorObj.codigo : "";
     },
 
     async submitForm() {
@@ -500,10 +452,9 @@ export default {
         return;
       }
 
-      const head = this.items[0];
+      const head = this.header;
       this.updateSetorCodigo(head);
 
-      // resolve selected kit id from kitList using displayed kit name
       const selectedKit = this.kitList.find(
         (k) => (k.nome || k.name) === head.kit || k.nome === head.kit
       );
@@ -536,7 +487,6 @@ export default {
             await this.$refs.form.validate();
           }
 
-          // show error snackbar
           this.snackbar = {
             show: true,
             message: res?.message || "Erro ao salvar movimentação de kit.",
@@ -550,7 +500,6 @@ export default {
           return;
         }
 
-        // success: show snackbar and redirect
         this.snackbar = {
           show: true,
           message: "Movimentação de Kit adicionada com sucesso!",
@@ -559,10 +508,7 @@ export default {
         this.$emit("submitSuccess", res);
         this.loading = false;
 
-        // wait a moment so user sees snackbar then redirect
-        setTimeout(() => {
-          this.$router.push("/kit");
-        }, 1200);
+        setTimeout(() => this.$router.push("/kit"), 1200);
       } catch (e) {
         console.error("Exceção ao salvar movimentação de kit:", e);
         this.snackbar = {

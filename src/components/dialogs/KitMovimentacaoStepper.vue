@@ -1,6 +1,6 @@
 <template>
   <v-dialog v-model="dialog" max-width="900px">
-    <v-card class="movement-viewer-dialog">
+    <v-card class="kit-movement-viewer-dialog">
       <v-card-title class="dialog-title">
         <div class="d-flex align-center justify-space-between">
           <div class="d-flex align-center gap-2">
@@ -15,9 +15,7 @@
 
       <v-card-text class="dialog-content">
         <v-window v-model="activeStep" class="stepper-window">
-          <v-window-item :value="1">
-            <KitMovimentacaoViewer :kit="kit" />
-          </v-window-item>
+          <KitMovimentacaoViewer :kit="kit" />
         </v-window>
       </v-card-text>
 
@@ -72,11 +70,9 @@ export default {
   watch: {
     modelValue(newVal) {
       this.dialog = newVal;
-      if (newVal) this.activeStep = 1;
     },
     dialog(newVal) {
       this.$emit("update:modelValue", newVal);
-      if (!newVal) this.activeStep = 1;
     },
   },
   methods: {
@@ -168,8 +164,6 @@ export default {
   flex: 0 0 auto;
 }
 
-.btn-voltar,
-.btn-proximo,
 .btn-fechar {
   min-width: 120px !important;
   font-weight: 600;
@@ -179,17 +173,6 @@ export default {
   padding: 8px 24px;
 }
 
-.btn-voltar {
-  border: 2px solid #9e9e9e;
-  color: #616161;
-}
-
-.btn-voltar:hover {
-  background-color: #f5f5f5;
-  border-color: #757575;
-}
-
-.btn-proximo,
 .btn-fechar {
   background: linear-gradient(135deg, #1887b4 0%, #5ba3b8 100%) !important;
   color: white !important;
@@ -197,7 +180,6 @@ export default {
   transition: all 0.3s ease;
 }
 
-.btn-proximo:hover,
 .btn-fechar:hover {
   box-shadow: 0 6px 16px rgba(24, 135, 180, 0.4);
   transform: translateY(-2px);
@@ -205,25 +187,6 @@ export default {
 
 /* Responsivo */
 @media (max-width: 768px) {
-  .stepper-wrapper {
-    padding: 0 16px;
-  }
-
-  .stepper-circle {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
-
-  .stepper-label {
-    font-size: 12px;
-  }
-
-  .stepper-line {
-    margin: 0 8px;
-    margin-bottom: 32px;
-  }
-
   .dialog-actions {
     flex-direction: column;
     align-items: stretch;

@@ -6,7 +6,6 @@
 
     <div v-else>
       <v-row>
-        <!-- Coluna Esquerda -->
         <v-col cols="12" md="6">
           <div class="info-section">
             <div class="section-title">
@@ -49,7 +48,6 @@
           </div>
         </v-col>
 
-        <!-- Coluna Direita -->
         <v-col cols="12" md="6">
           <div class="info-section">
             <div class="section-title">
@@ -149,8 +147,6 @@ export default {
       lotesMovimentados: [],
       dialogLoteViewer: false,
       loteSelecionado: null,
-      activeStep: 1,
-      totalSteps: 2,
       carregado: false,
       movSelecionada: null,
     };
@@ -168,8 +164,6 @@ export default {
   methods: {
     formatDate(dateInput) {
       if (!dateInput) return "";
-
-      // Date instance
       if (dateInput instanceof Date) {
         return new Intl.DateTimeFormat("pt-BR", {
           day: "2-digit",
@@ -177,12 +171,9 @@ export default {
           year: "numeric",
         }).format(dateInput);
       }
-
-      // Primitive string/number
       if (typeof dateInput === "string" || typeof dateInput === "number") {
         const dateStr = String(dateInput).trim();
         if (!dateStr) return "";
-        // If only date portion (YYYY-MM-DD)
         if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
           const [year, month, day] = dateStr.split("-");
           const dt = new Date(Number(year), Number(month) - 1, Number(day));
@@ -192,14 +183,11 @@ export default {
             year: "numeric",
           }).format(dt);
         }
-
-        // If datetime-like (YYYY-MM-DD HH:MM:SS(.ms) or YYYY-MM-DDTHH:MM:SS(.ms))
         const ymdMatch = dateStr.match(
           /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}:\d{2}(?:\.\d+)?))?$/
         );
         if (ymdMatch) {
           const [year, month, day] = ymdMatch[1].split("-");
-          // If time is exactly midnight or absent, construct local date to avoid timezone shift
           const timePart = ymdMatch[2];
           if (!timePart || /^00:00:00(?:\.0+)?$/.test(timePart)) {
             const dt = new Date(Number(year), Number(month) - 1, Number(day));
@@ -209,7 +197,6 @@ export default {
               year: "numeric",
             }).format(dt);
           }
-          // otherwise parse normally (will include local timezone conversion)
           let dt = new Date(dateStr);
           if (isNaN(dt.getTime())) dt = new Date(dateStr.replace(" ", "T"));
           if (!isNaN(dt.getTime())) {
@@ -220,8 +207,6 @@ export default {
             }).format(dt);
           }
         }
-
-        // fallback: extract YYYY-MM-DD if present
         const m = dateStr.match(/(\d{4}-\d{2}-\d{2})/);
         if (m) {
           const [year, month, day] = m[1].split("-");
@@ -236,7 +221,6 @@ export default {
         return dateStr;
       }
 
-      // Object: try to find a string/number/date property to format
       if (typeof dateInput === "object") {
         for (const k of Object.keys(dateInput)) {
           const v = dateInput[k];
@@ -245,7 +229,6 @@ export default {
             return this.formatDate(v);
         }
       }
-
       return "";
     },
 
@@ -258,7 +241,6 @@ export default {
 
     fecharDialog() {
       this.$emit("update:modelValue", false);
-      this.activeStep = 1;
     },
 
     async getItem() {
@@ -276,8 +258,6 @@ export default {
         this.lotesMovimentados = dataArray
           .map((item) => item?.lote_id ?? item?.lote?.id ?? null)
           .filter((v) => v != null);
-
-        // build itensMovimentados with item name + quantity + lote info
         const mapped = await Promise.all(
           dataArray.map(async (entry) => {
             let lote = entry.lote || null;
@@ -298,9 +278,7 @@ export default {
                 const itemRes = await apiItem.getItemById(itemId);
                 const itemData = itemRes?.data ?? itemRes;
                 itemNome = itemData?.nome || itemNome;
-              } catch (e) {
-                // ignore
-              }
+              } catch (e) {}
             }
 
             return {
@@ -313,15 +291,12 @@ export default {
             };
           })
         );
-
         this.itensMovimentados = mapped;
-        // debug: log built items to assist UI troubleshooting
         console.debug(
           "KitMovementacaoViewer: itensMovimentados =",
           this.itensMovimentados
         );
 
-        // capture moved quantity from first entry if present
         if (dataArray.length > 0) {
           this.movedQuantity = dataArray[0].quantidade ?? this.movedQuantity;
         } else {
@@ -417,26 +392,6 @@ export default {
   font-size: 15px;
   font-weight: 500;
   color: #424242;
-}
-
-.switches-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.switch-item {
-  background: white;
-  padding: 12px 16px;
-  border-radius: 6px;
-  border: 1px solid #e8eaf0;
-  display: flex;
-  align-items: center;
-  transition: all 0.2s ease;
-}
-
-.switch-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .description-item {

@@ -54,7 +54,7 @@
               >
                 <td class="text-center table-cell">{{ kit.kit.nome }}</td>
                 <td class="text-center table-cell">
-                  {{ new Date(kit.data_saida).toLocaleDateString() }}
+                  {{ formatDate(kit.data_saida) }}
                 </td>
                 <td class="text-center table-cell">
                   {{ kit.setor.nome }}
@@ -119,6 +119,7 @@
                         <v-list-item
                           @click="confirmarCancelamento(kit)"
                           class="menu-item-cancela"
+                          :disabled="kit.status === 'devolvido'"
                         >
                           <template v-slot:prepend>
                             <v-icon color="red">mdi-cancel</v-icon>
@@ -256,7 +257,6 @@
       <KitMovimentacaoStepper
         v-model="dialogStepper"
         :kit="selectedKit"
-        :type="type"
       />
       <v-dialog v-model="dialogReturn" max-width="900px">
         <v-card class="returnkit-dialog">
@@ -383,6 +383,34 @@ export default {
       );
     },
 
+    formatDate(dateStr) {
+      if (!dateStr) return "";
+      try {
+        const asString = String(dateStr);
+        const datePart = asString.split("T")[0].split(" ")[0];
+        const parts = datePart.split("-");
+        if (parts.length === 3) {
+          const [year, month, day] = parts.map(Number);
+          if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+            const dt = new Date(year, month - 1, day);
+            return dt.toLocaleDateString("pt-BR");
+          }
+        }
+
+        const parsed = new Date(asString);
+        if (isNaN(parsed)) return asString;
+        return (
+          String(parsed.getDate()).padStart(2, "0") +
+          "/" +
+          String(parsed.getMonth() + 1).padStart(2, "0") +
+          "/" +
+          parsed.getFullYear()
+        );
+      } catch (e) {
+        return dateStr;
+      }
+    },
+
     visualizarMovKit(kit) {
       return this.visualizarKit(kit);
     },
@@ -426,7 +454,6 @@ export default {
         this.selectedKit = kit;
       } finally {
         this.loading = false;
-        // Dynamically import the ReturnKit component before opening the dialog
         try {
           const mod = await import(
             /* @vite-ignore */ "@/components/dialogs/ReturnKit.vue"
@@ -477,7 +504,6 @@ export default {
       this.returnComponent = null;
     },
     onReturnSaved() {
-      // A return was saved: close dialog, refresh list and show success snackbar
       this.dialogReturn = false;
       this.returnComponent = null;
       this.snackbar = {
@@ -485,7 +511,6 @@ export default {
         message: "Devolução registrada com sucesso.",
         color: "success",
       };
-      // reload data to reflect updated lot quantities/status
       this.loadData();
     },
     onReturnError(payload) {
@@ -696,11 +721,6 @@ export default {
 .flex-wrap {
   flex-wrap: wrap;
 }
-.type-select {
-  max-width: 250px;
-  min-width: 200px;
-}
-
 .menu-item-view:hover {
   background-color: #e3f2fd;
 }
@@ -712,7 +732,6 @@ export default {
 .menu-item-cancela:hover {
   background-color: #fff8eb;
 }
-
 
 /* Responsivo */
 @media (max-width: 768px) {
@@ -745,7 +764,6 @@ export default {
     }
   }
 }
-
 
 .row-inactive {
   opacity: 0.55;
