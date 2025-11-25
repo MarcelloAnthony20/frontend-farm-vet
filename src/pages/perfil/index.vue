@@ -491,7 +491,7 @@ const confirmUpdateProfileForm = ref()
 const profileFormValid = ref(false)
 const createUserFormValid = ref(false)
 const deleteAccountFormValid = ref(false)
-const confirmUpdateProfileFormValid = ref(false)
+
 
 // Estados de loading
 const isLoadingProfile = ref(false)
