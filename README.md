@@ -1,4 +1,4 @@
-# <p align="center">FarmVet - Sistema de Gerenciamento Farmacêutico Veterinário </p>
+# <p align="center">FarmVet Frontend<br/>Vue 3 + Vuetify</p>
 
 <p align="center">
   <img src="src/assets/README/Logo1-NES.png" height="175px" />
@@ -6,287 +6,423 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/frontend-Vue.js%203-4FC08D" />
-  <img src="https://img.shields.io/badge/backend-CakePHP%205-red" />
-  <img src="https://img.shields.io/badge/database-PostgreSQL-blue" />
-  <img src="https://img.shields.io/badge/license-MIT-green" />
+  <img src="https://img.shields.io/badge/Vue.js-3.4-4FC08D?logo=vue.js" />
+  <img src="https://img.shields.io/badge/Vuetify-3.6-1867C0?logo=vuetify" />
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript" />
+  <img src="https://img.shields.io/badge/Vite-5.x-646CFF?logo=vite" />
+  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker" />
+  <img src="https://img.shields.io/badge/license-BSD--3--Clause-green" />
 </p>
 
-A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêuticos e hospitalares necessários para as atividades clínicas e acadêmicas do Hospital Veterinário, Fazenda Escola e laboratórios da Faculdade de Medicina Veterinária e Zootecnia da UFMS. Essa gestão inclui as atividades de: planejamento e previsão de consumo, solicitações de compra, pareceres técnicos, recebimento, armazenamento, controle de estoque, distribuição e dispensação.
+Frontend do **FarmVet**, sistema de gerenciamento farmacêutico veterinário desenvolvido para o Hospital Veterinário da UFMS (Universidade Federal de Mato Grosso do Sul).
 
-## Estrutura do Documento
+A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêuticos e hospitalares necessários para as atividades clínicas e acadêmicas do Hospital Veterinário, Fazenda Escola e laboratórios da Faculdade de Medicina Veterinária e Zootecnia. Essa gestão inclui planejamento e previsão de consumo, solicitações de compra, pareceres técnicos, recebimento, armazenamento, controle de estoque, distribuição e dispensação.
+
+## Estrutura do documento
 
 - [Funcionalidades](#funcionalidades)
-- [Requisitos](#requisitos)
-- [Instalação](#instalação--implantação)
-- [🐳 Docker](#-docker)
-- [Git Hooks](#git-hooks)
-- [Autores](#autores)
+- [Stack Tecnológica](#stack-tecnológica)
+- [Arquitetura](#arquitetura)
+- [Início Rápido (Docker)](#início-rápido-docker)
+- [Variáveis de Ambiente](#variáveis-de-ambiente)
+- [Testes E2E](#testes-e2e)
+- [Setup Manual (Opcional)](#setup-manual-opcional)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Equipe](#equipe)
+- [Licença](#licença)
 
-## Estrutura do Código
-
-```bash
-.
-├── .browserslistrc
-├── .editorconfig
-├── .eslintrc.js
-├── .gitignore
-├── components.d.ts
-├── cypress.config.ts
-├── estrutura.txt
-├── index.html
-├── package-lock.json
-├── package.json
-├── README.md
-├── tsconfig.json
-├── tsconfig.node.json
-├── tsconfig.cypress.json
-├── typed-router.d.ts
-├── vite.config.mts
-│
-├── cypress
-│   ├── downloads
-│   │   └── downloads.htm
-│   ├── E2E
-│   │   ├── fornecedores
-│   │   │   ├── cadastro-dadosJaCadastradosF010.cy.ts
-│   │   │   ├── cadastro-fornecedor-campos-ausentesF005.cy.ts
-│   │   │   ├── cadastro-fornecedorF001.cy.ts
-│   │   │   ├── editar-fornecedor.cy.ts
-│   │   │   ├── excluir-fornecedor.cy.ts
-│   │   │   ├── fornecedo-dados-invalido.cy.ts
-│   │   │   ├── fornecedor-dados-invalidosF008.cy.ts
-│   │   │   ├── fornecedor-metodo-invalidoF006.cy.ts
-│   │   │   ├── fornecedor-sem-campos-obrF002.cy.ts
-│   │   │   ├── fornecedor-submissao-sem-campos-obrigatoriosF007.cy.ts
-│   │   │   └── pesquisa-fornecedorF009.cy.ts
-│   │   ├── inventario
-│   │   │   ├── cadastro-catmat-existenteI005.cy.ts
-│   │   │   ├── cadastro-item-campos-obrI001.cy.ts
-│   │   │   ├── cadastro-item-corretamenteI003.cy.ts
-│   │   │   ├── cadastro-item-limite-charI004.cy.ts
-│   │   │   ├── catmat_nuloI002.cy.ts
-│   │   │   ├── dashbord-total-itens-valor.cy.ts
-│   │   │   ├── editar-itemI007.cy.ts
-│   │   │   ├── paginacao-correta-itens.cy.ts
-│   │   │   ├── requisicao-paginacao.cy.ts
-│   │   │   ├── soft-delete-item.cy.ts
-│   │   │   └── validacao-catmat-9digI009.cy.ts
-│   │   ├── movimentacao
-│   │   │   ├── movimentacoes.cy.ts
-│   │   │   └── stepper-movimentacao-visualizacao.cy.ts
-│   │   ├── relatorios
-│   │   │   ├── posicao-estoque.cy.ts
-│   │   │   └── Relatorio-de-saida.cy.ts
-│   │   └── setor
-│   │       ├── setor.cy.ts
-│   │       └── testando.ts
-│   ├── fixtures
-│   │   └── example.json
-│   └── support
-│       ├── commands.ts
-│       └── e2e.ts
-│
-├── public
-│   └── favicon.ico
-│
-├── src
-│   ├── App.vue
-│   ├── main.ts
-│   ├── vite-env.d.ts
-│   ├── assets
-│   │   ├── icons/              # Ícones SVG e PNG
-│   │   │   ├── engrenagem.svg
-│   │   │   ├── filter.svg
-│   │   │   ├── icon_pdf.png
-│   │   │   ├── icon_planilha.png
-│   │   │   ├── reativar.svg
-│   │   │   └── setores.svg
-│   │   ├── images/             # Imagens gerais
-│   │   │   ├── backgroundLeftBar.png
-│   │   │   └── rodape.png
-│   │   └── logos/              # Logos e branding
-│   │       ├── farmevet-logo.png
-│   │       ├── Logo1-NES.png
-│   │       ├── logo-agetic.png
-│   │       ├── logo-ufms.png
-│   │       ├── logo.png
-│   │       ├── logo.svg
-│   │       └── ufms_logo_negativo_rgb.png
-│   ├── components
-│   │   ├── dialogs
-│   │   │   ├── MovementDetails.vue
-│   │   │   └── MovementHelper.vue
-│   │   └── forms
-│   │       ├── ItemForm.vue
-│   │       ├── ItemLoteViewer.vue
-│   │       ├── ItemStepper.vue
-│   │       ├── ItemViewer.vue
-│   │       ├── MovimentacaoLoteViewer.vue
-│   │       ├── RegisterMovDue.vue
-│   │       ├── RegisterMovIn.vue
-│   │       ├── RegisterMovLoss.vue
-│   │       ├── RegisterMovOut.vue
-│   │       ├── SectorForm.vue
-│   │       ├── SupplierForm.vue
-│   │       ├── CancelBtn.vue
-│   │       ├── Dashboard.vue
-│   │       ├── HelloWorld.vue
-│   │       ├── LeftBar.vue
-│   │       └── LowStock.vue
-│   ├── pages
-│   │   ├── fornecedores
-│   │   │   └── index.vue
-│   │   ├── inventario
-│   │   │   ├── adicionar
-│   │   │   │   └── index.vue
-│   │   │   └── editar
-│   │   │       └── [id]
-│   │   │           └── index.vue
-│   │   ├── movimentacao
-│   │   │   ├── adicionar
-│   │   │   │   └── index.vue
-│   │   │   └── index.vue
-│   │   ├── relatorios
-│   │   │   ├── entrada
-│   │   │   │   └── index.vue
-│   │   │   ├── estoque
-│   │   │   │   └── index.vue
-│   │   │   └── saida
-│   │   │       └── index.vue
-│   │   └── setores
-│   │       └── index.vue
-│   ├── plugins
-│   │   ├── index.ts
-│   │   ├── README.md
-│   │   └── vuetify.ts
-│   ├── router
-│   │   └── index.ts
-│   ├── services
-│   │   ├── apiItem.ts
-│   │   ├── apiLote.ts
-│   │   ├── apiMov.ts
-│   │   ├── apiMovement.ts
-│   │   ├── apiRelatorio.ts
-│   │   ├── apiSector.ts
-│   │   └── apiSupplier.ts
-│   └── styles
-│       ├── README.md
-│       └── settings.scss
-
-```
+---
 
 ## Funcionalidades
 
-As seguintes funcionalodades foram implementadas na primeira iteração do sistema. As marcadas foram implementadas na última versão (e.g. branch [`release/1.2.1`](https://github.com/FarmVet-2024-2/FarmVet-Front/tree/release/1.2.1)).
+- **Gestão de Inventário**: Cadastro, listagem, edição e busca de itens farmacêuticos
+- **Fornecedores**: Cadastro completo com validação de CNPJ e gestão de status
+- **Lotes**: Controle de lotes com validade, fornecedor e quantidades
+- **Movimentações**: Registro de entradas, saídas, perdas e transferências entre setores
+- **Setores**: Gerenciamento de setores do hospital veterinário
+- **Kits**: Agrupamento de itens em kits predefinidos
+- **Relatórios**:
+  - Posição atual de estoque
+  - Relatórios de entradas e saídas
+  - Consumo mensal com exportação Excel/PDF
+- **Dashboard**: Visão geral com alertas de estoque baixo
+- **Autenticação**: Login e controle de acesso
+- **Responsivo**: Interface adaptável para desktop, tablet e mobile
 
-- [ ] Cadastro de item de inventário
-- [ ] Listagem de itens
-- [x] Edição de itens
-- [x] Alerta de estoque baixo
-- [ ] Cadastro de fornecedor
-- [x] Listagem de fornecedores
-- [ ] Menu lateral
-- [ ] Cadastro de lotes
-- [ ] Cadastro de saída de itens
-- [x] Listagem de movimentações
-- [x] Listagem de setores
+---
 
-As seguintes funcionalodades estão implementadas no sistema ao final da segunda iteração. As marcadas foram implementadas na última versão (e.g. branch [`release/2.0.0`](https://github.com/FarmVet-UFMS/FarmVet-Front/tree/release/v2.0.0)).
+## Stack Tecnológica
 
-- [x] Cadastro de item de inventário
-- [x] Listagem de itens
-- [x] Edição de itens
-- [ ] Alerta de estoque baixo
-- [x] Cadastro de fornecedor
-- [x] Listagem de fornecedores
-- [x] Menu lateral
-- [x] Cadastro de lotes
-- [x] Cadastro de saída de itens
-- [x] Listagem de movimentações
-- [x] Cadastro de Setores
-- [x] Listagem de setores
+| Componente | Versão | Descrição |
+|------------|--------|-----------|
+| **Vue.js** | 3.4+ | Framework JavaScript progressivo |
+| **Vuetify** | 3.6+ | Framework UI Material Design |
+| **TypeScript** | 5.x | Linguagem com tipagem estática |
+| **Vite** | 5.3+ | Build tool e dev server ultrarrápido |
+| **Vue Router** | 4.x | Roteamento SPA |
+| **Pinia** | 2.x | State management (substituto do Vuex) |
+| **Axios** | 1.x | Cliente HTTP |
+| **Cypress** | 13.x | Framework de testes E2E |
+| **jsPDF** | 2.x | Geração de PDF |
+| **XLSX** | 0.18+ | Exportação/importação de planilhas |
+| **Docker** | 20.10+ | Containerização |
 
-## Requisitos
+---
 
-Esse sistema foi desenvolvido e amplamente testado am ambiente Windows. É necessário que o seguinte programa esteja instalado para o sistema funcionar.
+## Arquitetura
 
-- [Node.js](https://nodejs.org/pt) (versão 20.17 ou superior)
+### Vue 3 Composition API
 
-## Instalação / Implantação
+O projeto utiliza **Composition API** do Vue 3, que oferece:
 
-Faça os comandos nessa sequência em um terminal na raiz do repositório.
+- Melhor organização e reutilização de código
+- TypeScript nativo e tipagem aprimorada
+- Performance superior ao Options API
+- Lógica reativa mais explícita e flexível
+
+### Auto Routing
+
+Utiliza **unplugin-vue-router** para roteamento automático baseado em estrutura de arquivos:
 
 ```
-npm i
-npm run dev
+src/pages/
+├── inventario/
+│   ├── index.vue           → /inventario
+│   ├── adicionar/
+│   │   └── index.vue       → /inventario/adicionar
+│   └── editar/
+│       └── [id]/
+│           └── index.vue   → /inventario/editar/:id
 ```
 
-O sistema estará funcionando na url http://localhost:3000/.
+### State Management com Pinia
 
-## 🐳 Docker
+State management moderno e tipado:
 
-**Ambiente de desenvolvimento dockerizado** com hot-reload e comunicação automática com o backend.
+```typescript
+// stores/auth.ts
+export const useAuthStore = defineStore('auth', {
+  state: () => ({
+    user: null,
+    token: null
+  }),
+  actions: {
+    async login(credentials) { /* ... */ }
+  }
+})
+```
 
-### Quick Start
+### Material Design com Vuetify
+
+Interface consistente e acessível usando componentes Vuetify 3:
+
+- Sistema de grid responsivo
+- Componentes prontos (v-data-table, v-dialog, v-stepper)
+- Tema customizável
+- Suporte a dark mode
+
+---
+
+## Início Rápido (Docker)
+
+### Pré-requisitos
+
+- Docker 20.10+
+- Docker Compose 2.0+
+- Backend rodando (cria a rede compartilhada)
+
+> Nada mais é necessário! Node.js 20 e todas as dependências já vêm incluídas no container.
+
+### 1. Subir o backend primeiro
 
 ```bash
-# 1. Primeiro, suba o backend (cria a rede farmvet)
-cd ../backend && docker compose -f .docker/docker-compose.yml up -d
+# O backend cria a rede 'farmvet' que o frontend usa
+cd ../backend
+docker compose -f .docker/docker-compose.yml up -d
+```
 
-# 2. Depois, suba o frontend
+### 2. Subir o frontend
+
+```bash
+# Volta para o diretório do frontend
+cd ../frontend
 docker compose -f .docker/docker-compose.yml up
 
-# 3. Acessar
-# Frontend: http://localhost:3000
-# Backend: http://localhost:8000
+# Ou em background (modo daemon)
+docker compose -f .docker/docker-compose.yml up -d
+```
 
-# 4. Ver portas ativas
+### 3. Acessar a aplicação
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8000
+- **Swagger Docs**: http://localhost:8000/docs
+
+### 4. Verificar status
+
+```bash
+# Ver logs em tempo real
+docker compose -f .docker/docker-compose.yml logs -f
+
+# Ver containers rodando
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 ```
 
-### Funcionalidades
+**Documentação completa do Docker**: [.docker/DOCKER.md](.docker/DOCKER.md)
 
-- ✅ **Hot-reload**: Mudanças no código recompilam automaticamente
-- ✅ **Rede interna**: Conecta automaticamente no backend via `http://backend:8000`
-- ✅ **Desenvolvimento**: Vite dev server otimizado para performance
-- ✅ **Isolado**: Dependências e ambiente completamente isolados
+---
 
-### Documentação completa
+## Variáveis de Ambiente
 
-📖 **[Ver guia completo em .docker/DOCKER.md](.docker/DOCKER.md)**
+### Configuração
 
-Inclui: comandos úteis, troubleshooting, comunicação com backend e Windows.
-
-## Git Hooks
-
-Este projeto utiliza [Lefthook](https://github.com/evilmartians/lefthook) para validação automática de commits e branches. Os hooks são instalados automaticamente durante `npm install`.
-
-**Comandos úteis:**
+O projeto utiliza arquivo `.env` para configuração. Um template está disponível em `.env.example`.
 
 ```bash
-npm run hooks:reinstall  # Reinstalar após mudanças no lefthook.yml
-npm run hooks:install    # Instalar hooks
-npm run hooks:uninstall  # Remover hooks
+# Copiar template
+cp .env.example .env
 ```
 
-## Autores
+### Variáveis disponíveis
 
-Esse sistema foi proposto por Elza Domingues e Mayara Rodrigues.
+| Variável | Descrição | Valor padrão (Docker) | Obrigatório |
+|----------|-----------|----------------------|-------------|
+| `VITE_API_URL` | URL base da API backend | `http://backend:8000` | Sim |
+| `VITE_APP_TITLE` | Título da aplicação | `FarmVet` | Não |
+| `VITE_APP_ENV` | Ambiente (development/production) | `development` | Não |
 
-E foi orientado durante a primeira iteração pela professora [Maria Istela Cagnin Machado](https://github.com/istela) e contou com a seguinte equipe:
+### Comunicação Backend
 
-- [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) (alice.s@ufms.br)
-- [Enzo Haruo França Okita](https://github.com/enzookita) (enzo.okita@ufms.br)
-- [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) (felipe_rocha@ufms.br)
-- [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) (freitas.costa@ufms.br)
-- [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) (kelvisck.cabral@ufms.br)
+**No Docker**:
+- Container → Container: `VITE_API_URL=http://backend:8000` (rede interna)
+- Browser → API: `http://localhost:8000` (porta mapeada)
 
-E foi orientado durante a segunda iteração pelo professor [Hudson Silva Borges](https://github.com/hsborges) e contou com a seguinte equipe:
+**Local (sem Docker)**:
+- `VITE_API_URL=http://localhost:8000`
 
-- [Pedro Henrique Weber Carvalhaes](https://github.com/PedroWC) (henrique.carvalhaes@ufms.br)
-- [Wagner Rodrigues da Silva](https://github.com/WagnerRdeV) (wagner_r@ufms.br)
-- [Lucas Ulbrecht Patrizi](https://github.com/LucasUlbrecht) (l_ulbrecht@ufms.br)
-- [Felipe Franco Pellissari](https://github.com/FeliPellissari) (felipe.pellissari@ufms.br)
-- [Lucas César Ken Hakoma](https://github.com/Lucashokama) (lucas.hokama@ufms.br)
-- [Vinicius Feitosa Gonçalves](https://github.com/viniEng) (goncalves.feitosa@ufms.br)
+---
+
+## Testes E2E
+
+O projeto possui 24 testes E2E automatizados com Cypress, cobrindo:
+
+- Cadastro e edição de itens
+- Gestão de fornecedores
+- Movimentações (entradas, saídas, perdas)
+- Relatórios
+- Setores
+
+### Executar testes
+
+```bash
+# Via Docker (headless)
+docker compose -f .docker/docker-compose.yml exec frontend npm test
+
+# Via Docker (interativo - Cypress UI)
+docker compose -f .docker/docker-compose.yml exec frontend npm run test:open
+
+# Local (se tiver Node.js instalado)
+npm test                # Headless
+npm run test:open       # Interativo
+```
+
+### Estrutura dos testes
+
+```
+cypress/E2E/
+├── fornecedores/         # 10 testes
+├── inventario/           # 11 testes
+├── movimentacao/         # 2 testes
+├── relatorios/           # 2 testes
+└── setor/                # 2 testes
+```
+
+---
+
+## Setup Manual (Opcional)
+
+Para desenvolvedores que preferem rodar sem Docker.
+
+### Requisitos
+
+- Node.js 20.17+
+- npm 10+
+
+### Instalação
+
+```bash
+# 1. Instalar dependências
+npm install
+
+# 2. Configurar ambiente
+cp .env.example .env
+# Editar .env: VITE_API_URL=http://localhost:8000
+
+# 3. Iniciar dev server
+npm run dev
+```
+
+A aplicação estará disponível em: http://localhost:3000
+
+### Comandos disponíveis
+
+```bash
+# Desenvolvimento
+npm run dev              # Inicia Vite dev server (porta 3000)
+
+# Build
+npm run build            # Build para produção
+npm run preview          # Preview do build de produção
+
+# Testes
+npm test                 # Cypress headless
+npm run test:open        # Cypress UI interativa
+
+# Qualidade de código
+npm run lint             # ESLint
+npm run type-check       # TypeScript validation
+```
+
+---
+
+## Estrutura do Projeto
+
+```
+frontend/
+├── .docker/                    # Configurações Docker
+│   ├── Dockerfile              # Multi-stage: dev + production
+│   ├── docker-compose.yml      # Orquestração
+│   └── DOCKER.md               # Documentação Docker completa
+│
+├── cypress/                    # Testes E2E
+│   ├── E2E/                    # 24 testes organizados por feature
+│   │   ├── fornecedores/
+│   │   ├── inventario/
+│   │   ├── movimentacao/
+│   │   ├── relatorios/
+│   │   └── setor/
+│   ├── fixtures/               # Dados de teste
+│   └── support/                # Comandos customizados
+│
+├── public/                     # Arquivos estáticos
+│   └── favicon.ico
+│
+├── src/
+│   ├── App.vue                 # Componente raiz
+│   ├── main.ts                 # Entry point
+│   │
+│   ├── assets/                 # Assets estáticos
+│   │   ├── icons/              # Ícones SVG e PNG
+│   │   ├── images/             # Imagens gerais
+│   │   └── logos/              # Logos e branding
+│   │
+│   ├── components/             # Componentes Vue
+│   │   ├── dialogs/            # Diálogos modais
+│   │   │   ├── MovementDetails.vue
+│   │   │   └── MovementHelper.vue
+│   │   └── forms/              # Formulários
+│   │       ├── ItemForm.vue
+│   │       ├── SupplierForm.vue
+│   │       ├── SectorForm.vue
+│   │       ├── RegisterMovIn.vue
+│   │       ├── RegisterMovOut.vue
+│   │       ├── RegisterMovLoss.vue
+│   │       ├── RegisterMovDue.vue
+│   │       ├── Dashboard.vue
+│   │       ├── LeftBar.vue
+│   │       └── LowStock.vue
+│   │
+│   ├── pages/                  # Rotas automáticas (file-based routing)
+│   │   ├── fornecedores/
+│   │   │   └── index.vue       # /fornecedores
+│   │   ├── inventario/
+│   │   │   ├── adicionar/
+│   │   │   │   └── index.vue   # /inventario/adicionar
+│   │   │   └── editar/
+│   │   │       └── [id]/
+│   │   │           └── index.vue  # /inventario/editar/:id
+│   │   ├── movimentacao/
+│   │   │   ├── index.vue       # /movimentacao
+│   │   │   └── adicionar/
+│   │   │       └── index.vue   # /movimentacao/adicionar
+│   │   ├── relatorios/
+│   │   │   ├── entrada/
+│   │   │   │   └── index.vue   # /relatorios/entrada
+│   │   │   ├── estoque/
+│   │   │   │   └── index.vue   # /relatorios/estoque
+│   │   │   └── saida/
+│   │   │       └── index.vue   # /relatorios/saida
+│   │   └── setores/
+│   │       └── index.vue       # /setores
+│   │
+│   ├── plugins/                # Plugins Vue
+│   │   ├── index.ts            # Registro de plugins
+│   │   └── vuetify.ts          # Configuração Vuetify
+│   │
+│   ├── router/                 # Configuração de rotas
+│   │   └── index.ts            # Router + guards
+│   │
+│   ├── services/               # Serviços de API (Axios)
+│   │   ├── apiItem.ts          # Itens
+│   │   ├── apiLote.ts          # Lotes
+│   │   ├── apiMov.ts           # Movimentações
+│   │   ├── apiRelatorio.ts     # Relatórios
+│   │   ├── apiSector.ts        # Setores
+│   │   └── apiSupplier.ts      # Fornecedores
+│   │
+│   └── stores/                 # Pinia stores
+│       └── auth.ts             # Autenticação
+│
+├── package.json                # Dependências e scripts
+├── vite.config.mts             # Configuração Vite
+├── tsconfig.json               # Configuração TypeScript
+├── cypress.config.ts           # Configuração Cypress
+├── .env.example                # Template de variáveis
+└── README.md                   # Este arquivo
+```
+
+---
+
+## Equipe
+
+### Proposta
+
+**Elza Domingues** e **Mayara Rodrigues**
+
+### Primeira Iteração
+
+Orientadora: [Maria Istela Cagnin Machado](https://github.com/istela)
+
+- [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) - alice.s@ufms.br
+- [Enzo Haruo França Okita](https://github.com/enzookita) - enzo.okita@ufms.br
+- [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) - felipe_rocha@ufms.br
+- [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) - freitas.costa@ufms.br
+- [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) - kelvisck.cabral@ufms.br
+
+### Segunda Iteração
+
+Orientador: [Hudson Silva Borges](https://github.com/hsborges)
+
+- [Pedro Henrique Weber Carvalhaes](https://github.com/PedroWC) - henrique.carvalhaes@ufms.br
+- [Wagner Rodrigues da Silva](https://github.com/WagnerRdeV) - wagner_r@ufms.br
+- [Lucas Ulbrecht Patrizi](https://github.com/LucasUlbrecht) - l_ulbrecht@ufms.br
+- [Felipe Franco Pellissari](https://github.com/FeliPellissari) - felipe.pellissari@ufms.br
+- [Lucas César Ken Hakoma](https://github.com/Lucashokama) - lucas.hokama@ufms.br
+- [Vinicius Feitosa Gonçalves](https://github.com/viniEng) - goncalves.feitosa@ufms.br
+
+### Terceira Iteração
+
+Orientadora: [Patrícia Gomes Fernandes Matsubara](https://github.com/patriciagfm)
+
+- [Jecelen Adriane Campos](https://github.com/jecelen) - jecelen.campos@ufms.br
+- [Marcello Anthony Bezerra Martins](https://github.com/marcelloAnth) - marcello.anthony@ufms.br
+- [Gilvan Ferreira Alves Junior](https://github.com/GilvanFe) - gilvan.f@ufms.br
+- [Eos Xavier](https://github.com/theycelz) - eos.xavier@ufms.br
+- [Guilherme Bispo Cupertino](https://github.com/GuilhermeCupertino) - guilherme.cupertino@ufms.br
+- [Lucas de Freitas Santos Pinheiro](https://github.com/Lucasmstr) - lucas.pinheiro@ufms.br
+
+---
+
+## Licença
+
+Este projeto está licenciado sob a **BSD 3-Clause License**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
