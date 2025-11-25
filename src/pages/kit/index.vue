@@ -45,7 +45,6 @@
 </template>
 
 <script>
-import apiLote from "@/services/apiLote";
 import TemplateKit from "@/components/TemplateKit.vue";
 import MovimentacaoKit from "@/components/MovimentacaoKit.vue";
 
@@ -95,7 +94,6 @@ export default {
   min-height: 100vh;
   background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf0 100%);
   padding: 20px 0;
-  position: flex;
 }
 
 .kit-page::before {

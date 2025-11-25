@@ -11,7 +11,7 @@ type Response = {
 interface KitData {
   nome: string;
   descricao: string;
-  item: {
+  items: {
     item_id: number;
     quantidade: number;
   }[];
@@ -21,6 +21,7 @@ interface ApiResponse {
   status: string;
   data?: any;
   message?: string;
+  errors?: any;
 }
 
 interface SearchResponse {
@@ -53,10 +54,14 @@ interface ReturnPayload {
 }
 
 export default {
+  /**
+   * Cria um novo kit
+   * POST /kits
+   */
   async addKit(data: KitData): Promise<ApiResponse> {
     try {
       const response: AxiosResponse<ApiResponse> = await axios.post(
-        `${API_URL}/kit/add`,
+        `${API_URL}/kits`,
         data
       );
       return response.data;
@@ -68,6 +73,10 @@ export default {
     }
   },
 
+  /**
+   * Lista/busca kits
+   * GET /kits?q=&page=&limit=
+   */
   async searchKit(
     query: string,
     page: number,
@@ -75,8 +84,8 @@ export default {
   ): Promise<SearchResponse> {
     try {
       const response: AxiosResponse<SearchResponse> = await axios.get(
-        `${API_URL}/kit/search`,
-        { params: { query, page, limit } }
+        `${API_URL}/kits`,
+        { params: { q: query, page, limit } }
       );
       return response.data;
     } catch (error: any) {
@@ -84,9 +93,13 @@ export default {
     }
   },
 
+  /**
+   * Busca kit por ID
+   * GET /kits/{id}
+   */
   async getKitById(id: number): Promise<any> {
     try {
-      const response = await axios.get(`${API_URL}/kit/${id}`);
+      const response = await axios.get(`${API_URL}/kits/${id}`);
       return response.data;
     } catch (err: any) {
       throw new Error(
@@ -95,17 +108,29 @@ export default {
     }
   },
 
-  async cancelKitMov(id: number): Promise<any> {
+  /**
+   * Atualiza um kit existente
+   * PATCH /kits/{id}
+   */
+  async updateKit(id: number, data: Partial<KitData>): Promise<ApiResponse> {
     try {
-      const response = await axios.post(`${API_URL}/kitMov/cancel/${id}`);
-      return response.data;
-    } catch (err: any) {
-      throw new Error(
-        `Erro ao cancelar movimentação do Kit ${id}: ${err?.message || err}`
+      const response: AxiosResponse<ApiResponse> = await axios.patch(
+        `${API_URL}/kits/${id}`,
+        data
       );
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 400 && error.response?.data) {
+        return error.response.data;
+      }
+      throw new Error("Erro ao atualizar kit: " + error.message);
     }
   },
 
+  /**
+   * Deleta um kit
+   * DELETE /kits/{id}
+   */
   async deleteKit(id: number): Promise<Response> {
     return deleteKit(id);
   },
@@ -189,7 +214,7 @@ function getAxiosErrorMessage(err: any): string {
 async function deleteKit(id: number): Promise<Response> {
   try {
     const response: AxiosResponse<Response> = await axios.delete(
-      `${API_URL}/kit/${id}`
+      `${API_URL}/kits/${id}`
     );
 
     if (response.data?.success === false) {

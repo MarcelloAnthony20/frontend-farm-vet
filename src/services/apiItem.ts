@@ -31,7 +31,7 @@ interface SearchResponse {
 export default {
   async addItem(data: ItemData): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/item/add`, data);
+      const response: AxiosResponse<ApiResponse> = await axios.post(`${API_URL}/itens`, data);
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao adicionar item: ' + error.message);
@@ -40,7 +40,7 @@ export default {
 
   async getSearchItems(query: string): Promise<ItemData[]> {
     try {
-      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/item/search`, { params: { query } });
+      const response: AxiosResponse<ItemData[]> = await axios.get(`${API_URL}/itens`, { params: { q: query } });
       return response.data;
     } catch (error: any) {
       throw new Error('Erro ao buscar itens: ' + error.message);
@@ -49,16 +49,16 @@ export default {
 
   async searchItemsByName(query: string, page: number): Promise<SearchResponse> {
     try {
-      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/item/buscar/search`, { params: { query, page } });
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/itens`, { params: { q: query, page } });
       return response.data;
     } catch (error: any) {
       return { error: error.message }
     }
   },
-  
+
   async getItemById(id: number): Promise<any> {
     try {
-      const response = await axios.get(`${API_URL}/item/view/${id}`); 
+      const response = await axios.get(`${API_URL}/itens/${id}`);
       console.log("Item encontrado:", response.data);
       return response.data;
     } catch (error) {
@@ -69,7 +69,7 @@ export default {
 
   async updateItem(id: number, updatedFields: any) {
     try {
-      const response = await axios.put(`${API_URL}/item/edit/${id}`, updatedFields);
+      const response = await axios.patch(`${API_URL}/itens/${id}`, updatedFields);
       console.log('Dados atualizados com sucesso:', response.data);
       return response.data;
     } catch (error) {
@@ -78,9 +78,10 @@ export default {
     }
   },
 
+ 
   async deleteItem(id: number): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.patch(`${API_URL}/item/softDelete/${id}`);
+      const response: AxiosResponse<ApiResponse> = await axios.patch(`${API_URL}/itens/${id}`, { is_ativo: false });
       console.log('Item desativado com sucesso:', response.data);
 
       // Atualizar o front diretamente (exemplo: emitir um evento ou chamar um callback)
@@ -98,8 +99,8 @@ export default {
 
   async searchDesativados(query: string = '', page: number = 1, limit: number = 60): Promise<SearchResponse> {
     try {
-      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/item/desativados/search`, { 
-        params: { query, page, limit } 
+      const response: AxiosResponse<SearchResponse> = await axios.get(`${API_URL}/itens`, {
+        params: { status: 'inativo', q: query, page, limit }
       });
       return response.data;
     } catch (error: any) {
@@ -110,7 +111,7 @@ export default {
 
   async reactivateItem(id: number): Promise<ApiResponse> {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.patch(`${API_URL}/item/reativar/${id}`);
+      const response: AxiosResponse<ApiResponse> = await axios.patch(`${API_URL}/itens/${id}`, { is_ativo: true });
       console.log('Item reativado com sucesso:', response.data);
       return response.data;
     } catch (error: any) {

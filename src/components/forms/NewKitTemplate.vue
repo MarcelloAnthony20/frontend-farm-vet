@@ -300,7 +300,7 @@ h4 {
   transition: all 0.2s ease;
 }
 .save-btn:hover {
-  background-color: sucess;
+  background-color: success;
   transform: translateY(-2px);
 }
 </style>

@@ -754,14 +754,14 @@ export default {
     min-width: 100px;
     font-size: 13px;
   }
+}
 
-  @media (min-width: 769px) {
-    .filters-bar,
-    .table-container {
-      margin-left: 0;
-      margin-right: 0;
-      border-radius: 8px;
-    }
+@media (min-width: 769px) {
+  .filters-bar,
+  .table-container {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 8px;
   }
 }
 
