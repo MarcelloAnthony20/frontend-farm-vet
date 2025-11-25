@@ -254,10 +254,7 @@
         {{ snackbar.message }}
       </v-snackbar>
 
-      <KitMovimentacaoStepper
-        v-model="dialogStepper"
-        :kit="selectedKit"
-      />
+      <KitMovimentacaoStepper v-model="dialogStepper" :kit="selectedKit" />
       <v-dialog v-model="dialogReturn" max-width="900px">
         <v-card class="returnkit-dialog">
           <component
@@ -335,8 +332,15 @@ export default {
           this.maxPage = 1;
         } else {
           this.kits = res?.data || [];
-          const totalItens = res?.pagination?.total_kits || 0;
-          this.maxPage = Math.ceil(totalItens / this.itemsPerPage) || 1;
+          const pagination = res?.pagination || {};
+          const totalItens =
+            pagination.total_items ??
+            pagination.total_kits ??
+            pagination.total ??
+            0;
+          const perPage = this.itemsPerPage || pagination.limit || 1;
+          const calculated = Math.ceil(totalItens / perPage);
+          this.maxPage = calculated > 0 ? calculated : 1;
         }
       } catch (err) {
         console.error("Falha ao carregar kits:", err);
@@ -534,9 +538,6 @@ export default {
 .search-field {
   background: #d9d9d9;
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-  min-width: 300px;
 }
 .add-btn {
   text-transform: none;
