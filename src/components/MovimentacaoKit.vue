@@ -274,8 +274,6 @@
 <script>
 import KitMovimentacaoStepper from "@/components/dialogs/KitMovimentacaoStepper.vue";
 import apiKit from "@/services/apiKit";
-import { IconSymbol } from "vuetify/lib/composables/icons.mjs";
-
 export default {
   components: { KitMovimentacaoStepper },
   data() {
