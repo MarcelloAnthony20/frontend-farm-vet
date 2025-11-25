@@ -281,7 +281,6 @@ export default {
   data() {
     return {
       loading: false,
-      deleting: false,
       errorMessage: false,
       dialogStepper: false,
       dialogReturn: false,
