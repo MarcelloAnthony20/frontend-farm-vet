@@ -73,7 +73,7 @@ O código é mapeado via volumes - mudanças aparecem instantaneamente no navega
 
 ✅ **Configuração atual**: `VITE_API_URL=http://backend:8000`
 - Frontend container → Backend container (rede interna)
-- Browser → Frontend (localhost:5173) 
+- Browser → Frontend (localhost:3000)
 - Browser pode acessar API diretamente (localhost:8000)
 
 **Como funciona:**
@@ -89,11 +89,11 @@ cd ../backend && docker compose -f .docker/docker-compose.yml up -d
 cd ../frontend && docker compose -f .docker/docker-compose.yml up
 ```
 
-**Porta 5173 em uso:**
+**Porta 3000 em uso:**
 ```bash
 # Mude a porta no docker-compose.yml
 ports:
-  - "5174:5173"
+  - "3001:3000"
 ```
 
 **Frontend não conecta no backend:**
