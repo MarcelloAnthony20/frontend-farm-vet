@@ -107,23 +107,26 @@
       <!-- Botões de ação -->
       <div class="action-buttons mt-6">
         <v-btn 
+          variant="outlined"
           color="grey" 
           @click="$router.push('/inventario')" 
-          variant="outlined"
           class="cancel-btn"
-          size="large"
+          :disabled="loading"
         >
-          Cancelar
+          <v-icon left>mdi-close</v-icon>
+          CANCELAR
         </v-btn>
         
         <v-btn 
+          variant="flat"
           color="success" 
           type="submit" 
           :loading="loading"
+          :disabled="loading"
           class="save-btn"
-          size="large"
         >
-          Salvar
+          <v-icon left>mdi-content-save</v-icon>
+          SALVAR
         </v-btn>
       </div>
   </v-form>
@@ -239,7 +242,7 @@ export default {
 <style scoped>
 .action-buttons {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   margin-top: 32px;
   padding-top: 24px;
@@ -248,29 +251,33 @@ export default {
 
 .cancel-btn {
   min-width: 120px;
-  text-transform: none;
-  font-weight: 500;
-  color: #666;
-  border-color: #ddd;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  border: 2px solid #9e9e9e;
+  color: #616161;
 }
 
 .cancel-btn:hover {
   background-color: #f5f5f5;
-  border-color: #bbb;
+  border-color: #757575;
 }
 
 .save-btn {
-  min-width: 180px;
-  text-transform: none;
-  font-weight: 500;
-  background-color: #4caf50;
-  box-shadow: 0 3px 12px rgba(76, 175, 80, 0.3);
-  transition: all 0.2s ease;
+  min-width: 120px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
 }
 
 .save-btn:hover {
-  background-color: #45a049;
-  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
   transform: translateY(-2px);
 }
 
