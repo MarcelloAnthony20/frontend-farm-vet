@@ -33,21 +33,96 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 
 ---
 
-## Funcionalidades
+## Funcionalidades (v4.0.0-beta)
 
-- **Gestão de Inventário**: Cadastro, listagem, edição e busca de itens farmacêuticos
-- **Fornecedores**: Cadastro completo com validação de CNPJ e gestão de status
-- **Lotes**: Controle de lotes com validade, fornecedor e quantidades
-- **Movimentações**: Registro de entradas, saídas, perdas e transferências entre setores
-- **Setores**: Gerenciamento de setores do hospital veterinário
-- **Kits**: Agrupamento de itens em kits predefinidos
-- **Relatórios**:
-  - Posição atual de estoque
-  - Relatórios de entradas e saídas
-  - Consumo mensal com exportação Excel/PDF
-- **Dashboard**: Visão geral com alertas de estoque baixo
-- **Autenticação**: Login e controle de acesso
-- **Responsivo**: Interface adaptável para desktop, tablet e mobile
+### Interface e Navegação
+
+- [x] Navegação pela barra lateral
+- [x] Navegação pela barra superior
+- [x] Interface responsiva (desktop, tablet, mobile)
+- [x] Material Design (Vuetify 3)
+- [x] Dark mode support
+
+### Dashboard
+
+- [x] Visão geral do sistema
+- [x] Alerta de estoque baixo em tempo real
+- [x] Alerta de vencimento próximo
+- [x] Navegação por abas (Geral, Baixo Estoque, Vencimento)
+
+### Gestão de Inventário
+
+- [x] Cadastrar item
+- [x] Listar itens em ordem alfabética
+- [x] Buscar item (nome, código CATMAT, tipo)
+- [x] Visualizar item
+- [x] Editar item
+- [x] Desativar item
+- [x] Reativar item
+
+### Fornecedores
+
+- [x] Cadastrar fornecedor (validação CNPJ)
+- [x] Editar fornecedor
+- [x] Desativar fornecedor
+- [x] Reativar fornecedor
+- [x] Listar fornecedores em ordem alfabética
+- [x] Buscar fornecedores
+
+### Setores
+
+- [x] Cadastrar setor
+- [x] Editar setor
+- [x] Desativar setor
+- [x] Reativar setor
+- [x] Listar setores em ordem alfabética
+- [x] Buscar setores
+
+### Movimentações de Estoque
+
+- [x] Registrar movimentação de entrada
+- [x] Registrar movimentação de saída
+- [x] Registrar movimentação de perda
+- [x] Registrar movimentação de vencimento
+- [x] Listar movimentações por tipo
+- [x] Visualizar movimentação
+- [x] Apagar registro de movimentação
+
+### Kits
+
+- [x] Listar templates de kits
+- [x] Registrar template de kit
+- [x] Visualizar template de kit
+- [x] Apagar template de kit
+- [x] Registrar movimentação com kit
+- [x] Listar movimentações de kits
+- [x] Visualizar movimentação de kit
+- [x] Retornar movimentação com kit
+- [x] Cancelar movimentação com kit
+
+### Relatórios
+
+- [x] Posição de estoque
+- [x] Relatório de movimentação de entrada
+- [x] Relatório de movimentação de saída
+- [x] Estatísticas de consumo
+- [x] Exportar relatórios em PDF
+- [x] Exportar relatórios em XLSX
+
+### Autenticação e Usuários
+
+- [x] Realizar login
+- [x] Realizar logout
+- [x] Criar novo usuário
+- [x] Editar perfil
+- [x] Exclusão de própria conta
+
+### Gestão de Desativados
+
+- [x] Listar desativados (itens, fornecedores, setores)
+- [x] Reativar itens
+- [x] Reativar fornecedores
+- [x] Reativar setores
 
 ---
 
@@ -208,9 +283,9 @@ docker compose -f .docker/docker-compose.yml up -d
 
 ### 3. Acessar a aplicação
 
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **Swagger Docs**: http://localhost:8000/docs
+- **Frontend**: <http://localhost:3000>
+- **Backend API**: <http://localhost:8000>
+- **Swagger Docs**: <http://localhost:8000/docs>
 
 ### 4. Verificar status
 
@@ -278,10 +353,12 @@ cp .env.example .env
 ### Comunicação Backend
 
 **No Docker**:
+
 - Container → Container: `VITE_API_URL=http://backend:8000` (rede interna)
 - Browser → API: `http://localhost:8000` (porta mapeada)
 
 **Local (sem Docker)**:
+
 - `VITE_API_URL=http://localhost:8000`
 
 ---
@@ -346,7 +423,7 @@ cp .env.example .env
 npm run dev
 ```
 
-A aplicação estará disponível em: http://localhost:3000
+A aplicação estará disponível em: <http://localhost:3000>
 
 ### Comandos disponíveis
 
@@ -477,33 +554,33 @@ frontend/
 
 Orientadora: [Maria Istela Cagnin Machado](https://github.com/istela)
 
-- [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) - alice.s@ufms.br
-- [Enzo Haruo França Okita](https://github.com/enzookita) - enzo.okita@ufms.br
-- [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) - felipe_rocha@ufms.br
-- [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) - freitas.costa@ufms.br
-- [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) - kelvisck.cabral@ufms.br
+- [Alice Strassburger Araújo Filippi](https://github.com/alice-strass) - <alice.s@ufms.br>
+- [Enzo Haruo França Okita](https://github.com/enzookita) - <enzo.okita@ufms.br>
+- [Felipe Corrêa Rocha](https://github.com/FelipeRochaTI) - <felipe_rocha@ufms.br>
+- [Jorge Luis Freitas Costa](https://github.com/myrdiaclonix) - <freitas.costa@ufms.br>
+- [Kelvisck Aureliano Cabral](https://github.com/Kelvisck) - <kelvisck.cabral@ufms.br>
 
 ### Segunda Iteração
 
 Orientador: [Hudson Silva Borges](https://github.com/hsborges)
 
-- [Pedro Henrique Weber Carvalhaes](https://github.com/PedroWC) - henrique.carvalhaes@ufms.br
-- [Wagner Rodrigues da Silva](https://github.com/WagnerRdeV) - wagner_r@ufms.br
-- [Lucas Ulbrecht Patrizi](https://github.com/LucasUlbrecht) - l_ulbrecht@ufms.br
-- [Felipe Franco Pellissari](https://github.com/FeliPellissari) - felipe.pellissari@ufms.br
-- [Lucas César Ken Hakoma](https://github.com/Lucashokama) - lucas.hokama@ufms.br
-- [Vinicius Feitosa Gonçalves](https://github.com/viniEng) - goncalves.feitosa@ufms.br
+- [Pedro Henrique Weber Carvalhaes](https://github.com/PedroWC) - <henrique.carvalhaes@ufms.br>
+- [Wagner Rodrigues da Silva](https://github.com/WagnerRdeV) - <wagner_r@ufms.br>
+- [Lucas Ulbrecht Patrizi](https://github.com/LucasUlbrecht) - <l_ulbrecht@ufms.br>
+- [Felipe Franco Pellissari](https://github.com/FeliPellissari) - <felipe.pellissari@ufms.br>
+- [Lucas César Ken Hakoma](https://github.com/Lucashokama) - <lucas.hokama@ufms.br>
+- [Vinicius Feitosa Gonçalves](https://github.com/viniEng) - <goncalves.feitosa@ufms.br>
 
 ### Terceira Iteração
 
 Orientadora: [Patrícia Gomes Fernandes Matsubara](https://github.com/patriciagfm)
 
-- [Jecelen Adriane Campos](https://github.com/jecelen) - jecelen.campos@ufms.br
-- [Marcello Anthony Bezerra Martins](https://github.com/marcelloAnth) - marcello.anthony@ufms.br
-- [Gilvan Ferreira Alves Junior](https://github.com/GilvanFe) - gilvan.f@ufms.br
-- [Eos Xavier](https://github.com/theycelz) - eos.xavier@ufms.br
-- [Guilherme Bispo Cupertino](https://github.com/GuilhermeCupertino) - guilherme.cupertino@ufms.br
-- [Lucas de Freitas Santos Pinheiro](https://github.com/Lucasmstr) - lucas.pinheiro@ufms.br
+- [Jecelen Adriane Campos](https://github.com/jecelen) - <jecelen.campos@ufms.br>
+- [Marcello Anthony Bezerra Martins](https://github.com/marcelloAnth) - <marcello.anthony@ufms.br>
+- [Gilvan Ferreira Alves Junior](https://github.com/GilvanFe) - <gilvan.f@ufms.br>
+- [Eos Xavier](https://github.com/theycelz) - <eos.xavier@ufms.br>
+- [Guilherme Bispo Cupertino](https://github.com/GuilhermeCupertino) - <guilherme.cupertino@ufms.br>
+- [Lucas de Freitas Santos Pinheiro](https://github.com/Lucasmstr) - <lucas.pinheiro@ufms.br>
 
 ---
 
