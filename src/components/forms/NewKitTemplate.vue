@@ -244,7 +244,6 @@ export default {
           const msg = res?.message || "Erro ao salvar o kit";
           this.showSnackbar(msg, "error");
         } else {
-          // sucesso: opcionalmente mostrar snackbar antes de redirecionar
           this.showSnackbar("Kit criado com sucesso!", "success");
           setTimeout(() => this.$router.push("/kit"), 800);
         }
