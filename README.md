@@ -1,8 +1,8 @@
 # <p align="center">FarmVet Frontend<br/>Vue 3 + Vuetify</p>
 
 <p align="center">
-  <img src="src/assets/README/Logo1-NES.png" height="175px" />
-  <img src="src/assets/README/farmevet-logo.png" height="175px" />
+  <img src="src/assets/logos/Logo1-NES.png" height="175px" />
+  <img src="src/assets/logos/farmevet-logo.png" height="175px" />
 </p>
 
 <p align="center">
@@ -71,6 +71,44 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 
 ## Arquitetura
 
+### Visão Geral da Arquitetura
+
+O frontend segue uma arquitetura baseada no **Modelo C4 (Context, Containers, Components)**, integrado ao backend CakePHP que utiliza **padrão MVC**:
+
+```mermaid
+graph LR
+    subgraph Presentation["📱 Camada de Apresentação"]
+        Pages["Pages<br/>(Vue Components)"]
+        Forms["Forms<br/>(Formulários)"]
+    end
+
+    subgraph State["🗄️ Gerenciamento de Estado"]
+        Pinia["Pinia Stores<br/>(State Management)"]
+    end
+
+    subgraph Services["🔌 Camada de Serviços"]
+        API["Services<br/>(Axios - API Clients)"]
+    end
+
+    subgraph Backend["☁️ Backend (MVC)"]
+        CakePHP["CakePHP API<br/>(Controllers + Models)"]
+    end
+
+    Pages --> Pinia
+    Forms --> Pinia
+    Pages --> API
+    Forms --> API
+    Pinia --> API
+    API -->|"HTTP/REST"| CakePHP
+
+    style Presentation fill:#e3f2fd,stroke:#2196f3
+    style State fill:#fff3e0,stroke:#ff9800
+    style Services fill:#f3e5f5,stroke:#9c27b0
+    style Backend fill:#e8f5e9,stroke:#4caf50
+```
+
+**Referência**: Arquitetura detalhada no [Documento C4](../docs/arquitetura/Documento%20de%20arquitetura_c4.docx.md)
+
 ### Vue 3 Composition API
 
 O projeto utiliza **Composition API** do Vue 3, que oferece:
@@ -93,6 +131,22 @@ src/pages/
 │   └── editar/
 │       └── [id]/
 │           └── index.vue   → /inventario/editar/:id
+```
+
+**Fluxo de Roteamento File-Based:**
+
+```mermaid
+flowchart LR
+    File["📁 Arquivo<br/>pages/inventario/adicionar/index.vue"] --> Plugin["⚙️ unplugin-vue-router<br/>(Build Time)"]
+    Plugin --> Route["🛣️ Rota Gerada<br/>/inventario/adicionar"]
+    Route --> VueRouter["📍 Vue Router<br/>(Runtime)"]
+    VueRouter --> Component["🎨 Componente<br/>Renderizado"]
+
+    style File fill:#e3f2fd,stroke:#2196f3
+    style Plugin fill:#fff3e0,stroke:#ff9800
+    style Route fill:#f3e5f5,stroke:#9c27b0
+    style VueRouter fill:#e8f5e9,stroke:#4caf50
+    style Component fill:#fce4ec,stroke:#e91e63
 ```
 
 ### State Management com Pinia
@@ -169,6 +223,36 @@ docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 ```
 
 **Documentação completa do Docker**: [.docker/DOCKER.md](.docker/DOCKER.md)
+
+### Workflow de Desenvolvimento
+
+```mermaid
+flowchart LR
+    Start([Início]) --> Clone[Clone Repositório]
+    Clone --> Env[Configurar .env]
+    Env --> Docker[Docker Compose Up]
+    Docker --> Dev{Tipo de<br/>Trabalho?}
+
+    Dev -->|Nova Feature| Code[Desenvolver<br/>Código]
+    Dev -->|Bug Fix| Code
+
+    Code --> Test[Executar Testes<br/>Cypress E2E]
+    Test --> Pass{Passou?}
+    Pass -->|Não| Code
+    Pass -->|Sim| Build[Build<br/>Produção]
+    Build --> Deploy[Deploy]
+    Deploy --> End([Fim])
+
+    style Start fill:#e8f5e9,stroke:#4caf50
+    style Clone fill:#e3f2fd,stroke:#2196f3
+    style Env fill:#fff3e0,stroke:#ff9800
+    style Docker fill:#f3e5f5,stroke:#9c27b0
+    style Code fill:#fce4ec,stroke:#e91e63
+    style Test fill:#e1f5fe,stroke:#03a9f4
+    style Build fill:#fff9c4,stroke:#fbc02d
+    style Deploy fill:#e8f5e9,stroke:#4caf50
+    style End fill:#e8f5e9,stroke:#4caf50
+```
 
 ---
 
