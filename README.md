@@ -73,8 +73,6 @@ A Farmácia do Hospital Veterinário realiza a gestão dos produtos farmacêutic
 
 ### Visão Geral da Arquitetura
 
-O frontend segue uma arquitetura baseada no **Modelo C4 (Context, Containers, Components)**, integrado ao backend CakePHP que utiliza **padrão MVC**:
-
 ```mermaid
 graph LR
     subgraph Presentation["📱 Camada de Apresentação"]
@@ -106,8 +104,6 @@ graph LR
     style Services fill:#f3e5f5,stroke:#9c27b0
     style Backend fill:#e8f5e9,stroke:#4caf50
 ```
-
-<!-- Referência removida: o documento C4 não está disponível neste repositório. -->
 
 ### Vue 3 Composition API
 
