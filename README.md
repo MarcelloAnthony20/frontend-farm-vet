@@ -107,7 +107,7 @@ graph LR
     style Backend fill:#e8f5e9,stroke:#4caf50
 ```
 
-**Referência**: Arquitetura detalhada no [Documento C4](../docs/arquitetura/Documento%20de%20arquitetura_c4.docx.md)
+<!-- Referência removida: o documento C4 não está disponível neste repositório. -->
 
 ### Vue 3 Composition API
 
