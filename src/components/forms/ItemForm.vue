@@ -124,6 +124,7 @@
           :loading="loading"
           :disabled="loading"
           class="save-btn"
+          
         >
           <v-icon left>mdi-content-save</v-icon>
           SALVAR
