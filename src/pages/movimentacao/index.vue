@@ -731,7 +731,7 @@ hr {
     width: 100% !important;
   }
 
-  .inventory-page {
+  .movimentacao-page {
     padding: 10px 0;
   }
 

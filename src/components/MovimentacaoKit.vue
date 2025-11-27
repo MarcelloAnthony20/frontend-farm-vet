@@ -22,9 +22,9 @@
             color="success"
             prepend-icon="mdi-plus"
             class="add-btn"
-            @click="goToAddKitTemplate"
+            @click="goToRegisterMovKit"
           >
-            Novo Template de Kit
+            Nova Movimentação de Kit
           </v-btn>
         </div>
 
@@ -36,16 +36,41 @@
           <v-table v-else-if="kits.length > 0" class="data-table">
             <thead>
               <tr class="table-header">
-                <th class="text-center table-header-cell">Nome</th>
-                <th class="text-center table-header-cell">Descrição</th>
+                <th class="text-center table-header-cell">Kit</th>
+                <th class="text-center table-header-cell">Data da Saída</th>
+                <th class="text-center table-header-cell">Setor</th>
+                <th class="text-center table-header-cell">Status</th>
                 <th class="text-center table-header-cell">Ações</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="kit in kits" :key="kit.id" class="table-row">
-                <td class="text-center table-cell">{{ kit.nome }}</td>
+              <tr
+                v-for="kit in kits"
+                :key="kit.id"
+                :class="[
+                  'table-row',
+                  { 'row-inactive': kit.status === 'cancelado' },
+                ]"
+              >
+                <td class="text-center table-cell">{{ kit.kit.nome }}</td>
                 <td class="text-center table-cell">
-                  {{ kit.descricao || kit.description }}
+                  {{ formatDate(kit.data_saida) }}
+                </td>
+                <td class="text-center table-cell">
+                  {{ kit.setor.nome }}
+                </td>
+                <td class="text-center table-cell">
+                  <div class="status-cell">
+                    <span
+                      v-if="kit.status === 'aberto'"
+                      class="status-dot open"
+                      aria-hidden="true"
+                    ></span>
+                    <span v-else-if="kit.status === 'devolvido'"
+                      ><v-icon color="success">mdi-check-circle</v-icon>
+                    </span>
+                    <span class="status-text">{{ getStatus(kit.status) }}</span>
+                  </div>
                 </td>
                 <td class="text-center table-cell text-center">
                   <div class="text-center action-buttons">
@@ -67,7 +92,7 @@
                       </template>
                       <v-list density="compact">
                         <v-list-item
-                          @click="visualizarKit(kit)"
+                          @click="visualizarMovKit(kit)"
                           class="menu-item-view"
                         >
                           <template v-slot:prepend>
@@ -77,13 +102,31 @@
                         </v-list-item>
 
                         <v-list-item
-                          @click="confirmarExclusao(kit)"
-                          class="menu-item-delete"
+                          @click="devolver(kit)"
+                          class="menu-item-devolve"
+                          :disabled="kit.status === 'devolvido'"
                         >
                           <template v-slot:prepend>
-                            <v-icon color="red">mdi-delete</v-icon>
+                            <v-icon color="success"
+                              >mdi-clipboard-arrow-left</v-icon
+                            >
                           </template>
-                          <v-list-item-title>Excluir</v-list-item-title>
+                          <v-list-item-title
+                            >Registrar Devolução</v-list-item-title
+                          >
+                        </v-list-item>
+
+                        <v-list-item
+                          @click="confirmarCancelamento(kit)"
+                          class="menu-item-cancela"
+                          :disabled="kit.status === 'devolvido'"
+                        >
+                          <template v-slot:prepend>
+                            <v-icon color="red">mdi-cancel</v-icon>
+                          </template>
+                          <v-list-item-title
+                            >Cancelar Movimentação</v-list-item-title
+                          >
                         </v-list-item>
                       </v-list>
                     </v-menu>
@@ -150,13 +193,13 @@
         <v-card class="deactivate-dialog">
           <v-card-title class="dialog-title">
             <div class="d-flex align-center justify-space-between">
-              <span>Excluir Movimentação</span>
+              <span>Cancelar Movimentação</span>
               <v-btn
                 icon
                 variant="text"
                 size="small"
                 @click="dialogConfirm = false"
-                :disabled="loading"
+                :disabled="cancelling"
               >
                 <v-icon>mdi-close</v-icon>
               </v-btn>
@@ -169,10 +212,11 @@
                 >mdi-alert-circle-outline</v-icon
               >
               <p class="text-h6 mb-2">
-                Tem certeza que deseja excluir o Kit selecionado?
+                Tem certeza que deseja cancelar a movimentação de kit
+                selecionada?
               </p>
               <p class="text-body-2 text-grey-darken-1">
-                Esta ação irá remover o kit permanentemente.
+                Esta ação irá cancelar a movimentação atual do kit selecionado.
               </p>
             </div>
           </v-card-text>
@@ -185,18 +229,18 @@
               :disabled="loading"
             >
               <v-icon left>mdi-close</v-icon>
-              CANCELAR
+              VOLTAR
             </v-btn>
             <v-spacer />
             <v-btn
               variant="flat"
               color="warning"
-              @click="excluirKitConfirmado"
-              :loading="deleting"
+              @click="cancelarMovimentacaoConfirmada"
+              :loading="cancelling"
               :disabled="loading"
             >
               <v-icon left>mdi-delete</v-icon>
-              EXCLUIR
+              CANCELAR MOVIMENTAÇÃO
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -210,23 +254,34 @@
         {{ snackbar.message }}
       </v-snackbar>
 
-      <KitStepper v-model="dialogStepper" :kit="selectedKit" />
+      <KitMovimentacaoStepper v-model="dialogStepper" :kit="selectedKit" />
+      <v-dialog v-model="dialogReturn" max-width="900px">
+        <v-card class="returnkit-dialog">
+          <component
+            :is="returnComponent"
+            :kit="selectedKit"
+            v-if="returnComponent"
+            @close="onReturnClose"
+            @retorno-salvo="onReturnSaved"
+            @erro-salvar-retorno="onReturnError"
+          />
+        </v-card>
+      </v-dialog>
     </v-card-text>
   </v-card>
 </template>
 
 <script>
-import KitStepper from "@/components/dialogs/KitStepper.vue";
+import KitMovimentacaoStepper from "@/components/dialogs/KitMovimentacaoStepper.vue";
 import apiKit from "@/services/apiKit";
-
 export default {
-  components: { KitStepper },
+  components: { KitMovimentacaoStepper },
   data() {
     return {
       loading: false,
-      deleting: false,
       errorMessage: false,
       dialogStepper: false,
+      dialogReturn: false,
       dialogConfirm: false,
       snackbar: { show: false, message: "", color: "success" },
 
@@ -237,7 +292,8 @@ export default {
       query: "",
       debounce: null,
       selectedKit: null,
-      kitToDelete: null,
+      returnComponent: null,
+      kitToCancel: null,
     };
   },
   computed: {
@@ -250,7 +306,7 @@ export default {
       this.loading = true;
       this.errorMessage = false;
       const apiFunctions = {
-        kits: apiKit.searchKit,
+        kits: apiKit.searchKitMov,
       };
 
       const searchFunction =
@@ -273,8 +329,15 @@ export default {
           this.maxPage = 1;
         } else {
           this.kits = res?.data || [];
-          const totalItens = res?.pagination?.total_kits || 0;
-          this.maxPage = Math.ceil(totalItens / this.itemsPerPage) || 1;
+          const pagination = res?.pagination || {};
+          const totalItens =
+            pagination.total_items ??
+            pagination.total_kits ??
+            pagination.total ??
+            0;
+          const perPage = this.itemsPerPage || pagination.limit || 1;
+          const calculated = Math.ceil(totalItens / perPage);
+          this.maxPage = calculated > 0 ? calculated : 1;
         }
       } catch (err) {
         console.error("Falha ao carregar kits:", err);
@@ -303,15 +366,64 @@ export default {
       this.page = newPage;
       this.loadData();
     },
+    goToRegisterMovKit() {
+      this.$router.push({ path: "/kit/adicionarMovimentacao" });
+    },
 
-    goToAddKitTemplate() {
-      this.$router.push({ path: "/kit/adicionar" });
+    getStatus(status) {
+      if (!status && status !== 0) return "";
+      const map = {
+        aberto: "Aberto",
+        cancelado: "Cancelado",
+        fechado: "Fechado",
+        devolvido: "Devolvido",
+      };
+      return (
+        map[status] ||
+        String(status).charAt(0).toUpperCase() + String(status).slice(1)
+      );
+    },
+
+    formatDate(dateStr) {
+      if (!dateStr) return "";
+      try {
+        const asString = String(dateStr);
+        const datePart = asString.split("T")[0].split(" ")[0];
+        const parts = datePart.split("-");
+        if (parts.length === 3) {
+          const [year, month, day] = parts.map(Number);
+          if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+            const dt = new Date(year, month - 1, day);
+            return dt.toLocaleDateString("pt-BR");
+          }
+        }
+
+        const parsed = new Date(asString);
+        if (isNaN(parsed)) return asString;
+        return (
+          String(parsed.getDate()).padStart(2, "0") +
+          "/" +
+          String(parsed.getMonth() + 1).padStart(2, "0") +
+          "/" +
+          parsed.getFullYear()
+        );
+      } catch (e) {
+        return dateStr;
+      }
+    },
+
+    visualizarMovKit(kit) {
+      return this.visualizarKit(kit);
+    },
+
+    devolver(kit) {
+      this.devolverKit(kit);
     },
 
     async visualizarKit(kit) {
       try {
         this.loading = true;
-        const res = await apiKit.getKitById(kit.id);
+        const res = await apiKit.getKitMovById(kit.id);
         const data = res?.data || res;
         this.selectedKit = data;
       } catch (err) {
@@ -328,32 +440,84 @@ export default {
       }
     },
 
-    confirmarExclusao(kit) {
-      this.kitToDelete = kit;
+    async devolverKit(kit) {
+      try {
+        this.loading = true;
+        const res = await apiKit.getKitMovById(kit.id);
+        const data = res?.data || res;
+        this.selectedKit = data;
+      } catch (err) {
+        this.snackbar = {
+          show: true,
+          message: "Erro ao carregar kit",
+          color: "error",
+        };
+        this.selectedKit = kit;
+      } finally {
+        this.loading = false;
+        try {
+          const mod = await import(
+            /* @vite-ignore */ "@/components/dialogs/ReturnKit.vue"
+          );
+          this.returnComponent = mod?.default || mod;
+        } catch (importErr) {
+          console.error("Failed to load ReturnKit component:", importErr);
+          this.snackbar = {
+            show: true,
+            message: "Erro ao abrir diálogo de devolução",
+            color: "error",
+          };
+          this.returnComponent = null;
+        }
+
+        this.dialogReturn = true;
+      }
+    },
+
+    confirmarCancelamento(kit) {
+      this.kitToCancel = kit;
       this.dialogConfirm = true;
     },
 
-    async excluirKitConfirmado() {
-      if (!this.kitToDelete) return;
-      this.deleting = true;
+    async cancelarMovimentacaoConfirmada() {
+      if (!this.kitToCancel) return;
+      this.cancelling = true;
 
       try {
-        await apiKit.deleteKit(this.kitToDelete.id);
-
+        await apiKit.cancelKitMov(this.kitToCancel.id);
         this.snackbar = {
           show: true,
-          message: "Kit excluído!",
+          message: "Movimentação cancelada com sucesso!",
           color: "success",
         };
       } catch (error) {
-        console.error("Erro ao excluir:", error);
-        const msg = error?.message || "Erro ao excluir o kit.";
+        console.error("Erro ao cancelar movimentação:", error);
+        const msg = error?.message || "Erro ao cancelar a movimentação.";
         this.snackbar = { show: true, message: msg, color: "error" };
       } finally {
-        this.deleting = false;
+        this.cancelling = false;
         this.dialogConfirm = false;
         this.loadData();
       }
+    },
+    onReturnClose() {
+      this.dialogReturn = false;
+      this.returnComponent = null;
+    },
+    onReturnSaved() {
+      this.dialogReturn = false;
+      this.returnComponent = null;
+      this.snackbar = {
+        show: true,
+        message: "Devolução registrada com sucesso.",
+        color: "success",
+      };
+      this.loadData();
+    },
+    onReturnError(payload) {
+      const message =
+        payload?.message || payload || "Erro ao registrar devolução.";
+      this.snackbar = { show: true, message, color: "error" };
     },
   },
   mounted() {
@@ -371,9 +535,6 @@ export default {
 .search-field {
   background: #d9d9d9;
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-  min-width: 300px;
 }
 .add-btn {
   text-transform: none;
@@ -558,17 +719,16 @@ export default {
 .flex-wrap {
   flex-wrap: wrap;
 }
-.type-select {
-  max-width: 250px;
-  min-width: 200px;
-}
-
 .menu-item-view:hover {
   background-color: #e3f2fd;
 }
 
-.menu-item-delete:hover {
-  background-color: #ffebee;
+.menu-item-devolve:hover {
+  background-color: #e8f5e9;
+}
+
+.menu-item-cancela:hover {
+  background-color: #fff8eb;
 }
 
 /* Responsivo */
@@ -600,6 +760,49 @@ export default {
     margin-left: 0;
     margin-right: 0;
     border-radius: 8px;
+  }
+}
+
+.row-inactive {
+  opacity: 0.55;
+  filter: grayscale(60%);
+}
+.row-inactive .action-buttons,
+.row-inactive .gear-btn {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.status-dot.open {
+  background-color: #eb512a;
+  box-shadow: 0 0 8px rgba(226, 122, 24, 0.6);
+  animation: blink 1.2s infinite ease-in-out;
+}
+
+@keyframes blink {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 </style>
