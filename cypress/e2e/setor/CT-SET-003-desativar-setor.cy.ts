@@ -19,9 +19,29 @@ describe('CT-SET-003: Desativar Setor', () => {
   };
 
   beforeEach(() => {
+    const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+    
+    // Autenticar usuário admin
+    cy.session('admin-session', () => {
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.body).to.have.property('user');
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
+    
     // Visitar a página de setores; se o setor não estiver presente, criar via API para garantir pré-condição
     cy.visit('/setores');
-    cy.get('body', { timeout: 10000 }).then(($body) => {
+    cy.get('body', { timeout: 3000 }).then(($body) => {
       // Buscar exatamente pelo código FACOM, não outros que contenham FACOM
       const found = $body.find('tr').toArray().some(el => {
         const text = el.innerText || '';
@@ -42,10 +62,10 @@ describe('CT-SET-003: Desativar Setor', () => {
 
   it('Deve desativar setor e garantir que ele não aparece mais na listagem de ativos', () => {
     // Aguardar a lista carregar
-    cy.get('.sectors-table, .empty-state', { timeout: 20000 }).should('exist');
+    cy.get('.sectors-table, .empty-state', { timeout: 3000 }).should('exist');
 
     // Localizar o setor na listagem
-    cy.contains('tr', SETOR_TESTE.codigo, { timeout: 10000 })
+    cy.contains('tr', SETOR_TESTE.codigo, { timeout: 3000 })
       .scrollIntoView()
       .should('be.visible')
       .within(() => {
@@ -69,7 +89,7 @@ describe('CT-SET-003: Desativar Setor', () => {
     });
 
     // CRITÉRIO 2: Mensagem de sucesso é exibida após confirmação
-    cy.contains(/Setor desativado com sucesso|desativado com sucesso/i, { timeout: 10000 })
+    cy.contains(/Setor desativado com sucesso|desativado com sucesso/i, { timeout: 3000 })
       .should('be.visible');
 
     // Aguardar o modal fechar

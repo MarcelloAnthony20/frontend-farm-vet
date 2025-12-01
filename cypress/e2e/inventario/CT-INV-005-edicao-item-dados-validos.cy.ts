@@ -12,20 +12,36 @@
  */
 
 describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
+  // Dados do caso de teste - mesmo item cadastrado no CT-INV-001
   const ITEM_ORIGINAL = 'Paracetamol 500mg';
   
+  // Dados editados - simplificado para campos principais
   const DADOS_EDITADOS = {
-    estoqueMinimo: '15',
-    unidade: 'CX 100.00 UN',
-    descricaoCompleta: 'Caixa com 100 unidades, comprimidos revestidos',
-    descricaoComplementar: 'Indicação: analgesia e antipiresia. Dose máxima: 4g/dia',
-    observacao: 'Armazenar em local seco, temperatura ambiente (15-30°C)'
+    estoqueMinimo: '20',
+    descricaoCompleta: 'Caixa de Medicamento paracetamol com 50 unidades, comprimidos revestidos - EDITADO'
   };
 
   beforeEach(() => {
+    // Autenticação com sessão
+    cy.session('admin-session', () => {
+      const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
+    
     cy.visit('/inventario');
     // Se o item não existir na listagem, semear via API para garantir pré-condição
-    cy.get('body', { timeout: 10000 }).then(($body) => {
+    cy.get('body', { timeout: 3000 }).then(($body) => {
       const found = $body.find('td').toArray().some(el => el.innerText && el.innerText.includes(ITEM_ORIGINAL));
       if (!found) {
         const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
@@ -49,7 +65,11 @@ describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
 
   it('Deve editar item existente com sucesso', () => {
     // Aguardar carregamento da tabela
-    cy.get('table', { timeout: 10000 }).should('be.visible');
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_ORIGINAL);
+    cy.wait(1000);
 
     // Localizar o item na listagem, abrir o menu de opções e escolher Editar diretamente
     cy.contains('td', ITEM_ORIGINAL)
@@ -85,14 +105,6 @@ describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
       .clear()
       .type(DADOS_EDITADOS.estoqueMinimo);
 
-    // Selecionar nova Unidade
-    cy.contains('label', 'Unidade')
-      .parent()
-      .find('input')
-      .click({ force: true });
-    cy.wait(500);
-    cy.get('.v-list-item').contains(DADOS_EDITADOS.unidade).click();
-
     // Editar Descrição Completa
     cy.contains('label', 'Descrição Completa')
       .parent()
@@ -100,28 +112,18 @@ describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
       .clear()
       .type(DADOS_EDITADOS.descricaoCompleta);
 
-    // Editar Descrição Complementar
-    cy.contains('label', 'Descrição Complementar')
-      .parent()
-      .find('textarea')
-      .clear()
-      .type(DADOS_EDITADOS.descricaoComplementar);
+    // Clicar no botão Salvar Alterações
+    cy.contains('button', 'Salvar').click();
 
-    // Editar Observação
-    cy.contains('label', 'Observação')
-      .parent()
-      .find('textarea')
-      .clear()
-      .type(DADOS_EDITADOS.observacao);
-
-  // Clicar no botão Salvar Alterações
-  cy.contains('button', 'Salvar').click();
-
-  // Verificar redirecionamento para lista de inventário
-  cy.url().should('include', '/inventario');
+    // Verificar redirecionamento para lista de inventário
+    cy.url().should('include', '/inventario');
   });
 
   it('Deve persistir as alterações realizadas', () => {
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_ORIGINAL);
+    cy.wait(1000);
+
     // Abrir menu de opções e editar diretamente (não abrir Visualizar antes)
     cy.contains('td', ITEM_ORIGINAL).parents('tr').first().within(() => cy.get('.gear-btn').first().click({ force: true }));
     cy.get('.action-menu').should('be.visible').within(() => cy.get('.menu-item-edit').first().click({ force: true }));
@@ -156,11 +158,11 @@ describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
 
     // Recarregar e aguardar a tabela ou estado vazio; prosseguir apenas se tabela existir
     cy.reload();
-    cy.get('body', { timeout: 10000 }).then(($body) => {
+    cy.get('body', { timeout: 3000 }).then(($body) => {
       if ($body.find('table').length) {
         // Abrir o item para edição diretamente e verificar que o novo valor está presente
-        cy.get('table', { timeout: 10000 }).should('be.visible');
-        cy.contains('td', ITEM_ORIGINAL, { timeout: 10000 }).parents('tr').first().within(() => cy.get('.gear-btn').first().click({ force: true }));
+        cy.get('table', { timeout: 3000 }).should('be.visible');
+        cy.contains('td', ITEM_ORIGINAL, { timeout: 3000 }).parents('tr').first().within(() => cy.get('.gear-btn').first().click({ force: true }));
         cy.get('.action-menu').should('be.visible').within(() => cy.get('.menu-item-edit').first().click({ force: true }));
 
         // Verificar que o novo valor está presente
@@ -172,21 +174,14 @@ describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
   });
 
   it('Deve manter campos não alterados com valores originais', () => {
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_ORIGINAL);
+    cy.wait(1000);
+
     // Editar o item (abrir via menu de opções -> Editar)
     cy.contains('td', ITEM_ORIGINAL).parents('tr').first().within(() => cy.get('.gear-btn').first().click({ force: true }));
     cy.get('.action-menu').should('be.visible').within(() => cy.get('.menu-item-edit').first().click({ force: true }));
     cy.url().should('include', '/editar');
-    // Capturar id e garantir que está disponível para testes seguintes
-    cy.url().then((url) => {
-      const id = url.split('/').pop();
-      if (id) {
-        Cypress.env('sharedItemId', id);
-        cy.log('sharedItemId set to', id);
-        cy.writeFile('cypress/shared/sharedItem.json', { id: id }).then(() => {
-          cy.log('sharedItemId gravado em cypress/shared/sharedItem.json');
-        });
-      }
-    });
 
     // Verificar que o nome original está presente (não será alterado)
     cy.contains('label', 'Nome do item')
@@ -194,15 +189,15 @@ describe('CT-INV-005: Edição de Item Existente com Dados Válidos', () => {
       .find('input')
       .should('have.value', ITEM_ORIGINAL);
 
-    // Alterar apenas um campo
-    cy.contains('label', 'Observação')
+    // Alterar apenas o estoque mínimo
+    cy.contains('label', 'Definir Estoque Mínimo')
       .parent()
-      .find('textarea')
+      .find('input')
       .clear()
-      .type('Nova observação de teste');
+      .type('25');
 
-  // Salvar
-  cy.contains('button', 'Salvar').click();
+    // Salvar
+    cy.contains('button', 'Salvar').click();
 
     // Verificar sucesso
     cy.wait(2000);

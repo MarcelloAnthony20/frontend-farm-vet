@@ -5,21 +5,40 @@
  * Técnica: Teste de Funcionalidade
  * Prioridade: Alta
  * 
- * Cenário: Busca de item pelo nome utilizando filtro de pesquisa
+ * Cenário: Busca de item usando dados dos seeds
  * 
- * Pré-condição: Item "Paracetamol 500mg" cadastrado no sistema
+ * Pré-condição: Banco de dados com seeds (itens pré-cadastrados)
  */
 
 describe('CT-INV-003: Buscar Item por Nome', () => {
-  const ITEM_BUSCA = 'Paracetamol 500mg';
+  // Buscar item cadastrado no CT-INV-001 para manter consistência dos testes
+  const ITEM_BUSCA = 'Paracetamol';
 
   beforeEach(() => {
+    // Autenticação com sessão
+    cy.session('admin-session', () => {
+      const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        // Armazenar dados do usuário (cookies de sessão são salvos automaticamente)
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
+    
     cy.visit('/inventario');
   });
 
   it('Deve filtrar e exibir apenas o item pesquisado', () => {
     // Aguardar carregamento da tabela
-    cy.get('table', { timeout: 10000 }).should('be.visible');
+    cy.get('table', { timeout: 3000 }).should('be.visible');
 
     // Localizar campo de busca/filtro
     cy.get('input[type="search"], input[placeholder*="Pesquis"], input[placeholder*="Busca"], input[aria-label*="search"]')

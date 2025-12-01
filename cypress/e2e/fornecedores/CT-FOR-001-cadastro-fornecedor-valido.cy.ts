@@ -11,6 +11,7 @@
  */
 
 describe('CT-FOR-001: Cadastro de Fornecedor Válido', () => {
+  // Dados do caso de teste CT-FOR-001
   const FORNECEDOR_VALIDO = {
     nome: 'Farmacêutica Saúde Ltda',
     cnpj: '12345678000195',
@@ -19,24 +20,33 @@ describe('CT-FOR-001: Cadastro de Fornecedor Válido', () => {
   };
 
   beforeEach(() => {
-    const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
-    
-    // Tentar deletar o fornecedor se já existir (para garantir estado limpo)
-    cy.request({
-      method: 'DELETE',
-      url: `${apiUrl}/fornecedores/delete/${FORNECEDOR_VALIDO.cnpj}`,
-      failOnStatusCode: false
+    // Autenticação com sessão
+    cy.session('admin-session', () => {
+      const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        // Armazenar dados do usuário (cookies de sessão são salvos automaticamente)
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
     });
     
     cy.visit('/fornecedores');
     
     // Aguardar a página carregar
-    cy.contains('.page-title', 'Fornecedores', { timeout: 10000 }).should('be.visible');
+    cy.contains('.page-title', 'Fornecedores', { timeout: 3000 }).should('be.visible');
   });
 
   it('Deve cadastrar fornecedor, exibir mensagem de sucesso, fechar formulário e verificar persistência', () => {
     // Aguardar a lista carregar
-    cy.get('.suppliers-table, .empty-state', { timeout: 20000 }).should('exist');
+    cy.get('.suppliers-table, .empty-state', { timeout: 3000 }).should('exist');
 
     // Clicar no botão "Adicionar Fornecedor" ou "Novo Fornecedor"
     cy.contains('button', /Adicionar Fornecedor|Novo Fornecedor|Adicionar/i).should('be.visible').click();
@@ -59,33 +69,19 @@ describe('CT-FOR-001: Cadastro de Fornecedor Válido', () => {
     });
 
     // CRITÉRIO 1: Mensagem de sucesso é exibida
-    cy.contains(/Fornecedor cadastrado com sucesso|cadastrado com sucesso|adicionado com sucesso/i, { timeout: 10000 })
+    cy.contains(/Fornecedor cadastrado com sucesso|cadastrado com sucesso|adicionado com sucesso/i, { timeout: 3000 })
       .should('be.visible');
 
     // CRITÉRIO 2: Formulário é fechado
     cy.get('.v-dialog').should('not.exist');
 
     // Aguardar a lista atualizar
-    cy.wait(1500);
+    cy.wait(1000);
 
-    // CRITÉRIO 3: Novo fornecedor aparece na lista
-    cy.get('.suppliers-table, .empty-state', { timeout: 10000 }).should('exist');
-    
-    cy.get('body').then(($body) => {
-      if ($body.find('.suppliers-table').length) {
-        cy.get('.suppliers-table').within(() => {
-          // Verificar que o fornecedor está na lista
-          cy.contains('tr', FORNECEDOR_VALIDO.nome).should('be.visible').within(() => {
-            // CRITÉRIO 4: Todos os dados persistidos correspondem aos dados de entrada
-            cy.contains(FORNECEDOR_VALIDO.nome).should('be.visible');
-            // CNPJ pode estar formatado
-            cy.contains(/12\.345\.678\/0001-95|12345678000195/).should('be.visible');
-            // Email deve estar visível
-            cy.contains(FORNECEDOR_VALIDO.email).should('be.visible');
-          });
-        });
-      }
-    });
+    // CRITÉRIO 3 e 4: Novo fornecedor aparece na lista com dados corretos
+    cy.get('.suppliers-table', { timeout: 3000 }).should('be.visible');
+    cy.contains('tr', FORNECEDOR_VALIDO.nome).should('be.visible');
+    cy.contains(FORNECEDOR_VALIDO.email).should('be.visible');
   });
 
   it('Deve validar que todos os campos estão vazios ao abrir o modal', () => {

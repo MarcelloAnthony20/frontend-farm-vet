@@ -21,6 +21,24 @@ describe('CT-SET-004: Reativar Setor', () => {
   beforeEach(() => {
     const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
 
+    // Autenticar usuário admin
+    cy.session('admin-session', () => {
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.body).to.have.property('user');
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
+
     // Garantir que o setor existe (criar se necessário)
     cy.request({
       method: 'POST',
@@ -31,7 +49,7 @@ describe('CT-SET-004: Reativar Setor', () => {
 
     // Visitar a página de setores e desativar o setor para garantir que está inativo
     cy.visit('/setores');
-    cy.get('body', { timeout: 10000 }).then(($body) => {
+    cy.get('body', { timeout: 3000 }).then(($body) => {
       // Buscar exatamente pelo código FACOM
       const found = $body.find('tr').toArray().some(el => {
         const text = el.innerText || '';
@@ -53,7 +71,7 @@ describe('CT-SET-004: Reativar Setor', () => {
           cy.contains('button', /DESATIVAR|SIM|CONFIRMAR/i).click();
         });
 
-        cy.contains(/desativado com sucesso/i, { timeout: 10000 }).should('be.visible');
+        cy.contains(/desativado com sucesso/i, { timeout: 3000 }).should('be.visible');
         cy.wait(1000);
       }
     });
@@ -71,7 +89,7 @@ describe('CT-SET-004: Reativar Setor', () => {
     cy.wait(1500);
 
     // Localizar o setor na listagem de desativados
-    cy.contains('tr', SETOR_TESTE.codigo, { timeout: 10000 })
+    cy.contains('tr', SETOR_TESTE.codigo, { timeout: 3000 })
       .scrollIntoView()
       .should('be.visible')
       .within(() => {
@@ -90,7 +108,7 @@ describe('CT-SET-004: Reativar Setor', () => {
     });
 
     // CRITÉRIO 2: Mensagem de sucesso é exibida após confirmação
-    cy.contains(/Setor reativado com sucesso|reativado com sucesso|ativado com sucesso/i, { timeout: 10000 })
+    cy.contains(/Setor reativado com sucesso|reativado com sucesso|ativado com sucesso/i, { timeout: 3000 })
       .should('be.visible');
 
     // Aguardar o modal fechar
@@ -102,7 +120,7 @@ describe('CT-SET-004: Reativar Setor', () => {
     cy.visit('/setores');
     cy.wait(1000);
 
-    cy.get('.sectors-table, .empty-state', { timeout: 20000 }).should('exist');
+    cy.get('.sectors-table, .empty-state', { timeout: 3000 }).should('exist');
     
     cy.get('body').then(($body) => {
       if ($body.find('.sectors-table').length) {

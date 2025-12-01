@@ -14,15 +14,37 @@
  */
 
 describe('CT-INV-004: Visualizar Detalhes do Item', () => {
+  // Dados do caso de teste - mesmo item cadastrado no CT-INV-001
   const ITEM_VISUALIZAR = 'Paracetamol 500mg';
 
   beforeEach(() => {
+    // Autenticação com sessão
+    cy.session('admin-session', () => {
+      const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
+    
     cy.visit('/inventario');
   });
 
   it('Deve abrir janela com detalhes do item ao clicar em Visualizar', () => {
     // Aguardar carregamento da tabela
-    cy.get('table', { timeout: 10000 }).should('be.visible');
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item usando campo de busca
+    cy.get('input[type="text"]').first().clear().type(ITEM_VISUALIZAR);
+    cy.wait(1000);
 
     // Localizar o item na listagem
     cy.contains('td', ITEM_VISUALIZAR)
@@ -44,6 +66,13 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
   });
 
   it('Deve exibir todas as informações cadastrais na aba Informações do Item', () => {
+    // Aguardar carregamento da tabela
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_VISUALIZAR);
+    cy.wait(1000);
+
     // Abrir visualização do item
     cy.contains('td', ITEM_VISUALIZAR)
       .parents('tr')
@@ -57,7 +86,7 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
     });
 
     // Aguardar dialog abrir
-    cy.get('[role="dialog"]', { timeout: 10000 }).should('be.visible');
+    cy.get('[role="dialog"]', { timeout: 3000 }).should('be.visible');
 
       // Verificar título do diálogo e campos principais na aba Informações
       cy.get('[role="dialog"]').within(() => {
@@ -69,6 +98,13 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
   });
 
   it('Deve permitir navegar para a aba Lotes', () => {
+    // Aguardar carregamento da tabela
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_VISUALIZAR);
+    cy.wait(1000);
+
     // Abrir visualização do item
     cy.contains('td', ITEM_VISUALIZAR)
       .parents('tr')
@@ -82,7 +118,7 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
     });
 
     // Aguardar dialog abrir
-    cy.get('[role="dialog"]', { timeout: 10000 }).should('be.visible');
+    cy.get('[role="dialog"]', { timeout: 3000 }).should('be.visible');
 
     // Clicar na aba de stepper "Lotes Disponíveis"
     cy.contains('.stepper-label', 'Lotes Disponíveis').click();
@@ -92,6 +128,13 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
   });
 
   it('Deve exibir lista de lotes associados ao item na aba Lotes', () => {
+    // Aguardar carregamento da tabela
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_VISUALIZAR);
+    cy.wait(1000);
+
     // Abrir visualização do item
     cy.contains('td', ITEM_VISUALIZAR)
       .parents('tr')
@@ -105,7 +148,7 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
     });
 
     // Aguardar dialog abrir
-    cy.get('[role="dialog"]', { timeout: 10000 }).should('be.visible');
+    cy.get('[role="dialog"]', { timeout: 3000 }).should('be.visible');
 
       // Navegar para aba Lotes
       cy.contains('.stepper-label', 'Lotes Disponíveis').click();
@@ -116,6 +159,13 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
   });
 
   it('Deve permitir fechar a janela de visualização', () => {
+    // Aguardar carregamento da tabela
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_VISUALIZAR);
+    cy.wait(1000);
+
     // Abrir visualização do item
     cy.contains('td', ITEM_VISUALIZAR)
       .parents('tr')
@@ -129,7 +179,7 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
     });
 
     // Aguardar dialog abrir
-    cy.get('[role="dialog"]', { timeout: 10000 }).should('be.visible');
+    cy.get('[role="dialog"]', { timeout: 3000 }).should('be.visible');
 
     // Clicar no botão fechar (X)
     cy.get('[role="dialog"]').within(() => {
@@ -143,6 +193,13 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
   });
 
   it('Deve exibir informações completas dos lotes na aba Lotes', () => {
+    // Aguardar carregamento da tabela
+    cy.get('table', { timeout: 3000 }).should('be.visible');
+
+    // Buscar pelo item
+    cy.get('input[type="text"]').first().clear().type(ITEM_VISUALIZAR);
+    cy.wait(1000);
+
     // Abrir visualização do item
     cy.contains('td', ITEM_VISUALIZAR)
       .parents('tr')
@@ -156,7 +213,7 @@ describe('CT-INV-004: Visualizar Detalhes do Item', () => {
     });
 
     // Aguardar dialog abrir
-    cy.get('[role="dialog"]', { timeout: 10000 }).should('be.visible');
+    cy.get('[role="dialog"]', { timeout: 3000 }).should('be.visible');
 
       // Navegar para aba Lotes
       cy.contains('.stepper-label', 'Lotes Disponíveis').click();

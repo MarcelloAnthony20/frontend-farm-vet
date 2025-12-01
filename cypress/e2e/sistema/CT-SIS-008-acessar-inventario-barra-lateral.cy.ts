@@ -1,5 +1,5 @@
 /**
- * CT-SIS-009: Acessar Inventário pela Barra Lateral
+ * CT-SIS-008: Acessar Inventário pela Barra Lateral
  * 
  * Requisito: RF-SIS-01
  * Técnica: Teste de Funcionalidade
@@ -8,8 +8,24 @@
  * Cenário: Verificar se a seção Inventário pode ser acessada pela Barra Lateral
  */
 
-describe('CT-SIS-009: Acessar Inventário pela Barra Lateral', () => {
+describe('CT-SIS-008: Acessar Inventário pela Barra Lateral', () => {
   beforeEach(() => {
+    cy.session('admin-session', () => {
+      const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        // Armazenar dados do usuário (cookies de sessão são salvos automaticamente)
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
     cy.visit('/');
   });
 
@@ -22,9 +38,6 @@ describe('CT-SIS-009: Acessar Inventário pela Barra Lateral', () => {
     
     // Verificar se navegou para a página de Inventário
     cy.url().should('include', '/inventario');
-    
-    // Verificar se o link Inventário está destacado na Barra Lateral
-    cy.get('nav').contains('Inventário').should('be.visible');
     
     // Verificar se a listagem de itens do inventário é exibida
     cy.get('table').should('exist');

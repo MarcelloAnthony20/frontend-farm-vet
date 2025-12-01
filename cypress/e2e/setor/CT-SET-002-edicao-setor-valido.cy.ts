@@ -27,6 +27,24 @@ describe('CT-SET-002: Edição de Setor Existente com Dados Válidos', () => {
   beforeEach(() => {
     const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
     
+    // Autenticar usuário admin
+    cy.session('admin-session', () => {
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.body).to.have.property('user');
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
+    });
+    
     // Garantir que o setor FACOM UFMS não existe (limpar edições anteriores)
     cy.request({
       method: 'DELETE',
@@ -48,15 +66,15 @@ describe('CT-SET-002: Edição de Setor Existente com Dados Válidos', () => {
     cy.visit('/setores');
     
     // Aguardar a página carregar
-    cy.contains('.page-title', 'Setores', { timeout: 10000 }).should('be.visible');
+    cy.contains('.page-title', 'Setores', { timeout: 3000 }).should('be.visible');
   });
 
   it('Deve editar setor, exibir mensagem de sucesso e verificar persistência das alterações', () => {
     // Aguardar a lista carregar
-    cy.get('.sectors-table, .empty-state', { timeout: 20000 }).should('exist');
+    cy.get('.sectors-table, .empty-state', { timeout: 3000 }).should('exist');
 
     // Localizar o setor FACOM na listagem
-    cy.contains('tr', SETOR_ORIGINAL.codigo, { timeout: 10000 })
+    cy.contains('tr', SETOR_ORIGINAL.codigo, { timeout: 3000 })
       .scrollIntoView()
       .should('be.visible')
       .within(() => {
@@ -93,7 +111,7 @@ describe('CT-SET-002: Edição de Setor Existente com Dados Válidos', () => {
     });
 
     // CRITÉRIO 1: Verificar mensagem de sucesso específica para edição
-    cy.contains(/Setor atualizado com sucesso|alterações salvas com sucesso|atualizado com sucesso/i, { timeout: 10000 })
+    cy.contains(/Setor atualizado com sucesso|alterações salvas com sucesso|atualizado com sucesso/i, { timeout: 3000 })
       .should('be.visible');
 
     // CRITÉRIO 2: Verificar que o formulário foi fechado
@@ -103,7 +121,7 @@ describe('CT-SET-002: Edição de Setor Existente com Dados Válidos', () => {
     cy.wait(1500);
 
     // CRITÉRIO 3: Verificar que o setor aparece na lista com os dados atualizados
-    cy.get('.sectors-table, .empty-state', { timeout: 10000 }).should('exist');
+    cy.get('.sectors-table, .empty-state', { timeout: 3000 }).should('exist');
     
     cy.get('body').then(($body) => {
       if ($body.find('.sectors-table').length) {
@@ -122,7 +140,7 @@ describe('CT-SET-002: Edição de Setor Existente com Dados Válidos', () => {
   it('Deve carregar valores editados ao reabrir edição após alteração', () => {
     // Este teste depende do primeiro teste ter sido executado
     // Aguardar a lista carregar
-    cy.get('.sectors-table, .empty-state', { timeout: 20000 }).should('exist');
+    cy.get('.sectors-table, .empty-state', { timeout: 3000 }).should('exist');
     
     // Localizar o setor editado e abrir edição novamente
     cy.contains('tr', SETOR_EDITADO.codigo).within(() => {

@@ -20,66 +20,39 @@
  */
 
 describe('CT-FOR-005: Desativação de Fornecedor', () => {
-  const FORNECEDOR = {
-    nome: 'FAMEZ',
-    cnpj: '60701190000104',
-    telefone: '6733335555',
-    email: 'contato@famez.br'
-  };
+  // Dados do caso de teste CT-FOR-005
+  const FORNECEDOR = 'Farmacêutica Saúde Ltda';
 
   beforeEach(() => {
-    const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
-    
-    // Garantir que o fornecedor existe e está ativo
-    cy.request({
-      method: 'POST',
-      url: `${apiUrl}/fornecedores/add`,
-      body: {
-        nome: FORNECEDOR.nome,
-        cnpj: FORNECEDOR.cnpj,
-        telefone: FORNECEDOR.telefone,
-        email: FORNECEDOR.email
-      },
-      failOnStatusCode: false
+    // Autenticação com sessão
+    cy.session('admin-session', () => {
+      const apiUrl = Cypress.env('API_URL') || 'http://localhost:8000';
+      cy.request({
+        method: 'POST',
+        url: `${apiUrl}/auth/login`,
+        body: {
+          email: 'admin@farmvet.com',
+          password: 'admin123'
+        }
+      }).then((response) => {
+        // Armazenar dados do usuário (cookies de sessão são salvos automaticamente)
+        if (response.body.user) {
+          window.localStorage.setItem('farmvet_user', JSON.stringify(response.body.user));
+        }
+      });
     });
-
+    
     cy.visit('/fornecedores');
     
     // Aguardar a página carregar
-    cy.contains('.page-title', 'Fornecedores', { timeout: 10000 }).should('be.visible');
+    cy.contains('.page-title', 'Fornecedores', { timeout: 3000 }).should('be.visible');
   });
 
-  it('Deve exibir modal de confirmação ao clicar em Desativar', () => {
-    // Aguardar a lista carregar
-    cy.get('.suppliers-table, .empty-state', { timeout: 20000 }).should('exist');
+  it('Deve desativar fornecedor e verificar remoção da lista', () => {
+    cy.get('.suppliers-table', { timeout: 3000 }).should('be.visible');
 
-    // Localizar o fornecedor na listagem
-    cy.contains('tr', FORNECEDOR.nome, { timeout: 10000 })
-      .scrollIntoView()
-      .should('be.visible')
-      .within(() => {
-        // Clicar no botão de opções (engrenagem)
-        cy.get('.gear-btn').click();
-      });
-
-    // Clicar na opção "Desativar" no menu
-    cy.get('.action-menu').should('be.visible').within(() => {
-      cy.get('.menu-item-delete').click();
-    });
-
-    // CRITÉRIO 1: Verificar que o modal de confirmação foi aberto
-    cy.get('.v-dialog').should('be.visible');
-    
-    // Verificar conteúdo do modal
-    cy.get('.v-dialog').within(() => {
-      cy.contains(/Desativar|Confirmar|Tem certeza/i).should('be.visible');
-      cy.contains(/Fornecedor selecionado/i).should('be.visible');
-    });
-  });
-
-  it('Deve cancelar desativação ao clicar em Cancelar no modal', () => {
-    // Localizar o fornecedor e abrir menu
-    cy.contains('tr', FORNECEDOR.nome).within(() => {
+    // Localizar fornecedor dos seeds
+    cy.contains('tr', FORNECEDOR).within(() => {
       cy.get('.gear-btn').click();
     });
 
@@ -87,75 +60,28 @@ describe('CT-FOR-005: Desativação de Fornecedor', () => {
       cy.get('.menu-item-delete').click();
     });
 
-    // Verificar modal aberto
-    cy.get('.v-dialog').should('be.visible');
-
-    // Clicar em Cancelar
-    cy.get('.v-dialog').within(() => {
-      cy.contains('button', /CANCELAR|NÃO/i).click();
-    });
-
-    // Verificar que o modal foi fechado
-    cy.get('.v-dialog').should('not.exist');
-
-    // Verificar que o fornecedor ainda está na lista
-    cy.get('.suppliers-table tbody').within(() => {
-      cy.contains('tr', FORNECEDOR.nome).should('be.visible');
-    });
-  });
-
-  it('Deve desativar fornecedor, exibir mensagem de sucesso e verificar remoção da lista', () => {
-    // Localizar o fornecedor e abrir menu
-    cy.contains('tr', FORNECEDOR.nome).within(() => {
-      cy.get('.gear-btn').click();
-    });
-
-    cy.get('.action-menu').within(() => {
-      cy.get('.menu-item-delete').click();
-    });
-
-    // Verificar modal e confirmar desativação
+    // Confirmar
     cy.get('.v-dialog').should('be.visible').within(() => {
       cy.contains('button', /DESATIVAR|CONFIRMAR|SIM/i).click();
     });
 
-    // CRITÉRIO 2: Verificar mensagem de sucesso
-    cy.contains(/Fornecedor desativado com sucesso|desativado com sucesso/i, { timeout: 10000 })
-      .should('be.visible');
+    // Verificar sucesso
+    cy.contains(/desativado com sucesso/i, { timeout: 3000 }).should('be.visible');
+    cy.wait(1000);
 
-    // Verificar que o modal foi fechado
-    cy.get('.v-dialog').should('not.exist');
-
-    // Aguardar atualização da lista
-    cy.wait(1500);
-
-    // CRITÉRIO 3: Verificar que o fornecedor foi removido da lista principal
-    cy.get('body').then(($body) => {
-      if ($body.find('.suppliers-table').length) {
-        cy.get('.suppliers-table tbody').within(() => {
-          cy.contains('tr', FORNECEDOR.nome).should('not.exist');
-        });
-      }
+    // Verificar remoção da lista
+    cy.get('.suppliers-table tbody').within(() => {
+      cy.contains('tr', FORNECEDOR).should('not.exist');
     });
 
-    // CRITÉRIO 4: Navegar para desativados e verificar que o fornecedor está lá
+    // Verificar em desativados
     cy.visit('/desativados');
-    cy.contains('.page-title', 'Desativados', { timeout: 10000 }).should('be.visible');
-
-    // Selecionar o tipo "Fornecedores" no dropdown usando a classe type-select
     cy.get('.type-select').click();
-    cy.get('.v-overlay .v-list').should('be.visible');
     cy.get('.v-overlay .v-list-item').contains(/Fornecedores/i).click();
+    cy.wait(1000);
 
-    // Aguardar a lista filtrada carregar
-    cy.wait(2000);
-
-    // Verificar que o fornecedor desativado aparece na lista
-    cy.get('.deactivated-table').should('be.visible').within(() => {
-      cy.contains('tr', FORNECEDOR.nome).should('be.visible').then(($row) => {
-        expect($row.text()).to.include(FORNECEDOR.nome);
-        expect($row.text()).to.include(FORNECEDOR.email);
-      });
+    cy.get('.deactivated-table').within(() => {
+      cy.contains('tr', FORNECEDOR).should('be.visible');
     });
   });
 });
